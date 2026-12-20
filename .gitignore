@@ -1,0 +1,5 @@
+/pdf/
+*.[pP][dD][fF]
+LSI-progreso*.json
+.DS_Store
+Thumbs.db

@@ -19,15 +19,12 @@ const units=TOPICS.flatMap(t=>{
 function cleanText(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 const unitIndex=Object.fromEntries(units.map(u=>[u.key,u]));
 const chapterUnits=id=>units.filter(u=>u.topic===id);
-const studied=u=>db.read.includes(u.key);
-const readCount=id=>chapterUnits(id).filter(studied).length;
-const readingList=raw=>units.filter(u=>Array.isArray(raw)&&raw.includes(u.key)).map(u=>u.key);
 const unitLink=q=>{
  const u=unitIndex[q.t+'.'+q.unit];
  return `<a class="notesLink" data-q="${q.id}" href="${u.path}">${icon('book',16)}${u.key} · ${u.title}</a>`;
 };
 const storageKey='lsi.study.1';
-const initial=()=>({version:4,theme:'dark',read:[],marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
+const initial=()=>({version:4,theme:'dark',marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
 let db=initial(),volatile=false;
 const validId=id=>Object.hasOwn(byId,id);
 
@@ -37,7 +34,8 @@ function restore(raw){
  if(!raw||typeof raw!=='object')return saved;
  // La versión 2 guardaba el modo claro incluso sin haber usado el selector.
  if(raw.version>=3&&raw.theme==='light')saved.theme='light';
- saved.read=readingList(raw.read);
+ // Conserva en local las marcas de lectura de versiones anteriores.
+ if(Array.isArray(raw.read))saved.read=units.filter(u=>raw.read.includes(u.key)).map(u=>u.key);
  if(Object.hasOwn(topics,raw.lastTopic))saved.lastTopic=+raw.lastTopic;
  for(const {id} of QUESTIONS){
   const ans=raw.answers?.[id];
@@ -151,24 +149,20 @@ function resume(){
 }
 
 function home(){
- const next=units.find(u=>!studied(u));
- const nextPath=next?next.n===1?'#apuntes/'+next.topic:next.path:'#simulacro';
- const started=db.read.length>0;
- const follow=started&&next&&Number(next.topic>3)===homeTab;
  main.innerHTML=resume()+`
  <section class="cover">
  <div class="intro">
   <div class="kicker">FIC · UDC <i></i> Curso 2026/27</div>
   <h1>Legislación y<br>Seguridad Informática</h1>
   <div class="actions">
-   <a class="btn primary" href="${follow?nextPath:'#apuntes'}">${icon('book',19)}${follow?'Seguir · '+next.key:'Ver apuntes'}</a>
+   <a class="btn primary" href="#apuntes">${icon('book',19)}Ver apuntes</a>
    <a class="btn" href="#practica">${icon('clip',19)}Hacer un test</a>
   </div>
-  <details class="guide"><summary>${icon('down',15)}Cómo preparar el examen${started?' · '+db.read.length+'/'+units.length:''}</summary>
+  <details class="guide"><summary>${icon('down',15)}Cómo preparar el examen</summary>
   <ol><li>Empieza por Legislación y sigue con Seguridad. Intenta resolver cada caso antes de abrir la solución.</li>
-  <li>Marca los apartados que domines y haz el test de cada tema. Si fallas, pulsa el título de la explicación para volver a la teoría.</li>
+  <li>Practica por apartados y haz el test de cada tema. Si fallas, pulsa el título de la explicación para volver a la teoría.</li>
   <li>Repasa <a href="#fallos">tus fallos</a> y termina con un <a href="#simulacro">simulacro</a>. Ajusta las condiciones a las del examen.</li></ol>
-  <a class="textLink" href="${nextPath}">${next?started?'Seguir por '+next.key+' · '+next.title:'Empezar por el tema 1':'Hacer un simulacro'} ${icon('arrow',15)}</a></details>
+  <a class="textLink" href="#apuntes/1">Empezar por el tema 1 ${icon('arrow',15)}</a></details>
  </div>
  <img src="portada.svg?v=2627" class="engraving" alt="" width="480" height="300">
  </section>
@@ -181,11 +175,11 @@ function home(){
  </section>`;
 }
 function topicRow(t){
- const qs=pool(t.id),{ok,seen}=tally(qs),done=readCount(t.id),size=chapterUnits(t.id).length;
+ const qs=pool(t.id),{ok,seen}=tally(qs);
  return `<div class="chapter">
  <a href="#apuntes/${t.id}" class="openChapter">
   <span class="num">${String(t.id).padStart(2,'0')}</span>
-  <div><h3>${t.name}</h3><small>${t.sub}</small>${done||seen?'<small class="done">'+[done===size?'✓ Estudiado':done?done+'/'+size+' apartados':'',seen?ok+' aciertos de '+seen+' respondidas':''].filter(Boolean).join(' · ')+'</small>':''}</div>
+  <div><h3>${t.name}</h3><small>${t.sub}</small>${seen?'<small class="done">'+ok+' aciertos de '+seen+' respondidas</small>':''}</div>
   <span class="readLabel">${icon('book',17)}Apuntes</span>
  </a>
  <a href="#practica/${t.id}" class="topicTest" aria-label="Test de ${t.name}, ${questionCount(qs.length)} disponibles">${icon('play',15)}Test</a>
@@ -196,7 +190,7 @@ function progress(){
  return `<div class="between"><h2>Tu progreso</h2></div><div class="chart">
  <div class="donut" style="--ok:${ok*360/n}deg;--seen:${seen*360/n}deg"><div><strong>${pct(seen,n)}%</strong><small>Visto</small></div></div>
  <div class="legend">${[['Acertadas',ok],['Falladas',bad],['Sin ver',n-seen]].map(([l,x])=>`<div><i></i>${l}<b>${x}</b></div>`).join('')}</div></div>
- <div class="between minor"><span>Preguntas respondidas</span><strong>${seen} / ${n}</strong></div>${bar(seen,n)}<div class="between minor"><span>Apartados estudiados</span><strong>${db.read.length} / ${units.length}</strong></div>${bar(db.read.length,units.length)}`;
+ <div class="between minor"><span>Preguntas respondidas</span><strong>${seen} / ${n}</strong></div>${bar(seen,n)}`;
 }
 function pop(title,body,wide=false){
  modal.className=wide?'wide':'';
@@ -459,13 +453,13 @@ function rememberOrigin(link){
 function readingBar(id){
  const list=chapterUnits(id);
  const back=backTo||(db.run&&!db.run.done?{url:'#sesion',label:'Volver al test'}:null);
- return `<details id="unitMenu"><summary>${icon('down',15)} Índice <span>${readCount(id)}/${list.length}</span></summary>
- <div><a href="#apuntes/${id}">Inicio del tema</a>${list.map(u=>`<a href="${u.path}" data-key="${u.key}"><span>${u.key}</span>${u.title}${studied(u)?icon('check',15):''}</a>`).join('')}</div>
+ return `<details id="unitMenu"><summary>${icon('down',15)} Índice</summary>
+ <div><a href="#apuntes/${id}">Inicio del tema</a>${list.map(u=>`<a href="${u.path}" data-key="${u.key}"><span>${u.key}</span>${u.title}</a>`).join('')}</div>
  </details>${back?`<a class="textLink" href="${back.url}">${icon('left',15)}${back.label}</a>`:`<a class="textLink" href="#practica/${id}">${icon('clip',15)}Test del tema</a>`}`;
 }
 function unitFooter(u){
  const size=pool(u.topic).filter(q=>q.unit===u.n).length;
- return `<div class="unitFooter"><label><input type="checkbox" data-read="${u.key}" ${studied(u)?'checked':''}>Estudiado</label>
+ return `<div class="unitFooter">
  ${button('unitTest','Practicar · '+size+icon('right',14),'textLink',u.key,'aria-label="Practicar apartado '+u.key+', '+questionCount(size)+'"')}</div>`;
 }
 // Los ejemplos cambian solo la explicación visible. No afectan al historial de test.
@@ -566,13 +560,6 @@ function notes(id){
  <div class="between controls"><div class="actions"><a class="btn primary" href="#practica/${id}">${icon('play',16)}Test del tema</a>
  <a href="#tarjetas/${id}" class="btn">${icon('cards',16)}Tarjetas</a></div>
  ${topics[id+1]?`<a class="textLink" href="#apuntes/${id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#simulacro" class="textLink">Hacer simulacro '+icon('arrow')+'</a>'}</div></article>`;
- $('.reader').onchange=e=>{
-  const key=e.target.dataset.read;
-  if(!key)return;
-  db.read=e.target.checked?[...db.read,key]:db.read.filter(k=>k!==key);
-  persist();$('.readingBar').innerHTML=readingBar(id);
-  if(readCount(id)===chapterUnits(id).length)notify('Tema estudiado. Ya puedes hacer el test completo.');
- };
  if(t.example.kind)$('#variable').oninput=e=>{
   const v=e.target.valueAsNumber,ex=t.example;
   const label=v+' '+ex.suffix;
@@ -587,7 +574,7 @@ function stats(){
  main.innerHTML=header('Mi progreso','Se guarda en este navegador. El estado de una pregunta depende de tu última respuesta corregida.')+resume()+`
  <div class="split"><section class="panel pad progressBox">${progress()}</section><section class="panel pad"><h2>Actividad acumulada</h2><div class="numbers">
  ${[[ok+bad,'Respuestas'],[pct(ok,ok+bad)+'%','Acierto'],[Object.keys(db.cards).length,'Tarjetas vistas'],[pool('weak').length,'Por repasar']].map(([x,l])=>`<div><b>${x}</b><small>${l}</small></div>`).join('')}</div></section></div>
- <h2 class="sectionHead">Por tema</h2><section class="panel topics">${TOPICS.map(t=>{const x=tally(QUESTIONS.filter(q=>q.t===t.id));return `<a class="statRow" href="#banco/${t.id}">${topicIcon(t)}<div><b>${t.name}</b><small>${readCount(t.id)} / ${chapterUnits(t.id).length} apartados estudiados</small>${bar(x.ok,x.n)}</div><small>${x.ok} aciertos · ${x.bad} fallos · ${x.n-x.seen} sin ver</small></a>`}).join('')}</section>
+ <h2 class="sectionHead">Por tema</h2><section class="panel topics">${TOPICS.map(t=>{const x=tally(QUESTIONS.filter(q=>q.t===t.id));return `<a class="statRow" href="#banco/${t.id}">${topicIcon(t)}<div><b>${t.name}</b>${bar(x.ok,x.n)}</div><small>${x.ok} aciertos · ${x.bad} fallos · ${x.n-x.seen} sin ver</small></a>`}).join('')}</section>
  <h2 class="sectionHead">Últimas sesiones</h2><section class="panel pad">${db.history.length?db.history.map((h,i)=>button('history',`<div><b>${h.title}</b><small>${date(h.ended)} · ${h.ok} aciertos · ${h.bad} fallos · ${h.blank} en blanco</small></div><b>${h.score} / 10</b>${icon('right')}`,'line hist',i,h.ids?'':'disabled')).join(''):empty('Cuando completes un test, podrás revisar aquí sus resultados.')}</section>
  <div class="actions controls">${button('export','Exportar progreso')}${button('reset','Borrar progreso','btn ghost')}<input type="file" id="loadfile" accept=".json" hidden>${button('import','Importar progreso','btn ghost')}</div>`;
  $('#loadfile').onchange=async e=>{
@@ -601,8 +588,8 @@ function stats(){
     if(p.marks.includes(q.id))fresh.marks.push(q.id);
     if(typeof p.cards[q.id]==='boolean')fresh.cards[q.id]=p.cards[q.id];
    }
-   pending=()=>{db={...db,answers:fresh.answers,cards:fresh.cards,marks:fresh.marks,read:Array.isArray(p.read)?readingList(p.read):db.read};persist();render();notify('Progreso importado')};
-   pop('Importar progreso','<p>Se sustituirán las respuestas, las guardadas, las tarjetas y, si figura en el archivo, la lectura. El historial de sesiones se mantiene.</p>'+button('replace','Importar','btn primary'));
+   pending=()=>{db={...db,answers:fresh.answers,cards:fresh.cards,marks:fresh.marks};persist();render();notify('Progreso importado')};
+   pop('Importar progreso','<p>Se sustituirán las respuestas, las guardadas y las tarjetas. El historial de sesiones se mantiene.</p>'+button('replace','Importar','btn primary'));
   }catch{notify('El archivo de progreso no es válido.')}
  };
 }
@@ -664,13 +651,13 @@ const actions={
  page:v=>{page+=+v;filterBank();window.scrollTo(0,0)},print:()=>window.print(),
  history:v=>go('progreso/'+v),
  reset(){
-  pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, lectura, sesión en curso, tarjetas y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
+  pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso, tarjetas y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
  },
  confirmReset:()=>{db={...initial(),theme:db.theme};homeTab=0;deck=null;persist();render()},
  export(){
-  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,cards:db.cards,read:db.read})],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,cards:db.cards})],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='LSI-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  notify('Exportadas respuestas, guardadas, tarjetas y lectura. El historial queda en este navegador.');
+  notify('Exportadas respuestas, guardadas y tarjetas. El historial queda en este navegador.');
  },
  import:()=>$('#loadfile').click()
 };

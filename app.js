@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), main=$('main'), modal=$('#modal');
 const byId=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 const topics=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 const storageKey='lsi.study.1';
-const initial=()=>({version:2,theme:'light',marks:[],answers:{},history:[],cards:{},run:null,lastTopic:4});
+const initial=()=>({version:3,theme:'dark',marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
 let db=initial(),volatile=false;
 const validId=id=>Object.hasOwn(byId,id);
 
@@ -11,7 +11,8 @@ const validId=id=>Object.hasOwn(byId,id);
 function restore(raw){
  const saved=initial();
  if(!raw||typeof raw!=='object')return saved;
- if(raw.theme==='dark')saved.theme='dark';
+ // La versión 2 guardaba el modo claro incluso sin haber usado el selector.
+ if(raw.version>=3&&raw.theme==='light')saved.theme='light';
  if(Object.hasOwn(topics,raw.lastTopic))saved.lastTopic=+raw.lastTopic;
  for(const {id} of QUESTIONS){
   const ans=raw.answers?.[id];
@@ -24,7 +25,7 @@ function restore(raw){
   return r?.ids?.length&&Array.isArray(r.ids)&&r.ids.every(validId)&&r.picks&&Number.isFinite(r.penalty)&&
    Object.entries(r.picks).every(([id,i])=>r.ids.includes(id)&&Number.isInteger(i)&&i>=0&&i<byId[id].o.length);
  }
- const title=r=>raw.version===2&&typeof r.title==='string'&&!/[<>&]/.test(r.title)?r.title:r.mode==='simulacro'?'Simulacro':'Test';
+ const title=r=>raw.version>=2&&typeof r.title==='string'&&!/[<>&]/.test(r.title)?r.title:r.mode==='simulacro'?'Simulacro':'Test';
  if(Array.isArray(raw.history))saved.history=raw.history.slice(0,60).flatMap(r=>{
   if(compatible(r))return [{...r,title:title(r),...breakdown(r)}];
   // Si faltan enunciados, se conserva la nota original sin ofrecer una corrección incompleta.
@@ -69,7 +70,7 @@ const empty=(msg,cta='')=>`<div class="empty">${icon('book',32)}<p>${msg}</p>${c
 
 const meta={inicio:'Inicio',apuntes:'Apuntes',practica:'Test',simulacro:'Simulacro',progreso:'Mi progreso',fallos:'Repasar fallos',guardadas:'Guardadas',banco:'Banco de preguntas',tarjetas:'Tarjetas',repaso:'Repaso exprés'};
 const extras=[['progreso','stats'],['fallos','retry'],['guardadas','bookmark'],['banco','bank'],['tarjetas','cards'],['repaso','zap']];
-let route,homeTab=Number(db.lastTopic>3),reviewFilter=false,deck,page=1;
+let route,homeTab=0,reviewFilter=false,deck,page=1;
 function nav(){
  document.documentElement.dataset.theme=db.theme;
  const current=['sesion','simulacro'].includes(route)?'practica':route;
@@ -129,7 +130,7 @@ function home(){
  <section class="syllabus" aria-labelledby="topicsTitle">
   <div class="indexHead">
    <h2 id="topicsTitle">Temario</h2>
-   <div class="switch" role="group" aria-label="Bloque del temario">${['Seguridad','Legislación'].map((name,i)=>button('tab',icon(i?'scale':'shield',17)+name,'',1-i,'aria-pressed="'+(1-i===homeTab)+'"')).join('')}</div>
+   <div class="switch" role="group" aria-label="Bloque del temario">${['Legislación','Seguridad'].map((name,i)=>button('tab',icon(i?'shield':'scale',17)+name,'',i,'aria-pressed="'+(i===homeTab)+'"')).join('')}</div>
   </div>
   <div id="rows">${TOPICS.filter(t=>(t.id>3)===!!homeTab).map(topicRow).join('')}</div>
  </section>`;
@@ -482,7 +483,7 @@ const actions={
  reset(){
   pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso, tarjetas y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
  },
- confirmReset:()=>{db={...initial(),theme:db.theme};homeTab=1;deck=null;persist();render()},
+ confirmReset:()=>{db={...initial(),theme:db.theme};homeTab=0;deck=null;persist();render()},
  export(){
   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,cards:db.cards})],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='LSI-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);

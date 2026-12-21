@@ -6,7 +6,9 @@ Apuntes y preguntas comentadas para preparar la asignatura de la FIC de la UDC d
 
 ## Cómo estudiar
 
-- **Apuntes** abre el último tema consultado. El temario empieza por Seguridad y permite cambiar a Legislación. Desde cada tema se puede iniciar un test o repasar con tarjetas.
+La web se abre en modo oscuro por defecto. El botón de la cabecera permite cambiar a modo claro y recuerda tu elección en este navegador.
+
+- **Apuntes** abre el último tema consultado del bloque seleccionado o el primero del bloque. El temario empieza por Legislación (temas 1 a 3) y continúa con Seguridad (temas 4 a 11). Desde cada tema se puede iniciar un test o repasar con tarjetas.
 - **Test** permite elegir bloque o tema, cantidad y orden. En práctica se explica la respuesta después de elegirla. En simulacro la corrección se muestra al entregar. Se pueden ajustar el tiempo, el reparto de preguntas y la penalización. Una segunda pulsación deja la pregunta en blanco. El reloj sigue en marcha si sales.
 - **Más** reúne el progreso, los fallos, las preguntas guardadas, el banco, las tarjetas y el repaso exprés.
 - **Buscar** localiza conceptos en los apuntes y las preguntas. Se abre con Ctrl + K o Cmd + K. En los test se puede responder con los números del 1 al 5 y navegar con las flechas.

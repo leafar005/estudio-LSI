@@ -23,9 +23,11 @@ const normal=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 assert.equal(new Set(QUESTIONS.map(x=>x.id)).size,QUESTIONS.length,'ID duplicado');
 assert.equal(new Set(QUESTIONS.map(x=>normal(x.q))).size,QUESTIONS.length,'Enunciado duplicado');
 for(const x of QUESTIONS){
- assert.deepEqual(Object.keys(x).sort(),['a','e','id','o','q','t'],x.id);
+ assert.deepEqual(Object.keys(x).sort(),['a','e','id','o','q','t','unit'],x.id);
  assert(TOPICS.some(t=>t.id===x.t)&&/^[A-Z]\d+(N\d+)?$/.test(x.id),x.id);
  assert(x.q.trim()&&x.e.trim().length>25&&[4,5].includes(x.o.length),x.id);
+ const units=TOPICS.find(t=>t.id===x.t).lines.filter(l=>l.startsWith('+'));
+ assert(Number.isInteger(x.unit)&&units[x.unit-1],x.id+' sin apartado válido');
  assert(Number.isInteger(x.a)&&x.o[x.a],x.id);
  assert(x.o.every(o=>o.trim())&&new Set(x.o.map(normal)).size===x.o.length,x.id);
  assert(!/Descarga carpetas|Reservados todos|1 coin|undefined|a64b0469|[<>]/i.test(JSON.stringify(x)),x.id);
@@ -33,10 +35,19 @@ for(const x of QUESTIONS){
 for(const [i,t] of TOPICS.entries()){
  assert(t.id===i+1&&ICONS[t.icon]&&QUESTIONS.some(x=>x.t===t.id),t.name);
  assert(t.lines[0].startsWith('?')&&t.lines.at(-1).startsWith('~'),t.name);
+ assert(t.goal?.trim()&&t.lines[1].length,t.name);
+ const units=t.lines.filter(l=>l.startsWith('+'));
+ assert.equal(new Set(units).size,units.length,t.name+' tiene apartados duplicados');
+ const sections=t.lines.join('\n').split('\n+').slice(1);
+ assert(units.length>0&&sections.length===units.length,t.name);
+ for(const [j,l] of units.entries()){
+  assert(QUESTIONS.some(x=>x.t===t.id&&x.unit===j+1),'Falta práctica para '+l);
+  assert(sections[j].includes('\n~'),'Falta caso resuelto para '+l);
+ }
  let cols=0;
  for(const line of t.lines){
   assert(line.trim()&&line.split('**').length%2===1&&!/[<>]/.test(line),line);
-  if(line.startsWith('~'))assert.equal(line.split('|').length,2,line);
+  if(line.startsWith('~'))assert(line.split('|').length===2&&line.split('|').every(s=>s.trim().length>5),line);
   if(!line.startsWith('=')){cols=0;continue}
   const cells=line.split('|');
   cols=cols||cells.length;
@@ -44,4 +55,6 @@ for(const [i,t] of TOPICS.entries()){
  }
 }
 console.log(TOPICS.length,'temas y',QUESTIONS.length,'preguntas. Legislación',QUESTIONS.filter(x=>x.t<=3).length,'· Seguridad',QUESTIONS.filter(x=>x.t>3).length);
+const lines=TOPICS.flatMap(t=>t.lines);
+console.log(lines.filter(l=>l.startsWith('+')).length,'apartados con práctica y',lines.filter(l=>l.startsWith('~')).length,'casos resueltos.');
 console.log('Banco, tablas y recursos locales correctos.');

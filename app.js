@@ -2,8 +2,30 @@
 const $=s=>document.querySelector(s), main=$('main'), modal=$('#modal');
 const byId=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 const topics=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+// El número de apartado coincide con el orden del índice dentro del tema.
+const units=TOPICS.flatMap(t=>{
+ const list=[];
+ for(const line of t.lines){
+  if(line.startsWith('+')){
+   const n=list.length+1;
+   list.push({topic:t.id,n,key:t.id+'.'+n,title:line.slice(1),path:'#apuntes/'+t.id+'/'+n,body:''});
+  }
+  if(list.length)list.at(-1).body+=' '+cleanText(line);
+ }
+ return list;
+});
+function cleanText(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+const unitIndex=Object.fromEntries(units.map(u=>[u.key,u]));
+const chapterUnits=id=>units.filter(u=>u.topic===id);
+const studied=u=>db.read.includes(u.key);
+const readCount=id=>chapterUnits(id).filter(studied).length;
+const readingList=raw=>units.filter(u=>Array.isArray(raw)&&raw.includes(u.key)).map(u=>u.key);
+const unitLink=q=>{
+ const u=unitIndex[q.t+'.'+q.unit];
+ return `<a class="notesLink" data-q="${q.id}" href="${u.path}">${icon('book',16)}${u.key} · ${u.title}</a>`;
+};
 const storageKey='lsi.study.1';
-const initial=()=>({version:3,theme:'dark',marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
+const initial=()=>({version:4,theme:'dark',read:[],marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
 let db=initial(),volatile=false;
 const validId=id=>Object.hasOwn(byId,id);
 
@@ -13,6 +35,7 @@ function restore(raw){
  if(!raw||typeof raw!=='object')return saved;
  // La versión 2 guardaba el modo claro incluso sin haber usado el selector.
  if(raw.version>=3&&raw.theme==='light')saved.theme='light';
+ saved.read=readingList(raw.read);
  if(Object.hasOwn(topics,raw.lastTopic))saved.lastTopic=+raw.lastTopic;
  for(const {id} of QUESTIONS){
   const ans=raw.answers?.[id];
@@ -44,7 +67,7 @@ let noticeTimer;
 function notify(msg){$('#notice').textContent=msg;$('#notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('show'),3100)}
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try{db=restore(JSON.parse(localStorage.getItem(storageKey)||'{}'))}catch{volatile=true}
-const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const clean=cleanText;
 const pct=(a,b)=>b?Math.round(a*100/b):0;
 const date=d=>new Date(d).toLocaleDateString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const questionCount=n=>n+' pregunta'+(n===1?'':'s');
@@ -86,9 +109,10 @@ function more(){
 function go(hash){if(location.hash==='#'+hash)render();else location.hash=hash}
 function render(){
  modal.close();
- const [id='inicio',value='']=location.hash.slice(1).split('/');
+ const [id='inicio',value='',unit='']=location.hash.slice(1).split('/');
  route=Object.hasOwn(meta,id)||id==='sesion'?id:'inicio';
  nav();main.className=route;
+ if(route!=='apuntes')backTo=null;
  if(route==='inicio')home();
  if(route==='repaso')rapid();
  if(route==='practica'||route==='simulacro'||route==='tarjetas'){
@@ -101,12 +125,22 @@ function render(){
   homeTab=Number(db.lastTopic>3);persist();notes(db.lastTopic);
  }
  if(['banco','guardadas','fallos'].includes(route))bank(value);
- if(route==='progreso')stats();
+ if(route==='progreso'){
+  const history=/^\d+$/.test(value)&&db.history[Number(value)];
+  if(history?.ids){reviewFilter=false;results(history)}
+  else stats();
+ }
 
  if(route==='sesion'){reviewFilter=false;if(!db.run)return go('practica');showRun()}
  document.title=(route==='apuntes'?topics[db.lastTopic].name:route==='inicio'?'Legislación y Seguridad Informática':meta[route]||'Sesión')+' · LSI';
  if(volatile)main.insertAdjacentHTML('afterbegin','<p class="tip">El navegador no permite guardar el progreso. Esta sesión solo se conserva en memoria.</p>');
- window.scrollTo(0,0);main.focus({preventScroll:true});
+ const target=route==='apuntes'&&/^\d+$/.test(unit)?$('#unit-'+Number(unit)):
+  route==='progreso'&&validId(unit)?$('#item-'+unit):null;
+ if(target){
+  if(target.matches('article'))target.querySelector('details').open=true;
+  target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+  document.fonts.ready.then(()=>{if(target.isConnected)target.scrollIntoView({block:'start'})});
+ }else{window.scrollTo(0,0);main.focus({preventScroll:true})}
 }
 function resume(){
  const r=db.run;
@@ -115,15 +149,24 @@ function resume(){
 }
 
 function home(){
+ const next=units.find(u=>!studied(u));
+ const nextPath=next?next.n===1?'#apuntes/'+next.topic:next.path:'#simulacro';
+ const started=db.read.length>0;
+ const follow=started&&next&&Number(next.topic>3)===homeTab;
  main.innerHTML=resume()+`
  <section class="cover">
  <div class="intro">
   <div class="kicker">FIC · UDC <i></i> Curso 2026/27</div>
   <h1>Legislación y<br>Seguridad Informática</h1>
   <div class="actions">
-   <a class="btn primary" href="#apuntes">${icon('book',19)}Ver apuntes</a>
+   <a class="btn primary" href="${follow?nextPath:'#apuntes'}">${icon('book',19)}${follow?'Seguir · '+next.key:'Ver apuntes'}</a>
    <a class="btn" href="#practica">${icon('clip',19)}Hacer un test</a>
   </div>
+  <details class="guide"><summary>${icon('down',15)}Cómo preparar el examen${started?' · '+db.read.length+'/'+units.length:''}</summary>
+  <ol><li>Empieza por Legislación y sigue con Seguridad. Intenta resolver cada caso antes de abrir la solución.</li>
+  <li>Marca los apartados que domines y haz el test de cada tema. Si fallas, pulsa el título de la explicación para volver a la teoría.</li>
+  <li>Repasa <a href="#fallos">tus fallos</a> y termina con un <a href="#simulacro">simulacro</a>. Ajusta las condiciones a las del examen.</li></ol>
+  <a class="textLink" href="${nextPath}">${next?started?'Seguir por '+next.key+' · '+next.title:'Empezar por el tema 1':'Hacer un simulacro'} ${icon('arrow',15)}</a></details>
  </div>
  <img src="portada.svg?v=2627" class="engraving" alt="" width="480" height="300">
  </section>
@@ -136,11 +179,11 @@ function home(){
  </section>`;
 }
 function topicRow(t){
- const qs=pool(t.id),{ok,seen}=tally(qs);
+ const qs=pool(t.id),{ok,seen}=tally(qs),done=readCount(t.id),size=chapterUnits(t.id).length;
  return `<div class="chapter">
  <a href="#apuntes/${t.id}" class="openChapter">
   <span class="num">${String(t.id).padStart(2,'0')}</span>
-  <div><h3>${t.name}</h3><small>${t.sub}</small>${seen?'<small class="done">'+ok+' aciertos de '+seen+' respondidas</small>':''}</div>
+  <div><h3>${t.name}</h3><small>${t.sub}</small>${done||seen?'<small class="done">'+[done===size?'✓ Estudiado':done?done+'/'+size+' apartados':'',seen?ok+' aciertos de '+seen+' respondidas':''].filter(Boolean).join(' · ')+'</small>':''}</div>
   <span class="readLabel">${icon('book',17)}Apuntes</span>
  </a>
  <a href="#practica/${t.id}" class="topicTest" aria-label="Test de ${t.name}, ${questionCount(qs.length)} disponibles">${icon('play',15)}Test</a>
@@ -151,7 +194,7 @@ function progress(){
  return `<div class="between"><h2>Tu progreso</h2></div><div class="chart">
  <div class="donut" style="--ok:${ok*360/n}deg;--seen:${seen*360/n}deg"><div><strong>${pct(seen,n)}%</strong><small>Visto</small></div></div>
  <div class="legend">${[['Acertadas',ok],['Falladas',bad],['Sin ver',n-seen]].map(([l,x])=>`<div><i></i>${l}<b>${x}</b></div>`).join('')}</div></div>
- <div class="between minor"><span>Preguntas respondidas</span><strong>${seen} / ${n}</strong></div>${bar(seen,n)}`;
+ <div class="between minor"><span>Preguntas respondidas</span><strong>${seen} / ${n}</strong></div>${bar(seen,n)}<div class="between minor"><span>Apartados estudiados</span><strong>${db.read.length} / ${units.length}</strong></div>${bar(db.read.length,units.length)}`;
 }
 function pop(title,body,wide=false){
  modal.className=wide?'wide':'';
@@ -162,6 +205,24 @@ const groups={mixed:'Todo el temario',law:'Legislación',security:'Seguridad',wr
 const groupSelect=sel=>Object.entries(groups).map(([v,l])=>`<option value="${v}" ${sel===v?'selected':''}>${l}</option>`).join('')+'<optgroup label="Temas">'+TOPICS.map(t=>`<option value="${t.id}" ${+sel===t.id?'selected':''}>${t.id}. ${t.name}</option>`).join('')+'</optgroup>';
 function pool(k){
  return QUESTIONS.filter(q=>({mixed:true,law:q.t<4,security:q.t>3,wrong:failed(q),saved:bookmarked(q.id),unseen:latest(q)===undefined,weak:db.cards[q.id]===false})[k]||q.t===+k);
+}
+// Cada ronda toma una pregunta por grupo hasta agotar la selección.
+function balanced(arr,n,key){
+ const buckets=new Map();
+ for(const q of shuffled(arr)){
+  const id=q[key];
+  if(!buckets.has(id))buckets.set(id,[]);
+  buckets.get(id).push(q);
+ }
+ const result=[];
+ while(result.length<n&&buckets.size){
+  for(const [id,pile] of shuffled([...buckets])){
+   result.push(pile.pop());
+   if(!pile.length)buckets.delete(id);
+   if(result.length===n)break;
+  }
+ }
+ return shuffled(result);
 }
 function setup(value){
  const exam=route==='simulacro',cards=route==='tarjetas';
@@ -178,7 +239,7 @@ function setup(value){
  <label>Minutos (0 sin límite)<input type="number" id="minutes" min="0" max="480" value="30" required></label>
  <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Orden<select id="order"><option value="rand">Aleatorio</option><option value="fixed">Del banco</option></select></label>`}
  </div>
- ${exam?'<p id="allocation"></p><p class="minor">Ajustes de práctica orientativos. Cada acierto suma un punto y las omisiones valen cero. El resultado se convierte a una nota de 0 a 10.</p>':'<label class="inline"><input type="checkbox" id="all"> Incluir todas las de la selección</label>'}
+ ${exam?'<p id="allocation"></p><p class="minor">Ajustes orientativos. Se reparten las preguntas entre los temas de cada bloque. Cada acierto suma un punto y las omisiones valen cero. El resultado se convierte a una nota de 0 a 10.</p>':'<label class="inline"><input type="checkbox" id="all"> Incluir todas las de la selección</label>'}
  ${!cards?'<label class="inline"><input type="checkbox" id="shuffle" checked> Mezclar las opciones de respuesta</label>':''}
  <p class="tip" id="warning" role="status" hidden></p>
  <button class="btn primary full" id="launch">${icon('play',17)}${exam?'Empezar simulacro':cards?'Abrir mazo':'Empezar test'}</button>
@@ -212,11 +273,11 @@ function setup(value){
   let arr;
   if(exam){
    const l=+$('#law').value;
-   arr=shuffled([...shuffled(pool('law')).slice(0,l),...shuffled(pool('security')).slice(0,n-l)]);
+   arr=shuffled([...balanced(pool('law'),l,'t'),...balanced(pool('security'),n-l,'t')]);
   }else{
    arr=pool($('#pick').value);
-   if($('#order').value==='rand')arr=shuffled(arr);
-   arr=arr.slice(0,n);
+   if($('#order').value==='rand')arr=balanced(arr,n,topics[$('#pick').value]?'unit':'t');
+   else arr=arr.slice(0,n);
   }
   if(cards)return startDeck(arr);
   start(arr,exam?'Simulacro':groups[$('#pick').value]||topics[$('#pick').value].name,exam,+$('#minutes')?.value||0,+$('#penalty')?.value||0,$('#shuffle').checked)
@@ -260,7 +321,7 @@ function choose(index){
 }
 function explanation(q,choice){
  const state=choice===undefined?'Solución':choice===q.a?'Respuesta correcta':'Respuesta incorrecta';
- return `<div id="feedback" aria-live="polite" class="explain ${choice!==undefined&&choice!==q.a?'error':''}"><b>${state}</b><p>${q.e}</p><a class="notesLink" href="#apuntes/${q.t}">${icon('book',16)}${topics[q.t].name}</a></div>`;
+ return `<div id="feedback" aria-live="polite" class="explain ${choice!==undefined&&choice!==q.a?'error':''}"><b>${state}</b><p>${q.e}</p>${unitLink(q)}</div>`;
 }
 function showRun(){
  const r=db.run;if(!r)return;
@@ -321,10 +382,10 @@ function results(r){
 }
 function entry(q,choice,n){
  const status=n?(choice===undefined?badge('En blanco'):choice===q.a?badge('Acierto','green'):badge('Fallo','red')):'';
- return `<article class="panel item"><div class="between"><div class="actions">${status}<small>${topics[q.t].name}</small></div>${mark(q)}</div>
+ return `<article class="panel item" id="item-${q.id}" tabindex="-1"><div class="between"><div class="actions">${status}<small>${topics[q.t].name}</small></div>${mark(q)}</div>
  <details><summary>${n?n+'. ':''}${q.q}${icon('right',17)}</summary>
  <div class="choices">${(n&&reviewed.orders?reviewed.orders[n-1]:q.o.map((_,i)=>i)).map((v,i)=>`<div class="${v===q.a?'good':v===choice?'bad':''}">${'ABCDE'[i]}. ${q.o[v]}${v===q.a?' ✓':''}${choice===v?' · Tu respuesta':''}</div>`).join('')}</div><p>${q.e}</p>
- <div class="actions"><a class="notesLink" href="#apuntes/${q.t}">${icon('book',16)} Ver apuntes</a>${button('single','Practicar pregunta','textLink',q.id)}</div></details></article>`
+ <div class="actions">${unitLink(q)}${button('single','Practicar pregunta','textLink',q.id)}</div></details></article>`
 }
 function startDeck(arr){
  if(!arr.length)return;
@@ -338,7 +399,7 @@ function showCard(){
  main.innerHTML=`<div class="flash"><div class="between"><a class="textLink" href="#tarjetas">${icon('left')} Mazos</a><b>Tarjeta ${d.i+1} / ${n}</b>${mark(q)}</div>${bar(d.i,n)}
  <button class="panel cardFace" data-action="flip">${badge(topics[q.t].name,q.t>3?'green':'')}<h2>${d.flipped?q.o[q.a]:q.q}</h2>
  ${d.flipped?'<p>'+q.e+'</p>':''}${!d.flipped&&/siguientes|opciones|no (?:es|se|pertenece|forma|suele)|incorrecta|falsa|cuál de est|estos casos|(?:medida|mecanismo) no|ejemplo de|cuáles de/i.test(q.q)?'<span class="hints">'+q.o.map(x=>'<span>'+x+'</span>').join('')+'</span>':''}<small>${icon('retry',16)} Pulsa para girar</small></button>
- ${d.flipped?`<div class="actions">${button('rate','1 · Repasar','btn','0')}${button('rate','2 · La sé','btn primary','1')}</div>`:button('flip','Mostrar respuesta','btn primary')}</div>`;
+ ${d.flipped?`${unitLink(q)}<div class="actions">${button('rate','1 · Repasar','btn','0')}${button('rate','2 · La sé','btn primary','1')}</div>`:button('flip','Mostrar respuesta','btn primary')}</div>`;
 }
 function rate(ok){
  const id=deck.ids[deck.i++];
@@ -372,16 +433,42 @@ function filterBank(){
  ${total>1?`<div class="pager">${button('page',icon('left'),'btn',-1,page===1?'disabled':'')} ${page} / ${total} ${button('page',icon('right'),'btn',1,page===total?'disabled':'')}</div>`:''}`;
 }
 function search(){
- pop('Buscar en LSI',`<label class="find">${icon('search')}<input id="global" placeholder="Buscar temas o preguntas…" aria-label="Buscar en LSI" autofocus></label><div id="hits"></div>`,true);
+ pop('Buscar en LSI',`<label class="find">${icon('search')}<input id="global" placeholder="Buscar temas, apartados o preguntas…" aria-label="Buscar en LSI" autofocus></label><div id="hits"></div>`,true);
  const update=()=>{
   const text=$('#global').value.trim(),id=text.toUpperCase();
   const qs=text?QUESTIONS.filter(q=>byId[id]?id===q.id:matches(searchIndex[q.id],text)):[];
-  $('#hits').innerHTML=TOPICS.filter(t=>matches(clean([t.name,t.sub,...t.lines].join(' ')),text)).slice(0,text?4:11).map(t=>`<a href="#apuntes/${t.id}" class="line">${icon(t.icon)}${t.name}<em>Apuntes</em></a>`).join('')+qs.slice(0,12).map(q=>`<a href="#banco/${q.id}" class="line">${icon('clip',17)}${q.q}</a>`).join('')||empty('No hay coincidencias.');
+  const chapters=TOPICS.filter(t=>matches(clean([t.name,t.sub,t.goal,...t.lines.slice(0,t.lines.findIndex(l=>l.startsWith('+')))].join(' ')),text));
+  const parts=text?units.filter(u=>u.key===text||matches(u.body,text)).sort((a,b)=>Number(matches(clean(b.title),text))-Number(matches(clean(a.title),text))):[];
+  $('#hits').innerHTML=chapters.map(t=>`<a href="#apuntes/${t.id}" class="line">${icon(t.icon)}${t.name}<em>Apuntes</em></a>`).join('')+
+   parts.slice(0,12).map(u=>`<a href="${u.path}" class="line">${icon('book',17)}${u.key} · ${u.title}<em>${topics[u.topic].name}</em></a>`).join('')+qs.slice(0,12).map(q=>`<a href="#banco/${q.id}" class="line">${icon('clip',17)}${q.q}</a>`).join('')||empty('No hay coincidencias.');
  };
  $('#global').oninput=update;update();$('#global').focus();
 }
+let backTo=null;
+function rememberOrigin(link){
+ const q=link.dataset.q;
+ if(!q)return;
+ if(route==='tarjetas')backTo={url:'#tarjetas/mazo',label:'Volver a la tarjeta'};
+ else if($('.result')){
+  const index=db.history.findIndex(h=>h.ended===reviewed.ended&&h.started===reviewed.started);
+  if(index>=0)backTo={url:'#progreso/'+index+'/'+q,label:'Ver corrección'};
+ }
+}
+function readingBar(id){
+ const list=chapterUnits(id);
+ const back=backTo||(db.run&&!db.run.done?{url:'#sesion',label:'Volver al test'}:null);
+ return `<details id="unitMenu"><summary>${icon('down',15)} Índice <span>${readCount(id)}/${list.length}</span></summary>
+ <div><a href="#apuntes/${id}">Inicio del tema</a>${list.map(u=>`<a href="${u.path}" data-key="${u.key}"><span>${u.key}</span>${u.title}${studied(u)?icon('check',15):''}</a>`).join('')}</div>
+ </details>${back?`<a class="textLink" href="${back.url}">${icon('left',15)}${back.label}</a>`:`<a class="textLink" href="#practica/${id}">${icon('clip',15)}Test del tema</a>`}`;
+}
+function unitFooter(u){
+ const size=pool(u.topic).filter(q=>q.unit===u.n).length;
+ return `<div class="unitFooter"><label><input type="checkbox" data-read="${u.key}" ${studied(u)?'checked':''}>Estudiado</label>
+ ${button('unitTest','Practicar · '+size+icon('right',14),'textLink',u.key,'aria-label="Practicar apartado '+u.key+', '+questionCount(size)+'"')}</div>`;
+}
 function lesson(t){
- let html='',table=false,labels=[];
+ let html='',table=false,labels=[],unit=0;
+ const sections=chapterUnits(t.id);
  const bold=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
  for(const line of t.lines){
   const key=line[0],v=bold(line.slice(1));
@@ -393,13 +480,17 @@ function lesson(t){
     '<td data-label="'+(i&&labels.length>2?escapeHTML(labels[i])+' · ':'')+'">'+x+'</td>':
     '<th scope="col">'+x+'</th>').join('')+'</tr>';
    html+=table?row:'<div class="tableWrap"><table><thead>'+row+'</thead><tbody>';table=true;
-  }else if(key==='+')html+='<h3>'+v+'</h3>';
+  }else if(key==='+'){
+   if(unit)html+=unitFooter(sections[unit-1]);
+   const u=sections[unit++];
+   html+=`<h3 tabindex="-1" id="unit-${unit}"><span>${u.key}</span>${v}</h3>`;
+  }
   else if(key==='?')html+='<h2>'+v+'</h2>';
   else if(key==='!')html+='<div class="tip">'+v+'</div>';
   else if(key==='~'){const [q,a]=v.split('|');html+='<details class="case"><summary>'+icon('zap')+q+'</summary><p>'+a+'</p></details>'}
   else html+='<p>'+bold(line)+'</p>';
  }
- return html;
+ return html+unitFooter(sections.at(-1));
 }
 function notes(id){
  const t=topics[id];
@@ -407,10 +498,19 @@ function notes(id){
  <article class="panel reader"><select id="mobileTopic" aria-label="Cambiar tema">${TOPICS.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${x.id}. ${x.name}</option>`).join('')}</select>
  <div class="between"><div class="kicker">${group({t:t.id})} <i></i> Tema ${t.id}</div>${ib('print','print','Imprimir apuntes')}</div>
  <h1>${t.name}</h1>
- <div class="actions"><a href="#practica/${t.id}" class="btn small primary">${icon('clip',16)}Test del tema</a><a href="#tarjetas/${t.id}" class="btn small">${icon('cards',16)} Tarjetas</a></div>
+ <p class="objective">${t.goal}</p>
+ <div class="readingBar">${readingBar(id)}</div>
  ${lesson(t)}
- <div class="between controls"><a class="btn primary" href="#practica/${t.id}">${icon('play',16)}Hacer un test</a>
- ${topics[t.id+1]?`<a class="textLink" href="#apuntes/${t.id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#inicio" class="textLink">Ir al inicio</a>'}</div></article></div>`;
+ <div class="between controls"><div class="actions"><a class="btn primary" href="#practica/${id}">${icon('play',16)}Test del tema</a>
+ <a href="#tarjetas/${id}" class="btn">${icon('cards',16)}Tarjetas</a></div>
+ ${topics[id+1]?`<a class="textLink" href="#apuntes/${id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#simulacro" class="textLink">Hacer simulacro '+icon('arrow')+'</a>'}</div></article></div>`;
+ $('.reader').onchange=e=>{
+  const key=e.target.dataset.read;
+  if(!key)return;
+  db.read=e.target.checked?[...db.read,key]:db.read.filter(k=>k!==key);
+  persist();$('.readingBar').innerHTML=readingBar(id);
+  if(readCount(id)===chapterUnits(id).length)notify('Tema estudiado. Ya puedes hacer el test completo.');
+ };
  $('#mobileTopic').onchange=e=>go('apuntes/'+e.target.value);
 }
 function stats(){
@@ -418,7 +518,7 @@ function stats(){
  main.innerHTML=header('Mi progreso','Se guarda en este navegador. El estado de una pregunta depende de tu última respuesta corregida.')+resume()+`
  <div class="split"><section class="panel pad progressBox">${progress()}</section><section class="panel pad"><h2>Actividad acumulada</h2><div class="numbers">
  ${[[ok+bad,'Respuestas'],[pct(ok,ok+bad)+'%','Acierto'],[Object.keys(db.cards).length,'Tarjetas vistas'],[pool('weak').length,'Por repasar']].map(([x,l])=>`<div><b>${x}</b><small>${l}</small></div>`).join('')}</div></section></div>
- <h2 class="sectionHead">Por tema</h2><section class="panel topics">${TOPICS.map(t=>{const x=tally(QUESTIONS.filter(q=>q.t===t.id));return `<a class="statRow" href="#banco/${t.id}">${topicIcon(t)}<div><b>${t.name}</b>${bar(x.ok,x.n)}</div><small>${x.ok} aciertos · ${x.bad} fallos · ${x.n-x.seen} sin ver</small></a>`}).join('')}</section>
+ <h2 class="sectionHead">Por tema</h2><section class="panel topics">${TOPICS.map(t=>{const x=tally(QUESTIONS.filter(q=>q.t===t.id));return `<a class="statRow" href="#banco/${t.id}">${topicIcon(t)}<div><b>${t.name}</b><small>${readCount(t.id)} / ${chapterUnits(t.id).length} apartados estudiados</small>${bar(x.ok,x.n)}</div><small>${x.ok} aciertos · ${x.bad} fallos · ${x.n-x.seen} sin ver</small></a>`}).join('')}</section>
  <h2 class="sectionHead">Últimas sesiones</h2><section class="panel pad">${db.history.length?db.history.map((h,i)=>button('history',`<div><b>${h.title}</b><small>${date(h.ended)} · ${h.ok} aciertos · ${h.bad} fallos · ${h.blank} en blanco</small></div><b>${h.score} / 10</b>${icon('right')}`,'line hist',i,h.ids?'':'disabled')).join(''):empty('Cuando completes un test, podrás revisar aquí sus resultados.')}</section>
  <div class="actions controls">${button('export','Exportar progreso')}${button('reset','Borrar progreso','btn ghost')}<input type="file" id="loadfile" accept=".json" hidden>${button('import','Importar progreso','btn ghost')}</div>`;
  $('#loadfile').onchange=async e=>{
@@ -432,8 +532,8 @@ function stats(){
     if(p.marks.includes(q.id))fresh.marks.push(q.id);
     if(typeof p.cards[q.id]==='boolean')fresh.cards[q.id]=p.cards[q.id];
    }
-   pending=()=>{db={...db,answers:fresh.answers,cards:fresh.cards,marks:fresh.marks};persist();render();notify('Progreso importado')};
-   pop('Importar progreso','<p>Se sustituirán las respuestas, las guardadas y las tarjetas. El historial de sesiones se mantiene.</p>'+button('replace','Importar','btn primary'));
+   pending=()=>{db={...db,answers:fresh.answers,cards:fresh.cards,marks:fresh.marks,read:Array.isArray(p.read)?readingList(p.read):db.read};persist();render();notify('Progreso importado')};
+   pop('Importar progreso','<p>Se sustituirán las respuestas, las guardadas, las tarjetas y, si figura en el archivo, la lectura. El historial de sesiones se mantiene.</p>'+button('replace','Importar','btn primary'));
   }catch{notify('El archivo de progreso no es válido.')}
  };
 }
@@ -444,11 +544,16 @@ function rapid(){
  const ids=[[1,2,3],[4,5,6,7,8,9,10],[11]][rapidTab];
  const sets=ids.map(id=>{
   const t=topics[id];
-  let cols=[],rows=[];
+  let cols=[],rows=[],unit=0;
   for(const l of t.lines){
+   if(l.startsWith('+'))unit++;
    if(!l.startsWith('=')){cols=[];continue}
-   const [label,...rest]=l.slice(1).split('|');
-   if(!cols.length){cols=rest;continue}
+   const [label,...rest]=l.slice(1).replaceAll('**','').split('|');
+   if(!cols.length){
+    const u=unitIndex[id+'.'+unit];
+    rows.push(`<a href="${u.path}" class="rapidLabel">${u.key} · ${label}</a>`);
+    cols=rest;continue;
+   }
    rows.push(`<details><summary>${label}${icon('right',16)}</summary><div>${rest.map((s,i)=>'<p><b>'+cols[i]+'</b> '+s+'</p>').join('')}</div></details>`);
   }
   return `<section class="panel pad"><div class="between">${topicIcon(t)}<h3>${t.name}</h3><a href="#apuntes/${id}" class="textLink" aria-label="Consultar ${t.name}">${icon('book')}</a></div>${rows.join('')}</section>`
@@ -467,6 +572,10 @@ const actions={
  reveal:(v,b)=>{const open=b.textContent==='Mostrar todo';document.querySelectorAll('.rapid details').forEach(el=>el.open=open);b.textContent=open?'Ocultar todo':'Mostrar todo'},
  theme(){db.theme=db.theme==='dark'?'light':'dark';nav();persist()},
  search,close:()=>modal.close(),tab:v=>{homeTab=+v;home();$('.switch [aria-pressed=true]').focus({preventScroll:true})},
+ unitTest:key=>{
+  const u=unitIndex[key];
+  start(shuffled(pool(u.topic).filter(q=>q.unit===u.n)),u.key+' · '+u.title);
+ },
  single:id=>start([byId[id]],'Pregunta individual'),
  filtered:()=>start(list,'Selección del banco'),
  replace:()=>{modal.close();pending?.();pending=null},
@@ -479,27 +588,29 @@ const actions={
  repeat:v=>start(reviewed.ids.filter(id=>v==='all'||reviewed.picks[id]!==byId[id].a).map(id=>byId[id]),'Repaso'),
  flip:()=>{deck.flipped=!deck.flipped;showCard()},rate:v=>rate(v==='1'),again:()=>startDeck(deck.retry.map(id=>byId[id])),
  page:v=>{page+=+v;filterBank();window.scrollTo(0,0)},print:()=>window.print(),
- history:v=>{reviewFilter=false;results(db.history[+v]);window.scrollTo(0,0)},
+ history:v=>go('progreso/'+v),
  reset(){
-  pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso, tarjetas y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
+  pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, lectura, sesión en curso, tarjetas y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
  },
  confirmReset:()=>{db={...initial(),theme:db.theme};homeTab=0;deck=null;persist();render()},
  export(){
-  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,cards:db.cards})],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,cards:db.cards,read:db.read})],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='LSI-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  notify('Exportadas respuestas, guardadas y tarjetas. El historial queda en este navegador.');
+  notify('Exportadas respuestas, guardadas, tarjetas y lectura. El historial queda en este navegador.');
  },
  import:()=>$('#loadfile').click()
 };
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');
  if(a?.hash==='#content'){e.preventDefault();main.focus();return}
- if(a){modal.close();if(a.hash===location.hash&&a.hash!=='#content')render();return}
+ if($('#unitMenu')&&!e.target.closest('#unitMenu summary'))$('#unitMenu').open=false;
+ if(a){rememberOrigin(a);modal.close();if(a.hash===location.hash&&a.hash!=='#content')render();return}
  const b=e.target.closest('[data-action]');if(!b)return;
  actions[b.dataset.action]?.(b.dataset.value,b);
 });
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#unitMenu')?.open&&!modal.open){$('#unitMenu').open=false;$('#unitMenu summary').focus();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!modal.open)search();return}
  if(modal.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target.matches('input,select,textarea'))return;
  const r=db.run;
@@ -513,6 +624,12 @@ document.addEventListener('keydown',e=>{
   if(deck.flipped&&['1','2'].includes(e.key))rate(e.key==='2');
  }
 });
+let foldedCases=[];
+window.addEventListener('beforeprint',()=>{
+ foldedCases=[...document.querySelectorAll('.case:not([open])')];
+ foldedCases.forEach(el=>el.open=true);
+});
+window.addEventListener('afterprint',()=>{foldedCases.forEach(el=>el.open=false);foldedCases=[]});
 window.addEventListener('hashchange',render);
 window.addEventListener('focus',tick);
 setInterval(tick,500);render();

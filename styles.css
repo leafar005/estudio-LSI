@@ -247,7 +247,7 @@ table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{p
  .btn.small{font-size:12px;padding:0 10px}.actions{gap:8px}.question{font-size:18px}.badge{font-size:11px;padding:4px 7px}
  .item summary{font-size:14px}.item .actions small{font-size:11px}.formGrid{gap:12px}.resume{flex-wrap:wrap;font-size:12px}.resume>svg{display:none}
  .reader p{font-size:16px}.reader h2{font-size:19px}.reader h3{font-size:17px}.reader .actions{gap:6px}
- td,th{padding:9px;font-size:13px}.line{font-size:13px}.hist small{font-size:10px}.hist b{white-space:nowrap}
+ td,th{padding:9px;font-size:13px}.line{font-size:13px}.hist small{font-size:10px}.hist>div{min-width:0}.hist>b{white-space:nowrap}.hist{gap:7px}
  .donut{width:108px}.chart{justify-content:space-around;gap:25px}
  .shortcuts{gap:17px}.config h1{font-size:30px}
  .controls{gap:8px;flex-wrap:wrap}.config .pad{padding:19px}
@@ -272,4 +272,44 @@ table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{p
  .reader tr+tr{border-top:1px solid var(--edge)}
  .reader tr:nth-child(even){background:var(--hover)}
  .reader td:not(:first-child)::before{content:attr(data-label);font-weight:590;color:var(--text)}
+}
+
+/* Lectura y práctica por apartados */
+.guide{margin-top:17px;font-size:13px;color:var(--muted);max-width:min(445px,46vw)}
+.guide summary,.readingBar summary,.unitFooter label{display:flex;align-items:center;gap:7px;list-style:none;font-weight:550;cursor:pointer}
+.guide summary::-webkit-details-marker,.readingBar summary::-webkit-details-marker{display:none}
+.guide[open] summary svg,.readingBar details[open] summary svg{transform:rotate(180deg)}
+.guide summary:hover,.guide a,.readingBar summary:hover,.rapidLabel:hover{color:var(--accent)}
+.guide ol{padding:0 0 0 1.5em;line-height:1.55}.guide li+li{margin-top:7px}.guide li a{text-decoration:underline}
+.reader .objective{color:var(--muted);max-width:65ch}
+.readingBar,.unitFooter{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.readingBar{position:sticky;z-index:5;top:0;background:var(--panel);margin:22px 0 24px;border-block:1px solid var(--edge);padding-block:5px}
+.readingBar summary,.readingBar .textLink,.unitFooter>*{min-height:39px}
+.readingBar summary span,.reader h3 span,.readingBar details a span{color:var(--rust);font:500 12px var(--mono)}
+.readingBar details>div{position:absolute;background:var(--panel);border:1px solid var(--edge);border-radius:8px;top:100%;left:0;max-height:60vh;overflow:auto;box-shadow:0 10px 24px #0002;padding:6px;max-width:100%;width:410px}
+.readingBar details a{display:flex;align-items:baseline;gap:10px;padding:10px;border-radius:4px}
+.readingBar details a svg{margin-left:auto;color:var(--green)}
+.readingBar details a:hover{color:var(--accent);background:var(--active)}
+.reader h2{margin-top:0;border-top:0;padding:0}
+.reader h3{display:flex;align-items:baseline;gap:12px;scroll-margin-top:74px;font-size:21px;margin:34px 0 16px}
+.reader h3 span{font-size:14px}.reader h3:focus,.item:focus{outline:none}
+.reader h3:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.unitFooter{margin:18px 0 0;padding:0 0 13px;border-bottom:1px solid var(--edge);color:var(--muted)}
+.unitFooter label:has(:checked){color:var(--green)}
+.unitFooter input{width:16px;height:16px;accent-color:var(--green);cursor:pointer;margin:0}
+.reader .controls{border-top:none;padding-top:0;margin-top:24px;flex-wrap:wrap}
+.reader td,.reader th,.notesLink,.statRow b{overflow-wrap:anywhere}
+.notesLink{text-align:left;justify-content:flex-start}.item{scroll-margin-top:30px}
+.rapidLabel{display:block;font:500 12px/1.5 var(--mono);color:var(--rust);border-top:1px solid var(--edge);padding:16px 0 0;margin-top:6px}
+@media(max-width:580px){
+ .guide{max-width:100%;font-size:12.5px}
+ .reader h3{font-size:18px;gap:8px}.reader h3 span{font-size:12px}
+ .readingBar .textLink,.readingBar,.unitFooter,.unitFooter .textLink{font-size:12.5px;gap:4px}
+ .readingBar{margin:16px -6px 21px;padding-inline:6px}
+ .readingBar details>div{width:100%}.readingBar summary{gap:4px}
+ .reader .controls .actions{flex-wrap:wrap}
+}
+@media print{
+ .unitFooter,.readingBar{display:none}
+ .reader h3{break-after:avoid}.reader table{font-size:11pt}
 }

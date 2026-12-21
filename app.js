@@ -2,15 +2,47 @@
 const $=s=>document.querySelector(s), main=$('main'), modal=$('#modal');
 const byId=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 const topics=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
-const normal=QUESTIONS.filter(q=>!q.old);
 const storageKey='lsi.study.1';
-const initial=()=>({theme:'dark',marks:[],answers:{},history:[],cards:{},run:null,collapsed:false});
+const initial=()=>({version:2,theme:'light',marks:[],answers:{},history:[],cards:{},run:null,lastTopic:4});
 let db=initial(),volatile=false;
-try{Object.assign(db,JSON.parse(localStorage.getItem(storageKey)||'{}'))}catch{volatile=true}
+const validId=id=>Object.hasOwn(byId,id);
+
+// El banco cambia entre cursos. Nunca se reinterpreta una respuesta retirada.
+function restore(raw){
+ const saved=initial();
+ if(!raw||typeof raw!=='object')return saved;
+ if(raw.theme==='dark')saved.theme='dark';
+ if(Object.hasOwn(topics,raw.lastTopic))saved.lastTopic=+raw.lastTopic;
+ for(const {id} of QUESTIONS){
+  const ans=raw.answers?.[id];
+  if(typeof ans?.last==='boolean'&&Number.isSafeInteger(ans.ok)&&Number.isSafeInteger(ans.bad)&&ans.ok>=0&&ans.bad>=0)
+   saved.answers[id]={ok:ans.ok,bad:ans.bad,last:ans.last};
+  if(Array.isArray(raw.marks)&&raw.marks.includes(id))saved.marks.push(id);
+  if(typeof raw.cards?.[id]==='boolean')saved.cards[id]=raw.cards[id];
+ }
+ function compatible(r){
+  return r?.ids?.length&&Array.isArray(r.ids)&&r.ids.every(validId)&&r.picks&&Number.isFinite(r.penalty)&&
+   Object.entries(r.picks).every(([id,i])=>r.ids.includes(id)&&Number.isInteger(i)&&i>=0&&i<byId[id].o.length);
+ }
+ const title=r=>raw.version===2&&typeof r.title==='string'&&!/[<>&]/.test(r.title)?r.title:r.mode==='simulacro'?'Simulacro':'Test';
+ if(Array.isArray(raw.history))saved.history=raw.history.slice(0,60).flatMap(r=>{
+  if(compatible(r))return [{...r,title:title(r),...breakdown(r)}];
+  // Si faltan enunciados, se conserva la nota original sin ofrecer una corrección incompleta.
+  if(r&&[r.ok,r.bad,r.blank,r.ended].every(Number.isFinite)&&/^\d{1,2},\d{2}$/.test(r.score))
+   return [{title:'Sesión anterior',ok:r.ok,bad:r.bad,blank:r.blank,ended:r.ended,score:r.score}];
+  return [];
+ });
+ const r=raw.run;
+ if(compatible(r)&&Number.isInteger(r.i)&&r.ids[r.i]&&r.ids.every((id,i)=>{
+  const o=r.orders?.[i];return Array.isArray(o)&&o.length===byId[id].o.length&&o.every(n=>Number.isInteger(n)&&n>=0&&n<o.length);
+ }))saved.run={...r,title:title(r)};
+ return saved;
+}
 const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{volatile=true}};
 let noticeTimer;
 function notify(msg){$('#notice').textContent=msg;$('#notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('show'),3100)}
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{db=restore(JSON.parse(localStorage.getItem(storageKey)||'{}'))}catch{volatile=true}
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const pct=(a,b)=>b?Math.round(a*100/b):0;
 const date=d=>new Date(d).toLocaleDateString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -24,23 +56,6 @@ function shuffled(items){
 const button=(action,text,cls='btn',value='',extra='')=>`<button class="${cls}" data-action="${action}" data-value="${value}" ${extra}>${text}</button>`;
 const ib=(a,i,title,v='',cls='')=>button(a,icon(i),'ib '+cls,v,`aria-label="${title}" title="${title}"`);
 const badge=(s,c='')=>`<span class="badge ${c}">${s}</span>`;
-const localDocs=()=>location.protocol==='file:'&&db.localDocs===true;
-function pdf(s,p=1,label=''){
- const title=label||DOCS[s].name+' · p. '+p;
- if(localDocs())return `<a class="doclink" target="_blank" rel="noopener" href="pdf/${s}.pdf#page=${p}">${icon('pdf',15)}${title}${icon('send',13)}</a>`;
- return button('citation',icon('book',15)+(label?'Ver referencia':title),'doclink',s+'-'+p);
-}
-const ext=(url,title)=>`<a class="doclink" target="_blank" rel="noopener noreferrer" href="${url}">${title} ${icon('send',14)}</a>`;
-const qSource=q=>q.g==='daypo'?'Daypo · '+(q.s===3?'Legislación ':'Seguridad ')+q.id.slice(1):q.g==='aula'?'Caso de aula':q.g==='archivo'?'Auditoría':q.g==='2024'?'Recopilación 2024':q.g==='2016'?'Apuntes · 2016':'Examen '+q.g;
-function reference(q){
- const special={L1:-1,L2:6,L25:3,E65:1,E66:6,E67:6,E69:7,E70:6,E71:7,E81:5,E82:8,F24:6,F25:6,F26:6,F27:8,H21:25,S69:-1,S119:26,H9:27,S14:14,S16:-1,S56:18,S57:18,S135:19,S140:14,S163:14,S33:28,S47:28,F1:20,F14:22,F15:21,F18:17,S157:16,S158:16,S154:16,S155:16,S133:23,S136:23,S143:25,S126:19,S127:24,S124:21};
- let n=special[q.id]??({1:0,2:2,3:4,8:15})[q.t];
- if(q.s===4&&+q.id.slice(1)>=59&&+q.id.slice(1)<=63)n=11;
- if(q.s===4&&q.id!=='S119'&&+q.id.slice(1)>=111&&+q.id.slice(1)<=123)n=13;
- if(n==null||n<0||!LINKS[n])return '';
- const [label,url]=LINKS[n];return ext(url,label);
-}
-const src=q=>`<div class="sources">${pdf(q.s,q.p)}${q.r?pdf(...q.r):''}${reference(q)}</div>`;
 const bookmarked=id=>db.marks.includes(id);
 const mark=q=>ib('mark','bookmark',bookmarked(q.id)?'Quitar de guardadas':'Guardar pregunta',q.id,bookmarked(q.id)?'marked':'');
 const latest=q=>db.answers[q.id]?.last;
@@ -51,36 +66,44 @@ const topicIcon=t=>`<span class="tile ${t.id>3?'green':''}">${icon(t.icon,21)}</
 const bar=(n,m)=>`<div class="bar" aria-label="${n} de ${m}"><i style="width:${m?n/m*100:0}%"></i></div>`;
 const header=(h,p='')=>`<div class="heading"><h1>${h}</h1>${p?'<p>'+p+'</p>':''}</div>`;
 const empty=(msg,cta='')=>`<div class="empty">${icon('book',32)}<p>${msg}</p>${cta}</div>`;
-const navItems=[['inicio','home','Inicio'],['practica','target','Practicar'],['simulacro','clip','Simulacro'],['tarjetas','cards','Tarjetas'],['repaso','zap','Repaso exprés'],['apuntes','book','Apuntes'],['banco','bank','Banco de preguntas'],['guardadas','bookmark','Guardadas'],['fallos','retry','Repasar fallos'],['progreso','stats','Mi progreso'],['fuentes','folder','Fuentes']];
-const meta=Object.fromEntries(navItems.map(([k,i,l])=>[k,l]));
-let route,homeTab=0,reviewFilter=false,deck,page=1;
+
+const meta={inicio:'Inicio',apuntes:'Apuntes',practica:'Test',simulacro:'Simulacro',progreso:'Mi progreso',fallos:'Repasar fallos',guardadas:'Guardadas',banco:'Banco de preguntas',tarjetas:'Tarjetas',repaso:'Repaso exprés'};
+const extras=[['progreso','stats'],['fallos','retry'],['guardadas','bookmark'],['banco','bank'],['tarjetas','cards'],['repaso','zap']];
+let route,homeTab=Number(db.lastTopic>3),reviewFilter=false,deck,page=1;
 function nav(){
  document.documentElement.dataset.theme=db.theme;
- document.body.classList.toggle('collapsed',db.collapsed);
- const current=route==='sesion'?db.run?.mode:route;
- $('#rail').innerHTML=`<a href="#inicio" class="brand" aria-label="LSI Estudio · Inicio"><img src="marca.svg" alt="" width="34"><b>LSI</b><span>Estudio</span></a>
- <nav>${navItems.map(([id,i,l],n)=>([0,5,9].includes(n)?`<small>${({0:'Estudio',5:'Biblioteca',9:'Seguimiento'})[n]}</small>`:'')+`<a href="#${id}" title="${l}" class="${current===id?'active':''}" ${current===id?'aria-current="page"':''}>${icon(i)}<span>${l}</span>${id==='guardadas'||id==='fallos'?'<em>'+(id==='guardadas'?db.marks.length:QUESTIONS.filter(failed).length)+'</em>':''}</a>`).join('')}</nav>
- <div class="footer">${icon('grad',23)}<div><strong>FIC · UDC</strong><small>Curso 2026 / 27</small></div></div>`;
- $('#top').innerHTML=`<div class="row">${ib('menu','panel','Mostrar u ocultar menú')}<b>${meta[current]||'Estudio'}</b></div><div class="row">${button('search',icon('search',17)+'<span>Buscar en LSI…</span><kbd>Ctrl K</kbd>','searchBtn')}${ib('theme',db.theme==='dark'?'sun':'moon','Cambiar tema')}</div>`;
+ const current=['sesion','simulacro'].includes(route)?'practica':route;
+ $('#top').innerHTML=`<div class="masthead">
+ <a href="#inicio" class="brand" aria-label="LSI · Inicio"><img src="marca.svg?v=2627" alt="" width="34" height="36">LSI</a>
+ <nav aria-label="Principal">${['inicio','apuntes','practica'].map(id=>`<a href="#${id}" ${current===id?'aria-current="page"':''}>${meta[id]}</a>`).join('')}
+ <button data-action="more" class="more ${extras.some(([k])=>k===current)?'active':''}" aria-label="Más opciones" aria-haspopup="dialog"><span>Más</span>${icon('down',15)}${icon('menu',21)}</button></nav>
+ <div class="row">${button('search',icon('search',18)+'<span>Buscar</span><kbd>Ctrl K</kbd>','searchBtn','','aria-label="Buscar en LSI"')}${ib('theme',db.theme==='dark'?'sun':'moon','Cambiar a modo '+(db.theme==='dark'?'claro':'oscuro'))}</div></div>`;
+}
+function more(){
+ pop('Más opciones',extras.map(([id,i])=>`<a href="#${id}" class="line">${icon(i)}${meta[id]}${id==='guardadas'||id==='fallos'?'<em>'+(id==='guardadas'?db.marks.length:QUESTIONS.filter(failed).length)+'</em>':icon('right',16)}</a>`).join(''));
 }
 function go(hash){if(location.hash==='#'+hash)render();else location.hash=hash}
 function render(){
- modal.close();document.body.classList.remove('open');
+ modal.close();
  const [id='inicio',value='']=location.hash.slice(1).split('/');
  route=Object.hasOwn(meta,id)||id==='sesion'?id:'inicio';
- nav();main.className='';
+ nav();main.className=route;
  if(route==='inicio')home();
  if(route==='repaso')rapid();
  if(route==='practica'||route==='simulacro'||route==='tarjetas'){
   if(route==='tarjetas'&&value==='mazo'&&deck)showCard();
   else setup(value==='mazo'?'':value);
  }
- if(route==='apuntes')notes(+value||1);
+ if(route==='apuntes'){
+  const selected=Number(db.lastTopic>3)===homeTab?db.lastTopic:(homeTab?4:1);
+  db.lastTopic=topics[+value]?+value:selected;
+  homeTab=Number(db.lastTopic>3);persist();notes(db.lastTopic);
+ }
  if(['banco','guardadas','fallos'].includes(route))bank(value);
  if(route==='progreso')stats();
- if(route==='fuentes')sources();
+
  if(route==='sesion'){reviewFilter=false;if(!db.run)return go('practica');showRun()}
- document.title=(meta[route]||'Sesión')+' · LSI';
+ document.title=(route==='apuntes'?topics[db.lastTopic].name:route==='inicio'?'Legislación y Seguridad Informática':meta[route]||'Sesión')+' · LSI';
  if(volatile)main.insertAdjacentHTML('afterbegin','<p class="tip">El navegador no permite guardar el progreso. Esta sesión solo se conserva en memoria.</p>');
  window.scrollTo(0,0);main.focus({preventScroll:true});
 }
@@ -89,26 +112,42 @@ function resume(){
  if(!r||r.done)return '';
  return `<div class="resume row">${icon('time')}<div><b>${r.title} en curso</b> · ${Object.keys(r.picks).length} de ${r.ids.length} respondidas</div><a href="#sesion">Continuar ${icon('arrow',16)}</a></div>`;
 }
+
 function home(){
- main.innerHTML=`${resume()}<section class="hero"><img class="illustration" src="portada.svg" alt="">
- <div class="heroCopy"><div class="eyebrow"><i></i>Curso 2026 / 27</div>
- <h1>Legislación y<br>Seguridad Informática</h1>
- <p>${icon('layers',17)} ${TOPICS.length} temas <span>·</span> ${icon('bank',16)} ${QUESTIONS.length} preguntas <span>·</span> ${icon('book',17)} 13 fuentes</p>
- <div class="actions">${button('quick',icon('play',17)+'Practicar ahora','btn primary','mixed')}<a class="btn" href="#simulacro">${icon('clip',17)}Simulacro</a></div></div></section>
- <div class="dash"><section><div class="sectionHead"><h2>Temario</h2><div class="tabs">${['Todo','Legislación','Seguridad'].map((l,i)=>button('tab',l,i===homeTab?'on':'',i)).join('')}</div></div>
- <div class="panel topics">${TOPICS.filter(t=>!homeTab||(t.id<=3?1:2)===homeTab).map(topicRow).join('')}</div></section>
- <div class="railRight"><section class="panel progressBox">${progress()}</section>
- <section class="panel daybox"><div class="between"><h2>Tests de Daypo</h2><span class="micro">v2025</span></div>
- ${['Legislación','Seguridad'].map((s,i)=>`<a href="#practica/${i?'ds':'dl'}"><span class="tile ${i?'green':''}">${icon(i?'shield':'scale',21)}</span><div><b>${s}</b><small>${i?165:60} preguntas</small></div>${icon('right',17)}</a>`).join('')}</section>
- <a href="#tarjetas" class="panel miniCard">${icon('cards',24)}<div><b>Repaso con tarjetas</b><small>Memoriza conceptos clave</small></div>${icon('right',17)}</a></div></div>`;
+ main.innerHTML=resume()+`
+ <section class="cover">
+ <div class="intro">
+  <div class="kicker">FIC · UDC <i></i> Curso 2026/27</div>
+  <h1>Legislación y<br>Seguridad Informática</h1>
+  <div class="actions">
+   <a class="btn primary" href="#apuntes">${icon('book',19)}Ver apuntes</a>
+   <a class="btn" href="#practica">${icon('clip',19)}Hacer un test</a>
+  </div>
+ </div>
+ <img src="portada.svg?v=2627" class="engraving" alt="" width="480" height="300">
+ </section>
+ <section class="syllabus" aria-labelledby="topicsTitle">
+  <div class="indexHead">
+   <h2 id="topicsTitle">Temario</h2>
+   <div class="switch" role="group" aria-label="Bloque del temario">${['Seguridad','Legislación'].map((name,i)=>button('tab',icon(i?'scale':'shield',17)+name,'',1-i,'aria-pressed="'+(1-i===homeTab)+'"')).join('')}</div>
+  </div>
+  <div id="rows">${TOPICS.filter(t=>(t.id>3)===!!homeTab).map(topicRow).join('')}</div>
+ </section>`;
 }
 function topicRow(t){
- const {ok,n}=tally(normal.filter(q=>q.t===t.id));
- return button('topic',`${topicIcon(t)}<div class="topicText"><small>Tema ${('0'+t.id).slice(-2)} · ${t.id>3?'Seguridad':'Legislación'}</small><b>${t.name}</b></div><div class="topicRight"><small>${questionCount(n)}</small>${bar(ok,n)}</div>${icon('right',17)}`,'topic',t.id);
+ const qs=pool(t.id),{ok,seen}=tally(qs);
+ return `<div class="chapter">
+ <a href="#apuntes/${t.id}" class="openChapter">
+  <span class="num">${String(t.id).padStart(2,'0')}</span>
+  <div><h3>${t.name}</h3><small>${t.sub}</small>${seen?'<small class="done">'+ok+' aciertos de '+seen+' respondidas</small>':''}</div>
+  <span class="readLabel">${icon('book',17)}Apuntes</span>
+ </a>
+ <a href="#practica/${t.id}" class="topicTest" aria-label="Test de ${t.name}, ${questionCount(qs.length)} disponibles">${icon('play',15)}Test</a>
+ </div>`;
 }
 function progress(){
  const {ok,bad,n,seen}=tally(QUESTIONS);
- return `<div class="between"><h2>Tu progreso</h2><a href="#progreso" aria-label="Ver mi progreso">${icon('arrow',20)}</a></div><div class="chart">
+ return `<div class="between"><h2>Tu progreso</h2></div><div class="chart">
  <div class="donut" style="--ok:${ok*360/n}deg;--seen:${seen*360/n}deg"><div><strong>${pct(seen,n)}%</strong><small>Visto</small></div></div>
  <div class="legend">${[['Acertadas',ok],['Falladas',bad],['Sin ver',n-seen]].map(([l,x])=>`<div><i></i>${l}<b>${x}</b></div>`).join('')}</div></div>
  <div class="between minor"><span>Preguntas respondidas</span><strong>${seen} / ${n}</strong></div>${bar(seen,n)}`;
@@ -118,36 +157,33 @@ function pop(title,body,wide=false){
  modal.innerHTML=`<div class="between dialogHead"><h2 id="modalTitle">${title}</h2>${ib('close','close','Cerrar')}</div>${body}`;
  modal.showModal();
 }
-function topicDialog(id){
- const t=topics[id],n=normal.filter(q=>q.t===+id).length;
- pop(t.name,`<p>${t.sub} · ${questionCount(n)}</p>`+[['practica','target','Practicar preguntas'],['apuntes','book','Leer apuntes'],['tarjetas','cards','Repasar con tarjetas'],['banco','bank','Ver en el banco']].map(([k,i,l])=>`<a class="line" href="#${k}/${id}">${icon(i)}${l}${icon('right',17)}</a>`).join(''))
-}
-const groups={mixed:'Todo el temario',law:'Legislación',security:'Seguridad',dl:'Daypo · Legislación',ds:'Daypo · Seguridad',aula:'Casos del aula virtual',exam:'Exámenes y recopilaciones',wrong:'Fallos pendientes',saved:'Guardadas',unseen:'Sin responder',weak:'Tarjetas por repasar',old:'Archivo histórico'};
+const groups={mixed:'Todo el temario',law:'Legislación',security:'Seguridad',wrong:'Fallos pendientes',saved:'Guardadas',unseen:'Sin responder',weak:'Tarjetas por repasar'};
 const groupSelect=sel=>Object.entries(groups).map(([v,l])=>`<option value="${v}" ${sel===v?'selected':''}>${l}</option>`).join('')+'<optgroup label="Temas">'+TOPICS.map(t=>`<option value="${t.id}" ${+sel===t.id?'selected':''}>${t.id}. ${t.name}</option>`).join('')+'</optgroup>';
-const examGroup=q=>!['aula','daypo','archivo'].includes(q.g);
 function pool(k){
- const a=['saved','wrong','old','weak'].includes(k)?QUESTIONS:normal;
- return a.filter(q=>({mixed:true,law:q.t<4,security:q.t>3,dl:q.s===3,ds:q.s===4,exam:examGroup(q),aula:q.g==='aula',wrong:failed(q),saved:bookmarked(q.id),unseen:latest(q)===undefined,old:q.old,weak:db.cards[q.id]===false})[k]||q.t===+k);
+ return QUESTIONS.filter(q=>({mixed:true,law:q.t<4,security:q.t>3,wrong:failed(q),saved:bookmarked(q.id),unseen:latest(q)===undefined,weak:db.cards[q.id]===false})[k]||q.t===+k);
 }
 function setup(value){
  const exam=route==='simulacro',cards=route==='tarjetas';
- const pick=Object.hasOwn(groups,value)||Object.hasOwn(topics,value)?value:'mixed',day=['dl','ds'].includes(pick);
- main.innerHTML=resume()+header(exam?'Simulacro de examen':cards?'Tarjetas de repaso':'Configura tu test',exam?'Una respuesta por pregunta. Puedes volver atrás y corregir al terminar.':cards?'Intenta responder antes de girar la tarjeta. Marca las que quieras repetir.':'Recibe la solución razonada al elegir una respuesta.')+
- `<div class="split"><section class="panel pad"><form id="settings">
- ${!exam?`<label>Selección<select id="pick">${groupSelect(pick)}</select></label><div class="minor" id="available"></div>`:''}
- <div class="formGrid"><label>Número de preguntas<input id="amount" type="number" min="1" value="${exam?30:day?pool(pick).length:10}" required></label>
- ${exam?`<label>De Legislación<input type="number" id="law" min="0" value="7" required></label><label>Minutos (0 sin límite)<input type="number" id="minutes" min="0" max="480" value="30" required></label>
- <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Orden<select id="order"><option value="rand">Aleatorio</option><option value="fixed" ${day?'selected':''}>Del banco</option></select></label>`}
+ const pick=Object.hasOwn(groups,value)||Object.hasOwn(topics,value)?value:'mixed';
+ main.innerHTML=resume()+`<div class="config">
+ ${cards?header('Tarjetas de repaso','Intenta responder antes de girar cada tarjeta. Marca las que quieras repetir.'):
+ '<div class="modes"><a href="#practica" '+(!exam?'aria-current="page"':'')+'>Práctica</a><a href="#simulacro" '+(exam?'aria-current="page"':'')+'>Simulacro</a></div>'}
+ <section class="panel pad">
+ ${cards?'':`<h1>${exam?'Simulacro de examen':'Test de práctica'}</h1><p>${exam?'Responde a tu ritmo y revisa la corrección al terminar.':'Después de cada respuesta verás la solución explicada.'}</p>`}
+ <form id="settings">
+ ${!exam?`<label>Contenido<select id="pick">${groupSelect(pick)}</select></label><div class="minor" id="available"></div>`:''}
+ <div class="formGrid"><label>${cards?'Número de tarjetas':'Número de preguntas'}<input id="amount" type="number" min="1" value="${exam?30:10}" required></label>
+ ${exam?`<label>De Legislación<input type="number" id="law" min="0" value="7" required></label>
+ <label>Minutos (0 sin límite)<input type="number" id="minutes" min="0" max="480" value="30" required></label>
+ <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Orden<select id="order"><option value="rand">Aleatorio</option><option value="fixed">Del banco</option></select></label>`}
  </div>
- ${exam?'<p id="allocation"></p>':`<label class="inline"><input type="checkbox" id="all" ${day?'checked':''}> Incluir todas las de la selección</label>`}
+ ${exam?'<p id="allocation"></p><p class="minor">Ajustes de práctica orientativos. Cada acierto suma un punto y las omisiones valen cero. El resultado se convierte a una nota de 0 a 10.</p>':'<label class="inline"><input type="checkbox" id="all"> Incluir todas las de la selección</label>'}
  ${!cards?'<label class="inline"><input type="checkbox" id="shuffle" checked> Mezclar las opciones de respuesta</label>':''}
- <p class="tip" id="warning" hidden></p>
- <button class="btn primary" id="launch">${icon('play',17)}${exam?'Empezar simulacro':cards?'Abrir mazo':'Empezar test'}</button>
+ <p class="tip" id="warning" role="status" hidden></p>
+ <button class="btn primary full" id="launch">${icon('play',17)}${exam?'Empezar simulacro':cards?'Abrir mazo':'Empezar test'}</button>
  </form></section>
- <section class="panel pad info"><h2>${exam?'Cómo se calcula la nota':cards?'Cómo repasar':'Sesiones rápidas'}</h2>
- ${exam?`<p>Cada acierto suma un punto y cada omisión vale cero. Se resta la penalización elegida por cada fallo y se convierte a una escala de 0 a 10, con mínimo 0.</p><p>El aula especifica siete preguntas jurídicas con el mismo peso que las técnicas. El total, el tiempo y la resta son ajustes de práctica y no una convocatoria oficial.</p>${pdf(1,6)}`:cards?`<p>Usa la barra espaciadora para girar una tarjeta. Pulsa 1 para repetirla o 2 si ya la sabes.</p><p>La valoración de las tarjetas se guarda aparte. No altera la nota de tus tests.</p><a class="line" href="#tarjetas/weak">Por repasar · ${pool('weak').length}${icon('right')}</a>`:
- [['dl','scale','Daypo · Legislación'],['ds','shield','Daypo · Seguridad'],['exam','clip','Exámenes anteriores'],['aula','book','Casos del aula'],['wrong','retry','Repasar fallos']].map(([v,i,l])=>`<a href="#practica/${v}" class="line">${icon(i)}${l}<em>${pool(v).length}</em></a>`).join('')}
- </section></div>`;
+ <div class="actions shortcuts">${cards?`<a href="#tarjetas/weak">Por repasar (${pool('weak').length})</a>`:`<a href="#fallos">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#guardadas">${icon('bookmark',16)}Guardadas (${db.marks.length})</a><a href="#banco">Banco de preguntas ${icon('right',14)}</a>`}</div>
+ </div>`;
  const update=()=>{
   const size=+$('#amount').value, law=+$('#law')?.value;
   let error='';
@@ -158,7 +194,7 @@ function setup(value){
    if(law>a||size-law>b||law>size)error='No hay suficientes preguntas para ese reparto. Hay '+a+' de Legislación y '+b+' de Seguridad.';
   }else{
    const total=pool($('#pick').value).length;
-   $('#available').textContent=questionCount(total)+' disponibles';
+   $('#available').textContent=total===1?'1 pregunta disponible':questionCount(total)+' disponibles';
    $('#amount').max=Math.max(1,total);$('#amount').disabled=$('#all').checked;
    if($('#all').checked||size>total)$('#amount').value=total;
    if(!total)error='No hay preguntas en esta selección. Elige otra para continuar.';
@@ -166,8 +202,7 @@ function setup(value){
   $('#warning').textContent=error;$('#warning').hidden=!error;$('#launch').disabled=!!error;
  };
  if(!exam)$('#pick').onchange=()=>{
-  const day=['dl','ds'].includes($('#pick').value);
-  $('#all').checked=day;$('#order').value=day?'fixed':'rand';$('#amount').value=10;update();
+  $('#amount').value=10;update();
  };
  $('#settings').oninput=e=>{if(e.target.id==='all'&&!$('#all').checked)$('#amount').value=10;update()};update();
  $('#settings').onsubmit=e=>{
@@ -211,7 +246,7 @@ function gotoQuestion(i){
 }
 function choose(index){
  const r=db.run;
- if(r.done)return;
+ if(!r||r.done)return;
  if(r.deadline&&Date.now()>=r.deadline)return finish(true);
  const q=byId[r.ids[r.i]],v=r.orders[r.i][index];
  if(v===undefined)return;
@@ -220,11 +255,11 @@ function choose(index){
   record(q,v);
  }else if(r.picks[q.id]===v){delete r.picks[q.id];persist();showRun();return}
  r.picks[q.id]=v;persist();showRun();
- if(r.mode==='practica'){nav();$('#feedback')?.scrollIntoView({block:'nearest'})}
+ if(r.mode==='practica'){$('#feedback')?.scrollIntoView({block:'nearest'})}
 }
 function explanation(q,choice){
  const state=choice===undefined?'Solución':choice===q.a?'Respuesta correcta':'Respuesta incorrecta';
- return `<div id="feedback" aria-live="polite" class="explain ${choice!==undefined&&choice!==q.a?'error':''}"><b>${state}</b><p>${q.e}</p><a class="notesLink" href="#apuntes/${q.t}">${icon('book',16)}${topics[q.t].name}</a>${src(q)}</div>`;
+ return `<div id="feedback" aria-live="polite" class="explain ${choice!==undefined&&choice!==q.a?'error':''}"><b>${state}</b><p>${q.e}</p><a class="notesLink" href="#apuntes/${q.t}">${icon('book',16)}${topics[q.t].name}</a></div>`;
 }
 function showRun(){
  const r=db.run;if(!r)return;
@@ -232,7 +267,7 @@ function showRun(){
  const exam=r.mode==='simulacro',num=Object.keys(r.picks).length,n=r.ids.length,q=byId[r.ids[r.i]],pick=r.picks[q.id],checked=!exam&&pick!==undefined;
  main.innerHTML=`<div class="between sessionTitle"><a class="textLink" href="#inicio">${icon('left')} Guardar y salir</a><span>${r.title}</span><b class="row">${icon('time',17)}<span id="timer"></span></b></div>
  <div class="session"><section class="panel pad">
- <div class="between"><div class="actions">${badge(group(q),q.t>3?'green':'')}${badge(qSource(q))}${q.old?badge('Archivo'):''}</div>${mark(q)}</div>
+ <div class="between"><div class="actions">${badge(group(q),q.t>3?'green':'')}${badge(topics[q.t].name)}</div>${mark(q)}</div>
  <h2 class="question"><span>${r.i+1}.</span> ${q.q}</h2>
  <div class="options">${r.orders[r.i].map((v,i)=>{
  const state=checked?(v===q.a?'correct':v===pick?'incorrect':''):v===pick?'selected':'';
@@ -285,10 +320,10 @@ function results(r){
 }
 function entry(q,choice,n){
  const status=n?(choice===undefined?badge('En blanco'):choice===q.a?badge('Acierto','green'):badge('Fallo','red')):'';
- return `<article class="panel item"><div class="between"><div class="actions">${status}${badge(qSource(q),q.t>3?'green':'')}${q.old?badge('Archivo'):''}<small>${q.id} · ${topics[q.t].name}</small></div>${mark(q)}</div>
+ return `<article class="panel item"><div class="between"><div class="actions">${status}<small>${topics[q.t].name}</small></div>${mark(q)}</div>
  <details><summary>${n?n+'. ':''}${q.q}${icon('right',17)}</summary>
  <div class="choices">${(n&&reviewed.orders?reviewed.orders[n-1]:q.o.map((_,i)=>i)).map((v,i)=>`<div class="${v===q.a?'good':v===choice?'bad':''}">${'ABCDE'[i]}. ${q.o[v]}${v===q.a?' ✓':''}${choice===v?' · Tu respuesta':''}</div>`).join('')}</div><p>${q.e}</p>
- <div class="actions"><a class="notesLink" href="#apuntes/${q.t}">${icon('book',16)} Ver apuntes</a>${button('single','Practicar pregunta','textLink',q.id)}</div>${src(q)}</details></article>`
+ <div class="actions"><a class="notesLink" href="#apuntes/${q.t}">${icon('book',16)} Ver apuntes</a>${button('single','Practicar pregunta','textLink',q.id)}</div></details></article>`
 }
 function startDeck(arr){
  if(!arr.length)return;
@@ -302,7 +337,7 @@ function showCard(){
  main.innerHTML=`<div class="flash"><div class="between"><a class="textLink" href="#tarjetas">${icon('left')} Mazos</a><b>Tarjeta ${d.i+1} / ${n}</b>${mark(q)}</div>${bar(d.i,n)}
  <button class="panel cardFace" data-action="flip">${badge(topics[q.t].name,q.t>3?'green':'')}<h2>${d.flipped?q.o[q.a]:q.q}</h2>
  ${d.flipped?'<p>'+q.e+'</p>':''}${!d.flipped&&/siguientes|opciones|no (?:es|se|pertenece|forma|suele)|incorrecta|falsa|cuál de est|estos casos|(?:medida|mecanismo) no|ejemplo de|cuáles de/i.test(q.q)?'<span class="hints">'+q.o.map(x=>'<span>'+x+'</span>').join('')+'</span>':''}<small>${icon('retry',16)} Pulsa para girar</small></button>
- ${d.flipped?`<div class="actions">${button('rate','1 · Repasar','btn','0')}${button('rate','2 · La sé','btn primary','1')}</div>${src(q)}`:button('flip','Mostrar respuesta','btn primary')}</div>`;
+ ${d.flipped?`<div class="actions">${button('rate','1 · Repasar','btn','0')}${button('rate','2 · La sé','btn primary','1')}</div>`:button('flip','Mostrar respuesta','btn primary')}</div>`;
 }
 function rate(ok){
  const id=deck.ids[deck.i++];
@@ -310,26 +345,24 @@ function rate(ok){
  deck.flipped=false;persist();showCard();window.scrollTo(0,0);
 }
 const filterOptions=(map,k)=>Object.entries(map).sort(([a],[b])=>a==='any'?-1:b==='any'?1:0).map(([v,l])=>`<option value="${v}" ${k===v?'selected':''}>${l}</option>`).join('');
-const searchIndex=Object.fromEntries(QUESTIONS.map(q=>[q.id,clean([q.q,...q.o,q.id,q.e,qSource(q),topics[q.t].name].join(' '))]));
+const searchIndex=Object.fromEntries(QUESTIONS.map(q=>[q.id,clean([q.q,...q.o,q.id,q.e,topics[q.t].name].join(' '))]));
 const matches=(hay,terms)=>clean(terms).trim().split(/\s+/).every(t=>hay.includes(t));
-const filters={any:'Todas las fuentes',daypo:'Daypo 2025',exam:'Exámenes y recopilaciones',aula:'Casos del aula virtual',2024:'Legislación 2024',2023:'Enero 2023',2022:'Examen 2022',2016:'Referencias 2016',2014:'Enero 2013/14',2009:'Junio 2009',2001:'Junio 2001',archivo:'Auditoría'};
 function bank(value){
  page=1;
  const topic=Object.hasOwn(topics,value)?value:'any',term=Object.hasOwn(byId,value)?value:'';
- main.innerHTML=header(meta[route],({banco:'Abre un enunciado para consultar opciones, solución y procedencia.',guardadas:'Preguntas que has marcado para volver a ellas.',fallos:'Un acierto al practicar quita la pregunta de esta lista.'})[route])+
- `<div class="filters"><label class="find">${icon('search',17)}<input aria-label="Buscar en el banco" id="query" placeholder="Buscar por texto o código" value="${term}"></label>
+ main.innerHTML=header(meta[route],({banco:'Abre un enunciado para consultar las opciones y la explicación.',guardadas:'Preguntas que has marcado para volver a ellas.',fallos:'Un acierto al practicar quita la pregunta de esta lista.'})[route])+
+ `<div class="filters"><label class="find">${icon('search',17)}<input aria-label="Buscar en el banco" id="query" placeholder="Buscar preguntas" value="${term}"></label>
  <select aria-label="Tema" id="topicFilter">${filterOptions({any:'Todos los temas',law:'Legislación',security:'Seguridad'},topic)}${TOPICS.map(t=>`<option value="${t.id}" ${+topic===t.id?'selected':''}>${t.name}</option>`).join('')}</select>
- <select aria-label="Fuente" id="origin">${filterOptions(filters,Object.hasOwn(filters,value)?value:'any')}</select>
- <select aria-label="Estado" id="status">${filterOptions({any:'Todos los estados',unseen:'Sin responder',seen:'Respondidas',old:'Solo archivo',current:'Sin archivo'},value)}</select></div>
+ <select aria-label="Estado" id="status">${filterOptions({any:'Todos los estados',unseen:'Sin responder',seen:'Respondidas',saved:'Guardadas',wrong:'Falladas'},value)}</select></div>
  <div id="matches"></div>`;
  $('.filters').oninput=()=>{page=1;filterBank()};filterBank();
 }
 let list=[];
 function filterBank(){
- const t=$('#topicFilter').value,g=$('#origin').value,s=$('#status').value,term=$('#query').value.trim(),code=term.toUpperCase();
+ const t=$('#topicFilter').value,s=$('#status').value,term=$('#query').value.trim(),code=term.toUpperCase();
  list=QUESTIONS.filter(q=>(route!=='guardadas'||bookmarked(q.id))&&(route!=='fallos'||failed(q))&&
- (t==='any'||q.t===+t||(t==='law'&&q.t<=3)||(t==='security'&&q.t>3))&&(g==='any'||g===q.g||g==='exam'&&examGroup(q))&&
- (s==='any'||s==='old'&&q.old||s==='current'&&!q.old||s==='unseen'&&latest(q)===undefined||s==='seen'&&latest(q)!==undefined)&&
+ (t==='any'||q.t===+t||(t==='law'&&q.t<=3)||(t==='security'&&q.t>3))&&
+ (s==='any'||s==='saved'&&bookmarked(q.id)||s==='wrong'&&failed(q)||s==='unseen'&&latest(q)===undefined||s==='seen'&&latest(q)!==undefined)&&
  (byId[code]?q.id===code:matches(searchIndex[q.id],term)));
  const total=Math.ceil(list.length/20);
  page=Math.max(1,Math.min(page,total));
@@ -338,22 +371,26 @@ function filterBank(){
  ${total>1?`<div class="pager">${button('page',icon('left'),'btn',-1,page===1?'disabled':'')} ${page} / ${total} ${button('page',icon('right'),'btn',1,page===total?'disabled':'')}</div>`:''}`;
 }
 function search(){
- pop('Buscar en LSI',`<label class="find">${icon('search')}<input id="global" placeholder="Tema, concepto o código de pregunta…" aria-label="Buscar en LSI" autofocus></label><div id="hits"></div>`,true);
+ pop('Buscar en LSI',`<label class="find">${icon('search')}<input id="global" placeholder="Buscar temas o preguntas…" aria-label="Buscar en LSI" autofocus></label><div id="hits"></div>`,true);
  const update=()=>{
   const text=$('#global').value.trim(),id=text.toUpperCase();
   const qs=text?QUESTIONS.filter(q=>byId[id]?id===q.id:matches(searchIndex[q.id],text)):[];
-  $('#hits').innerHTML=TOPICS.filter(t=>matches(clean([t.name,t.sub,...t.lines].join(' ')),text)).slice(0,text?4:11).map(t=>`<a href="#apuntes/${t.id}" class="line">${icon(t.icon)}${t.name}<em>Apuntes</em></a>`).join('')+qs.slice(0,12).map(q=>`<a href="#banco/${q.id}" class="line">${badge(q.id)}${q.q}</a>`).join('')||empty('No hay coincidencias.');
+  $('#hits').innerHTML=TOPICS.filter(t=>matches(clean([t.name,t.sub,...t.lines].join(' ')),text)).slice(0,text?4:11).map(t=>`<a href="#apuntes/${t.id}" class="line">${icon(t.icon)}${t.name}<em>Apuntes</em></a>`).join('')+qs.slice(0,12).map(q=>`<a href="#banco/${q.id}" class="line">${icon('clip',17)}${q.q}</a>`).join('')||empty('No hay coincidencias.');
  };
  $('#global').oninput=update;update();$('#global').focus();
 }
 function lesson(t){
- let html='',table=false;
+ let html='',table=false,labels=[];
  const bold=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
  for(const line of t.lines){
   const key=line[0],v=bold(line.slice(1));
   if(key!=='='&&table){html+='</tbody></table></div>';table=false}
   if(key==='='){
-   const tag=table?'td':'th',row='<tr>'+v.split('|').map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+   const cells=v.split('|');
+   if(!table)labels=cells;
+   const row='<tr>'+cells.map((x,i)=>table?
+    '<td data-label="'+(i&&labels.length>2?escapeHTML(labels[i])+' · ':'')+'">'+x+'</td>':
+    '<th scope="col">'+x+'</th>').join('')+'</tr>';
    html+=table?row:'<div class="tableWrap"><table><thead>'+row+'</thead><tbody>';table=true;
   }else if(key==='+')html+='<h3>'+v+'</h3>';
   else if(key==='?')html+='<h2>'+v+'</h2>';
@@ -364,29 +401,16 @@ function lesson(t){
  return html;
 }
 function notes(id){
- const t=topics[id]||topics[1];
- main.innerHTML=`<div class="study"><div class="toc panel"><h2>Apuntes</h2>${TOPICS.map(x=>`<a class="${x===t?'current':''}" href="#apuntes/${x.id}"><span>${('0'+x.id).slice(-2)}</span>${x.name}</a>`).join('')}</div>
- <article class="panel reader"><select id="mobileTopic" aria-label="Cambiar tema">${TOPICS.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${x.name}</option>`).join('')}</select><div class="between">${badge('Tema '+t.id+' · '+(t.id<=3?'Legislación':'Seguridad'),t.id>3?'green':'')}${ib('print','pdf','Imprimir apuntes')}</div>
+ const t=topics[id];
+ main.innerHTML=resume()+`<div class="study"><div class="toc"><h2>Apuntes</h2>${TOPICS.map(x=>`${x.id===1||x.id===4?'<small>'+group({t:x.id})+'</small>':''}<a ${x===t?'aria-current="page" class="current"':''} href="#apuntes/${x.id}"><span>${String(x.id).padStart(2,'0')}</span>${x.name}</a>`).join('')}</div>
+ <article class="panel reader"><select id="mobileTopic" aria-label="Cambiar tema">${TOPICS.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${x.id}. ${x.name}</option>`).join('')}</select>
+ <div class="between"><div class="kicker">${group({t:t.id})} <i></i> Tema ${t.id}</div>${ib('print','print','Imprimir apuntes')}</div>
  <h1>${t.name}</h1>
- <div class="actions"><a href="#practica/${t.id}" class="btn small primary">${icon('target',16)} Practicar</a><a href="#tarjetas/${t.id}" class="btn small">${icon('cards',16)} Tarjetas</a><a href="#banco/${t.id}" class="btn small">Preguntas</a></div>
- ${lesson(t)}<h3>Para contrastar</h3><div class="sources">${t.refs.map(([i,p])=>pdf(i,p)).join('')}</div>
- <div class="sources">${LINKS.filter(([l],i)=>t.id<=3?(t.id===1?i<=1:t.id===2?[2,3].includes(i):i>=4&&i<9):({4:[9,10],5:[11,12,28],6:[18,19,21,23,24,25],7:[20],8:[15,16],9:[14,20,25],10:[15,16],11:[13,17,22,26,27]}[t.id]||[]).includes(i)).map(([l,u])=>ext(u,l)).join('')}</div>
- <div class="between controls">${t.id>1?`<a class="textLink" href="#apuntes/${t.id-1}">${icon('left')} Anterior</a>`:'<span></span>'}${t.id<11?`<a class="textLink" href="#apuntes/${t.id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#practica" class="btn">Practicar</a>'}</div></article></div>`;
+ <div class="actions"><a href="#practica/${t.id}" class="btn small primary">${icon('clip',16)}Test del tema</a><a href="#tarjetas/${t.id}" class="btn small">${icon('cards',16)} Tarjetas</a></div>
+ ${lesson(t)}
+ <div class="between controls"><a class="btn primary" href="#practica/${t.id}">${icon('play',16)}Hacer un test</a>
+ ${topics[t.id+1]?`<a class="textLink" href="#apuntes/${t.id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#inicio" class="textLink">Ir al inicio</a>'}</div></article></div>`;
  $('#mobileTopic').onchange=e=>go('apuntes/'+e.target.value);
-}
-function sources(){
- const docGroup=(a,b)=>'<div class="docGrid">'+DOCS.slice(a,b).map((d,j)=>`<section class="panel pad"><small>${d.pages} páginas</small><h3>${d.name}</h3><p>${d.desc}</p>${pdf(j+a,1,'Abrir PDF')}</section>`).join('')+'</div>';
- main.innerHTML=header('Fuentes y criterios','El banco combina materiales de clase, preguntas recopiladas y casos propios. Las soluciones son de estudio, no un baremo oficial.')+
- `<section class="panel pad criteria"><h2>Cómo se ha preparado el banco</h2>
- ${location.protocol==='file:'?'<p>Si tienes los 13 PDF numerados del 0 al 12 en la carpeta pdf junto a index.html, puedes abrirlos desde las referencias.</p><div class="actions">'+button('toggleDocs',localDocs()?'Desactivar PDF locales':'Activar mis PDF locales','btn small')+'</div>':''}
- <p>Los dos Daypo de Daniel Barbeyto Torres se corresponden con los PDF v2025. Se conserva una entrada por posición original (L1–L60 y S1–S165). Las opciones pueden variar. Los ítems ambiguos se han corregido y algunas preguntas técnicas se han adaptado a evaluación defensiva. Las soluciones se han trabajado localmente.</p>
- <div class="sources">${ext(DAYPO[0],'Daypo · Legislación')}${ext(DAYPO[1],'Daypo · Seguridad')}</div>
- <p>Las preguntas de otros años son reconstrucciones a partir de recopilaciones, con distractores completados. Las 38 de aula son ejercicios elaborados a partir de las diapositivas. Las referencias cuentan la portada como primera página. Los PDF originales son de consulta personal y se distribuyen por separado en el aula virtual o en Wuolah.</p>
- <p>La diapositiva 6 de Protección de datos indica siete preguntas de Derecho. Los apuntes de clase del 10/09 distinguen la firma jurídica, de años anteriores, de la técnica. El archivo agrupa ${pool('old').length} preguntas de alcance secundario, incluida auditoría general. Solo se usa al elegirlo o al practicar una selección que lo incluya.</p>
- <div class="actions"><a class="btn small" href="#banco/old">Abrir archivo</a><a class="btn small" href="#banco/aula">Casos del aula</a></div>
- <details class="case"><summary>Correcciones que conviene recordar</summary><p>El DSA es 2022/2065 y el DMA es 2022/1925. La alerta del art. 18 DSA se limita a delitos que amenacen la vida o seguridad de personas. La comunicación de brechas al afectado necesita alto riesgo probable, distinto del umbral de notificación a la autoridad. En el Daypo jurídico se han precisado L23, L32, L33 y L49, entre otras.</p><p>En Seguridad se evita descartar NTP como imposible de suplantar (S14). S47 sustituye una pregunta ambigua sobre Robtex. S117 y S122 conservan sus posiciones y distinguen UDP y TCP. S138 diferencia firma y cifrado. S157 y S159 reparan opciones mal separadas. S59 a S63 se refieren a OWASP 2021.</p></details>
- </section><h2 class="sectionHead">Aula virtual</h2>${docGroup(0,3)}<h2 class="sectionHead">Material de Wuolah</h2>${docGroup(3,13)}
- <section class="panel pad refPanel"><h2>Normativa y referencias técnicas</h2><p>La página funciona sin conexión una vez descargada. Estos enlaces externos requieren internet.</p><div class="sources">${LINKS.map(([l,u])=>ext(u,l)).join('')}</div></section>`;
 }
 function stats(){
  const a=Object.values(db.answers),ok=a.reduce((n,x)=>n+x.ok,0),bad=a.reduce((n,x)=>n+x.bad,0);
@@ -394,7 +418,7 @@ function stats(){
  <div class="split"><section class="panel pad progressBox">${progress()}</section><section class="panel pad"><h2>Actividad acumulada</h2><div class="numbers">
  ${[[ok+bad,'Respuestas'],[pct(ok,ok+bad)+'%','Acierto'],[Object.keys(db.cards).length,'Tarjetas vistas'],[pool('weak').length,'Por repasar']].map(([x,l])=>`<div><b>${x}</b><small>${l}</small></div>`).join('')}</div></section></div>
  <h2 class="sectionHead">Por tema</h2><section class="panel topics">${TOPICS.map(t=>{const x=tally(QUESTIONS.filter(q=>q.t===t.id));return `<a class="statRow" href="#banco/${t.id}">${topicIcon(t)}<div><b>${t.name}</b>${bar(x.ok,x.n)}</div><small>${x.ok} aciertos · ${x.bad} fallos · ${x.n-x.seen} sin ver</small></a>`}).join('')}</section>
- <h2 class="sectionHead">Últimas sesiones</h2><section class="panel pad">${db.history.length?db.history.map((h,i)=>button('history',`<div><b>${h.title}</b><small>${date(h.ended)} · ${h.ok} aciertos · ${h.bad} fallos · ${h.blank} en blanco</small></div><b>${h.score} / 10</b>${icon('right')}`,'line hist',i)).join(''):empty('Cuando completes un test, podrás revisar aquí sus resultados.')}</section>
+ <h2 class="sectionHead">Últimas sesiones</h2><section class="panel pad">${db.history.length?db.history.map((h,i)=>button('history',`<div><b>${h.title}</b><small>${date(h.ended)} · ${h.ok} aciertos · ${h.bad} fallos · ${h.blank} en blanco</small></div><b>${h.score} / 10</b>${icon('right')}`,'line hist',i,h.ids?'':'disabled')).join(''):empty('Cuando completes un test, podrás revisar aquí sus resultados.')}</section>
  <div class="actions controls">${button('export','Exportar progreso')}${button('reset','Borrar progreso','btn ghost')}<input type="file" id="loadfile" accept=".json" hidden>${button('import','Importar progreso','btn ghost')}</div>`;
  $('#loadfile').onchange=async e=>{
   if(!e.target.files[0])return;
@@ -429,37 +453,25 @@ function rapid(){
   return `<section class="panel pad"><div class="between">${topicIcon(t)}<h3>${t.name}</h3><a href="#apuntes/${id}" class="textLink" aria-label="Consultar ${t.name}">${icon('book')}</a></div>${rows.join('')}</section>`
  });
  const clues=[
-  [['Avisos de brecha y autoridad de control','El encargado avisa al responsable sin dilación. El responsable notifica a la autoridad de ser posible en 72 h, salvo riesgo improbable.'],['Brecha con alto riesgo probable','Comunicación al afectado sin dilación indebida, salvo excepciones.'],['Ejercicio de derechos','Un mes como plazo ordinario de respuesta, con posible ampliación de otros dos.'],['IA de alto riesgo','Diez años para documentación del proveedor frente a seis meses como mínimo general para registros automáticos bajo control del operador.'],['Umbral de gran impacto GPAI','Más de 10²⁵ operaciones acumuladas en el entrenamiento según el art. 51 estudiado.'],['VLOP y VLOSE','Al menos 45 millones de destinatarios activos mensuales de media en la Unión y designación de la Comisión.'],['Auditoría frente a informe de transparencia','En servicios de muy gran tamaño, al menos anual y al menos semestral respectivamente.']],
+  [['Avisos de brecha y autoridad de control','El encargado avisa al responsable sin dilación. El responsable notifica a la autoridad de ser posible en 72 h, salvo riesgo improbable.'],['Brecha con alto riesgo probable','Comunicación al afectado sin dilación indebida, salvo excepciones.'],['Ejercicio de derechos','Un mes como plazo ordinario de respuesta, con posible ampliación de otros dos.'],['IA de alto riesgo','Diez años para documentación del proveedor frente a seis meses como mínimo general para registros automáticos bajo control del operador.'],['Umbral de gran impacto GPAI','Más de 10²⁵ operaciones acumuladas en el entrenamiento según el art. 51.'],['VLOP y VLOSE','Al menos 45 millones de destinatarios activos mensuales de media en la Unión y designación de la Comisión.'],['Auditoría frente a informe de transparencia','En servicios de muy gran tamaño, al menos anual y al menos semestral respectivamente.']],
   [['CVE, CWE y CVSS','Caso concreto, clase de debilidad y métrica de severidad.'],['CAM frente a ARP','MAC y puerto físico en el switch frente a IPv4 y MAC en el equipo.'],['DNSSEC frente a DoT','Autenticidad e integridad de los datos frente a privacidad del canal hasta el resolvedor.'],['IDS frente a IPS','El primero alerta y el segundo puede bloquear en línea.'],['Firma frente a cifrado','Firma con la privada del emisor. Para confidencialidad, cifra con la pública del destinatario en el esquema de clave pública.'],['SSH y los dos ficheros de claves','known_hosts identifica servidores desde el cliente. authorized_keys autoriza claves de usuario en el servidor.']],
-  [['Severidad syslog en orden','0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debug.'],['NTP frente a syslog','123 UDP sincroniza relojes y 514 UDP transporta registros tradicionales.'],['IPv4 frente a IPv6','Dirección de 32 bits y registro A frente a 128 bits y AAAA. Para vecinos, ARP frente a NDP.'],['RTO frente a RPO','Tiempo objetivo para recuperar el servicio frente al punto de recuperación deseado para los datos.']]
+  [['Severidad syslog en orden','0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debug.'],['NTP frente a syslog','123 UDP sincroniza relojes y 514 UDP transporta registros tradicionales.'],['IPv4 frente a IPv6','Dirección de 32 bits y registro A frente a 128 bits y AAAA. Para vecinos, ARP frente a NDP.'],['Puertos dinámicos','IANA reserva 49152 a 65535 para uso dinámico o privado.']]
  ][rapidTab];
- $('.rapid').innerHTML=`<section class="panel pad"><div class="between"><span class="tile">${icon('zap')}</span><h3>Claves de examen</h3></div>${clues.map(([k,v])=>'<details><summary>'+k+icon('right',16)+'</summary><div><p>'+v+'</p></div></details>').join('')}</section>`+sets.join('');
+ $('.rapid').innerHTML=`<section class="panel pad"><div class="between"><span class="tile">${icon('zap')}</span><h3>Conceptos clave</h3></div>${clues.map(([k,v])=>'<details><summary>'+k+icon('right',16)+'</summary><div><p>'+v+'</p></div></details>').join('')}</section>`+sets.join('');
 }
 let rapidTab=0;
 const actions={
- toggleDocs(){db.localDocs=!localDocs();persist();sources()},
- citation(v){
-  const [id,p]=v.split('-').map(Number),doc=DOCS[id];
-  const local=location.protocol==='file:';
-  pop(doc.name,`<p>${id<3?'Aula virtual':'Wuolah'} · Página ${p} de ${doc.pages}</p>
-   <p style="overflow-wrap:anywhere">${escapeHTML(doc.file)}</p>
-   <p>${doc.desc}</p><p>El repositorio público incluye la referencia bibliográfica.${local?' Si ya tienes los documentos numerados en la carpeta pdf, puedes activar sus enlaces en este navegador.':''}</p>
-   <div class="actions">${id===3||id===4?ext(DAYPO[id-3],'Consultar en Daypo'):''}
-   ${local?'<a class="btn small" href="pdf/'+id+'.pdf#page='+p+'" data-action="enableDocs" target="_blank" rel="noopener">Activar y abrir pdf/'+id+'.pdf</a>':''}</div>`);
- },
- enableDocs(){db.localDocs=true;persist();modal.close()},
+ more,
  rapidTab:v=>{rapidTab=+v;rapid()},
  reveal:(v,b)=>{const open=b.textContent==='Mostrar todo';document.querySelectorAll('.rapid details').forEach(el=>el.open=open);b.textContent=open?'Ocultar todo':'Mostrar todo'},
- menu(){if(matchMedia('(max-width: 900px)').matches)document.body.classList.toggle('open');else{db.collapsed=!db.collapsed;nav();persist()}},
  theme(){db.theme=db.theme==='dark'?'light':'dark';nav();persist()},
- search,close:()=>modal.close(),tab:v=>{homeTab=+v;home()},topic:topicDialog,
- quick:v=>start(shuffled(pool(v)).slice(0,10),'Práctica rápida'),
+ search,close:()=>modal.close(),tab:v=>{homeTab=+v;home();$('.switch [aria-pressed=true]').focus({preventScroll:true})},
  single:id=>start([byId[id]],'Pregunta individual'),
  filtered:()=>start(list,'Selección del banco'),
  replace:()=>{modal.close();pending?.();pending=null},
  mark(id,el){
   if(bookmarked(id))db.marks=db.marks.filter(x=>x!==id);else db.marks.push(id);
-  persist();nav();el.outerHTML=mark(byId[id]);if(route==='guardadas')filterBank();
+  persist();nav();el.outerHTML=mark(byId[id]);if(route==='guardadas'||$('#status')?.value==='saved')filterBank();
   notify(bookmarked(id)?'Pregunta guardada':'Pregunta retirada de guardadas');
  },
  choose:v=>choose(+v),jump:v=>gotoQuestion(+v),end:endDialog,finish:()=>finish(false),
@@ -470,7 +482,7 @@ const actions={
  reset(){
   pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso, tarjetas y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
  },
- confirmReset:()=>{db={...initial(),theme:db.theme};deck=null;persist();render()},
+ confirmReset:()=>{db={...initial(),theme:db.theme};homeTab=1;deck=null;persist();render()},
  export(){
   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,cards:db.cards})],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='LSI-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -481,14 +493,13 @@ const actions={
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');
  if(a?.hash==='#content'){e.preventDefault();main.focus();return}
- if(a){modal.close();document.body.classList.remove('open');if(a.hash===location.hash&&a.hash!=='#content')render();return}
+ if(a){modal.close();if(a.hash===location.hash&&a.hash!=='#content')render();return}
  const b=e.target.closest('[data-action]');if(!b)return;
  actions[b.dataset.action]?.(b.dataset.value,b);
 });
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!modal.open)search();return}
- if(e.key==='Escape')document.body.classList.remove('open');
  if(modal.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target.matches('input,select,textarea'))return;
  const r=db.run;
  if(route==='sesion'&&r&&!r.done){

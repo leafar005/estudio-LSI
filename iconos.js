@@ -3,7 +3,7 @@ const ICONS={
  play:'M6 4v16l13-8Z',target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12 21 3 M17 7V3l3-2v3h3l-2 3z',
  clip:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M9 3h6v4H9z M8 12h8 M8 16h6',
  cards:'M6 9h14a1 1 0 0 1 1 1v10H5V10q0-1 1-1zM7 6h12 M9 3h8',
- bank:'M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0',
+ bank:'M9 5h12M9 12h12M9 19h12M2 5l1 1 3-3M2 12l1 1 3-3M2 19l1 1 3-3',
  book:'M12 6C9 3 6 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2v15',
  stats:'M4 20v-6 M10 20V4 M16 20V8 M22 20v-9', bookmark:'M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z',
  folder:'M3 5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11H3zM3 10h18',
@@ -24,7 +24,7 @@ const ICONS={
  check:'m4 12 5 5L20 6',send:'M14 3h7v7M21 3 10 14 M10 4H4v16h16v-6',
  shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3 M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3',
  zap:'M14 2 4 14h7l-1 8 10-13h-7z',grad:'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v8',
- pdf:'M5 3h10l4 4v14H5z M14 3v6h5 M9 13h6m-6 4h4',dots:'M5 12h.2M12 12h.2M19 12h.2',
+ print:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11h1',down:'m6 9 6 6 6-6',dots:'M5 12h.2M12 12h.2M19 12h.2',
  info:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0 M12 11v6M12 7h.01',
 };
 const icon=(name,size=19)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+ICONS[name]+'"/></svg>';

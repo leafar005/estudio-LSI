@@ -11,7 +11,10 @@ const css=read('styles.css');
 const data=['preguntas','iconos','temario'].map(name=>read(name+'.js')).join('\n');
 const {QUESTIONS,TOPICS,ICONS}=vm.runInNewContext(data+'\n;({QUESTIONS,TOPICS,ICONS})');
 new vm.Script(js);
-const site=[html,js,css,data].join('\n');
+// La firma enlaza al perfil del autor sin cargar recursos de terceros.
+const profileLink='<a href="https://github.com/leafar005"';
+assert(html.includes(profileLink),'Falta el enlace de autor');
+const site=[html.replace(profileLink,'<a'),js,css,data].join('\n');
 assert(!/\.pdf\b|fuentes\.js|daypo|wuolah|diapositiva|aula virtual|file:\/\/|https?:\/\/|[A-Z]:\\Users\\/i.test(site),'Dependencia externa o local en la web');
 const files=[...site.matchAll(/(?:src="|href="|url\()([a-z0-9._-]+\.(?:js|css|woff2|svg))/gi)].map(m=>m[1]);
 for(const filename of new Set(files)){

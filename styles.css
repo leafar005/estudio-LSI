@@ -57,7 +57,14 @@ nav [aria-current]:after,.more.active:after{content:'';position:absolute;inset:a
 .masthead .row{margin-left:auto;gap:16px}
 .searchBtn{color:var(--muted);font-size:13px;font-weight:500;min-height:38px;gap:9px}
 .searchBtn:hover{color:var(--accent)}.searchBtn kbd{background:var(--panel);font-size:10px}
-main{padding:42px 0 70px}
+main{padding:42px 0 24px}
+@media screen{
+ body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+ main{margin-block:0}
+}
+.signature{margin-top:auto;padding:0 12px 18px;text-align:center}
+.signature a{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--soft);font:500 12px/1.5 var(--mono)}
+.signature a:hover,.signature a:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 main.inicio{padding-top:0}
 main.inicio>.resume{margin:24px 0 0}
 /* Portada y temario */

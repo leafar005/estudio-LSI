@@ -36,8 +36,24 @@ for(const [i,t] of TOPICS.entries()){
  assert(t.id===i+1&&ICONS[t.icon]&&QUESTIONS.some(x=>x.t===t.id),t.name);
  assert(t.lines[0].startsWith('?')&&t.lines.at(-1).startsWith('~'),t.name);
  assert(t.goal?.trim()&&t.lines[1].length,t.name);
+ const {kind,title,items,result}=t.diagram;
+ assert(['log','trace','compare','meters'].includes(kind)&&title&&result,t.name);
+ assert(items.length===3&&t.lines.findIndex(l=>l.startsWith('+'))>=3,t.name);
+ for(const [symbol,label,note,value] of items){
+  assert(label&&note&&(kind==='log'?/^\d\d:\d\d:\d\d$/.test(symbol):ICONS[symbol]),t.name+' · '+symbol);
+  if(kind==='meters')assert(Number.isFinite(value)&&value>=0&&value<=100,t.name);
+ }
  const units=t.lines.filter(l=>l.startsWith('+'));
  assert.equal(new Set(units).size,units.length,t.name+' tiene apartados duplicados');
+ const ex=t.example;
+ assert(Number.isInteger(ex.unit)&&units[ex.unit-1]&&ex.title,t.name+' · Ejemplo sin apartado');
+ if(ex.choices){
+  assert(ex.choices.length>=2&&ex.choices.every(c=>c.length===3&&c.every(v=>v.trim())),t.name);
+ }else{
+  assert(['mirror','signal','workers','priority'].includes(ex.kind)&&ex.label&&ex.description,t.name);
+  assert(ex.min<ex.max&&ex.step>0&&ex.value>=ex.min&&ex.value<=ex.max,t.name);
+ }
+ assert(!/[<>]/.test(JSON.stringify([t.diagram,ex])),t.name);
  const sections=t.lines.join('\n').split('\n+').slice(1);
  assert(units.length>0&&sections.length===units.length,t.name);
  for(const [j,l] of units.entries()){

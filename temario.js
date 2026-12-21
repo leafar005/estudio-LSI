@@ -5,13 +5,14 @@ const TOPICS = [
     "sub": "RGPD · Principios, derechos y obligaciones",
     "icon": "finger",
     "lines": [
-      "?¿Puede alguien volver a identificar a la persona?",
-      "Un hospital cambia los nombres por códigos y conserva la tabla que permite recuperarlos. **Ha seudonimizado los expedientes**. Mientras disponga de medios razonables para identificar al paciente, el hospital sigue tratando datos personales. Un conjunto efectivamente anónimo queda fuera del RGPD.",
+      "?¿Basta con quitar los nombres de una lista de notas?",
+      "Al matricularte dejas tu nombre, tu correo y un número de expediente. La facultad necesita parte de esa información para evaluarte. Si alguien publica las notas en una web abierta, cambian el público y la finalidad. Aunque quite los nombres, quizá tus compañeros puedan reconocerte.",
+      "El **Reglamento General de Protección de Datos (RGPD)** regula lo que se hace con información sobre personas identificadas o identificables. Recogerla, consultarla o publicarla son formas de tratamiento. Para saber si el listado sigue conteniendo datos personales, pregúntate **quién podría identificar a cada estudiante y con qué medios**.",
       "+Derecho y tecnología",
       "El Derecho fija derechos, deberes y vías para exigir su cumplimiento. **UE** significa Unión Europea. Una norma europea puede regular una actividad digital concreta aunque la empresa esté fuera de la UE. Para cada caso hay que comprobar a quién se aplica, qué actividad regula, en qué territorio y desde qué fecha.",
       "Easterbrook ilustra con el «derecho de los caballos» el riesgo de agrupar problemas distintos solo por el objeto tecnológico. Lipton destaca cómo el entorno digital transforma cuestiones jurídicas y puede requerir respuestas específicas.",
       "La sociedad de la información cambia las relaciones entre personas y el espacio en el que se producen. Para Lipton, la interacción a través de información y el papel de los intermediarios permiten tratar estos problemas en conjunto. Piensa en una red social que simultáneamente almacena datos, ordena contenidos y muestra anuncios. Cada función plantea una pregunta jurídica distinta.",
-      "En la UE, los tratados y la Carta de los Derechos Fundamentales de la Unión Europea (CDFUE) forman parte del Derecho primario. El art. 8 de la Carta protege los datos personales. El Derecho de la Unión prevalece en su ámbito de aplicación cuando entra en conflicto con una norma interna.",
+      "En la UE, los tratados y la Carta de los Derechos Fundamentales de la Unión Europea (CDFUE) forman parte del **Derecho primario**. El art. 8 de la Carta protege los datos personales. El Derecho de la Unión prevalece en su ámbito de aplicación cuando entra en conflicto con una norma interna.",
       "=Instrumento|Efecto|Ejemplo",
       "=Reglamento|Obligatorio y directamente aplicable.|RGPD.",
       "=Directiva|Vincula al Estado en el resultado y requiere normalmente transposición.|Directiva de comercio electrónico y LSSI española.",
@@ -19,6 +20,7 @@ const TOPICS = [
       "Lee un artículo como una regla condicional. Localiza el sujeto obligado, el hecho que activa la obligación, la acción, el plazo y la excepción. Un considerando ayuda a interpretar la finalidad. Un anexo puede contener requisitos o listas a los que remite el artículo. En un supuesto con varias normas aplicables, comprueba los requisitos de cada una.",
       "~Un Estado tarda en aprobar su ley complementaria. ¿Hay que esperar a ella para aplicar un reglamento europeo que ya resulta aplicable?|Se aplica directamente. La transposición es la vía ordinaria para incorporar una directiva. Una norma estatal puede concretar los márgenes que deja el reglamento.",
       "+El dato y el tratamiento",
+      "Un hospital cambia los nombres por códigos y conserva la tabla que permite recuperarlos. **Ha seudonimizado los expedientes**. Mientras disponga de medios razonables para identificar al paciente, el hospital sigue tratando datos personales. Un conjunto efectivamente anónimo queda fuera del RGPD.",
       "La **persona interesada** es aquella a la que se refieren los datos. Identificarla puede requerir cruzar registros. Valora coste, tiempo, tecnología disponible y avances previsibles. Una cookie, una dirección IP o un recorrido de ubicación pueden identificarla de forma indirecta.",
       "Un dato personal aporta información sobre una **persona física identificada o identificable**. Una razón social aislada se refiere a una entidad. Un correo profesional que identifica a una empleada se refiere también a esa persona. Eliminar el nombre resulta insuficiente si los atributos restantes señalan a alguien.",
       "=Situación|Cómo decidir",
@@ -29,13 +31,13 @@ const TOPICS = [
       "Recoger, consultar, ordenar, comunicar, conservar y suprimir son **tratamientos**, aunque duren segundos y nadie cobre por ellos. El RGPD abarca operaciones total o parcialmente automatizadas y tratamientos manuales con datos que forman o van a formar parte de un fichero estructurado.",
       "~Un informe conserva únicamente el barrio, la edad exacta y el cargo. Solo una persona en ese barrio tiene ese cargo. ¿Se puede considerar anónimo?|La combinación permite singularizar y posiblemente identificar a la persona. Valora quién puede cruzar esos datos y con qué medios. Quitar el nombre es insuficiente.",
       "+Ámbito material y territorial",
-      "El uso exclusivamente personal o doméstico por una persona física está excluido. Una agenda familiar privada y la publicación abierta de información de terceros en Internet plantean situaciones diferentes. El servicio que ofrece almacenamiento al usuario debe valorar por separado sus propias operaciones.",
+      "El **uso exclusivamente personal o doméstico** por una persona física está excluido. Una agenda familiar privada y la publicación abierta de información de terceros en Internet plantean situaciones diferentes. El servicio que ofrece almacenamiento al usuario debe valorar por separado sus propias operaciones.",
       "El RGPD tampoco regula actividades ajenas al Derecho de la UE ni el tratamiento por las autoridades competentes con fines específicos de investigación o persecución penal, sujeto a otro régimen. A los fallecidos se les aplican las previsiones nacionales que procedan. Hay que comprobar si la misma información revela datos de personas vivas.",
       "=Conexión con la UE|Aplicación del art. 3",
       "=Establecimiento|El tratamiento se realiza en el contexto de la actividad de un establecimiento de responsable o encargado en la Unión, aunque el servidor esté fuera.",
       "=Oferta desde el exterior|Una entidad sin establecimiento se dirige a personas que están en la UE para ofrecer bienes o servicios, incluso gratuitos.",
       "=Seguimiento desde el exterior|Se observa el comportamiento de personas en la medida en que se produce en la Unión.",
-      "Una web accesible desde Europa por casualidad y una campaña dirigida expresamente a Europa ofrecen indicios distintos. En la oferta o seguimiento del art. 3.2 importa la ubicación de las personas. La nacionalidad por sí sola no determina la respuesta.",
+      "Una web accesible desde Europa por casualidad y una campaña dirigida expresamente a Europa ofrecen indicios distintos. En la oferta o seguimiento del art. 3.2 importa la **ubicación de las personas**. La nacionalidad por sí sola no determina la respuesta.",
       "~Una app sin sede europea perfila recorridos de turistas argentinos en Galicia. ¿Importa su pasaporte?|Importa el seguimiento de su conducta en territorio de la Unión. Existe un vínculo territorial aunque la empresa, los turistas y la infraestructura sean de fuera.",
       "+Categorías especiales y datos penales",
       "El art. 9 protege origen racial o étnico, opiniones políticas, creencias religiosas o filosóficas, afiliación sindical, genética, datos biométricos tratados para identificar de manera unívoca, salud, vida sexual y orientación sexual. Una fotografía ordinaria puede ser personal. Analizar rasgos del rostro para identificar de forma única añade la dimensión biométrica.",
@@ -66,8 +68,8 @@ const TOPICS = [
       "=Conservación|Fija plazos de revisión, supresión o anonimización.",
       "=Integridad y confidencialidad|Medidas proporcionadas a probabilidad y gravedad.",
       "=Responsabilidad proactiva|Conserva evidencias del cumplimiento.",
-      "La finalidad debe quedar definida antes de empezar. Para reutilizar los datos valora la conexión entre fines, las expectativas creadas, el tipo de dato, las consecuencias y las garantías. Un uso incompatible necesita una habilitación propia válida. Archivo en interés público, investigación científica o histórica y estadística tienen reglas de compatibilidad y conservación con garantías específicas.",
-      "Minimizar implica justificar cada campo. La exactitud obliga a adoptar medidas razonables para corregir o suprimir sin dilación datos inexactos respecto al fin. La conservación limita el tiempo durante el que es posible identificar a las personas. Si hay una obligación pendiente, delimita el acceso y plazo necesarios para cumplirla.",
+      "La **finalidad** debe quedar definida antes de empezar. Para reutilizar los datos valora la conexión entre fines, las expectativas creadas, el tipo de dato, las consecuencias y las garantías. Un uso incompatible necesita una habilitación propia válida. Archivo en interés público, investigación científica o histórica y estadística tienen reglas de compatibilidad y **conservación** con garantías específicas.",
+      "**Minimizar** implica justificar cada campo. La exactitud obliga a adoptar medidas razonables para corregir o suprimir sin dilación datos inexactos respecto al fin. La conservación limita el tiempo durante el que es posible identificar a las personas. Si hay una obligación pendiente, delimita el acceso y plazo necesarios para cumplirla.",
       "~Piden tu fecha de nacimiento para verificar que eres mayor de edad. ¿Qué comprobarías?|Si basta con acreditar que superas el umbral. Minimización limita cuánto se recoge y conservación limita durante cuánto tiempo.",
       "+Seis bases de licitud",
       "=Base del art. 6|Qué justifica su uso|Ejemplo",
@@ -78,14 +80,14 @@ const TOPICS = [
       "=Interés público o autoridad|Existe una misión o potestad respaldada por el Derecho.|Gestionar un procedimiento administrativo.",
       "=Interés legítimo|El fin es legítimo, el uso necesario y los derechos de la persona no prevalecen tras ponderar.|Prevención de fraude con garantías y alcance limitado.",
       "Las autoridades públicas no pueden invocar interés legítimo para sus tareas públicas. En cualquier caso, una finalidad meramente útil para la empresa puede quedar fuera de lo necesario para el contrato.",
-      "Quien usa el consentimiento debe demostrarlo. El silencio, la inacción y las casillas premarcadas no expresan una decisión afirmativa. Retirarlo debe ser tan fácil como darlo. La retirada opera hacia el futuro, sin invalidar el uso anterior lícito. En España, cuando la base sea el consentimiento de un menor de 14 años se exige en general el de quien ejerza la patria potestad o tutela.",
+      "Quien usa el **consentimiento** debe demostrarlo. El silencio, la inacción y las casillas premarcadas no expresan una decisión afirmativa. Retirarlo debe ser tan fácil como darlo. La retirada opera hacia el futuro, sin invalidar el uso anterior lícito. En España, cuando la base sea el consentimiento de un menor de **14 años** se exige en general el de quien ejerza la patria potestad o tutela.",
       "~En una videollamada avisan de que se difundirá la grabación. Quien discrepe debe salir. Todo el mundo se queda. ¿Hay consentimiento válido por ese hecho?|Permanecer en la llamada no acredita una aceptación inequívoca y libre de la difusión. Deben separarse la participación y la finalidad adicional.",
       "+Información al recoger datos y al recibirlos de terceros",
       "La **transparencia** exige información concisa, comprensible y accesible, adaptada especialmente si hay menores. Se identifica al responsable y, cuando corresponda, al DPD. Se explican fines, base jurídica, destinatarios, transferencias, conservación, derechos, retirada, reclamación ante la autoridad y decisiones automatizadas relevantes.",
       "=Origen|Cuándo informar|Información particular",
       "=Art. 13. Directo|Al obtener los datos del propio interesado.|Si facilitarlos es obligatorio o necesario para contratar y qué ocurre si no los facilita.",
       "=Art. 14. Indirecto|En un plazo razonable, a más tardar en un mes. Se adelanta a la primera comunicación con el interesado o primera entrega a otro destinatario si ocurre antes.|Categorías de datos y de dónde proceden, incluso si vienen de fuentes públicas.",
-      "Se exceptúa lo que la persona ya conoce. El art. 14 contempla además supuestos tasados de imposibilidad o esfuerzo desproporcionado con garantías, obtención o comunicación prevista legalmente y deber de secreto. Un fin nuevo exige informar antes del nuevo uso cuando corresponda.",
+      "Se exceptúa lo que la persona ya conoce. El art. 14 contempla además supuestos tasados de imposibilidad o esfuerzo desproporcionado con garantías, obtención o comunicación prevista legalmente y deber de secreto. Un **fin nuevo** exige informar antes del nuevo uso cuando corresponda.",
       "~Un club recibe una lista de una federación el lunes y escribe el jueves a las personas de la lista. ¿Puede esperar un mes para informar?|En ausencia de excepción, debe informar como máximo al comunicarse por primera vez el jueves. El mes es un límite, no una espera obligatoria.",
       "+Ejercicio de derechos",
       "=Derecho|Para qué sirve",
@@ -96,25 +98,68 @@ const TOPICS = [
       "=Portabilidad|Recibir datos facilitados en formato estructurado, de uso común y legible por máquina cuando la base sea contrato o consentimiento y el tratamiento sea automatizado.",
       "=Oposición|Objetar en los supuestos previstos. En mercadotecnia directa obliga a dejar de tratar para ese fin.",
       "=Decisiones automatizadas|Protección frente a decisiones exclusivamente automatizadas que produzcan efectos jurídicos o similares significativos, con excepciones y garantías.",
-      "El plazo ordinario de respuesta es **un mes desde la recepción**. Cabe ampliarlo otros dos por complejidad o número de solicitudes si se informa dentro del primero explicando los motivos.",
+      "El plazo ordinario de respuesta es **un mes desde la recepción**. Cabe ampliarlo **otros dos** por complejidad o número de solicitudes si se informa dentro del primero explicando los motivos.",
       "La respuesta suele ser gratuita. Cabe pedir comprobación proporcionada de la identidad si existen dudas razonables. Para rechazar una petición manifiestamente infundada o excesiva, o cobrar un canon razonable, hay que justificarlo. Si se deniega el derecho, se explican motivos y vías de reclamación y recurso.",
-      "La supresión tiene límites como obligaciones legales, libertad de expresión y defensa de reclamaciones. Al rectificar, suprimir o limitar, se comunica el cambio a los destinatarios salvo imposibilidad o esfuerzo desproporcionado. La oposición por circunstancias particulares ante interés legítimo o misión pública requiere valorar motivos prevalentes. En mercadotecnia directa debe cesar ese uso.",
+      "La supresión tiene límites como obligaciones legales, libertad de expresión y defensa de reclamaciones. Al rectificar, suprimir o limitar, se comunica el cambio a los destinatarios salvo imposibilidad o esfuerzo desproporcionado. La oposición por circunstancias particulares ante interés legítimo o misión pública requiere valorar motivos prevalentes. En **mercadotecnia directa** debe cesar ese uso.",
       "El art. 22 se centra en decisiones exclusivamente automatizadas que producen efectos jurídicos o afectan significativamente de forma similar. Contempla excepciones por necesidad contractual, autorización legal con garantías o consentimiento explícito. En los casos de contrato y consentimiento se debe permitir intervención humana, expresar el punto de vista e impugnar.",
       "~Una persona quiere corregir un importe y evitar que se use mientras se comprueba. ¿Tiene que pedir el borrado total?|Puede solicitar rectificación y, mientras se verifica la exactitud impugnada, limitación del tratamiento. La supresión tiene condiciones y finalidad distintas.",
       "+Cumplimiento antes de empezar",
-      "El responsable incorpora privacidad desde el diseño y por defecto, aplica medidas de seguridad y revisa el registro de actividades. Si es probable un alto riesgo, debe realizar la evaluación de impacto antes del tratamiento.",
+      "El responsable incorpora privacidad desde el diseño y por defecto, aplica medidas de seguridad y revisa el registro de actividades. Si es probable un alto riesgo, debe realizar la **evaluación de impacto** antes del tratamiento.",
       "Desde el diseño se valoran riesgos antes de desplegar el servicio. Por defecto, una cuenta nueva expone solo lo imprescindible. Los códigos de conducta y certificaciones ayudan a demostrar el cumplimiento. La responsabilidad sigue correspondiendo a cada operador.",
       "El **registro de actividades** del art. 30 documenta qué se trata, con qué fines, para quién, con qué destinatarios, transferencias, plazos y medidas generales. El encargado registra sus actividades por responsable. La excepción para organizaciones de menos de 250 personas es limitada. Un tratamiento habitual, arriesgado o con categorías especiales o datos penales puede obligar a registrarlo.",
-      "La evaluación de impacto en protección de datos (EIPD) describe el tratamiento, comprueba necesidad y proporcionalidad, identifica riesgos y prevé medidas. Son señales la evaluación sistemática de personas con decisiones relevantes, el uso masivo de categorías especiales y la observación sistemática a gran escala de una zona pública. Si persiste un alto riesgo sin mitigar, procede consulta previa a la autoridad.",
+      "La evaluación de impacto en protección de datos (EIPD) describe el tratamiento, comprueba necesidad y proporcionalidad, identifica riesgos y prevé medidas. Son señales la evaluación sistemática de personas con decisiones relevantes, el uso masivo de categorías especiales y la observación sistemática a gran escala de una zona pública. Si persiste un alto riesgo sin mitigar, procede **consulta previa** a la autoridad.",
       "El art. 32 exige medidas técnicas y organizativas acordes con los riesgos. Valora probabilidad y gravedad, estado de la técnica, coste, contexto y fines. Pueden incluir cifrado, seudonimización, controles de acceso, resiliencia, restauración y pruebas periódicas. Una copia que nunca se ha restaurado proporciona poca evidencia de recuperación.",
       "~Una empresa de veinte personas administra historias clínicas a diario. ¿El tamaño basta para librarse del registro de actividades?|No. El tratamiento es habitual y además incluye datos de salud. La excepción para organizaciones pequeñas es limitada. Examina por separado la necesidad de una evaluación de impacto.",
       "+Qué hacer ante una brecha",
       "Una brecha de datos personales puede afectar a confidencialidad, integridad o disponibilidad. Un envío equivocado, un cambio accidental de notas o la pérdida de expedientes sin copia pueden ser brechas. El encargado comunica sin dilación al responsable. Este identifica los datos y personas afectados, contiene la incidencia y conserva la cronología.",
-      "!Arts. 33 y 34 · El responsable documenta toda brecha. Si es improbable que exista riesgo, no procede avisar a la autoridad. En otro caso avisa sin dilación y, de ser posible, dentro de 72 horas desde que tiene constancia. Si es probable un alto riesgo, informa también al afectado sin dilación indebida, salvo excepciones.",
+      "!Arts. 33 y 34 · El responsable **documenta toda brecha**. Si es improbable que exista riesgo, no procede avisar a la autoridad. En otro caso avisa sin dilación y, de ser posible, dentro de **72 horas** desde que tiene constancia. Si es probable un **alto riesgo**, informa también al afectado sin dilación indebida, salvo excepciones.",
       "La notificación explica naturaleza, alcance aproximado, contacto, consecuencias probables y medidas. Si falta información puede aportarse por fases y hay que explicar el retraso. La comunicación a las personas debe ser clara. Puede quedar exceptuada si las medidas hacen los datos ininteligibles, si el alto riesgo deja de ser probable tras actuar o si exige esfuerzo desproporcionado y se hace una comunicación pública equivalente.",
       "~Un portátil cifrado se pierde, la clave está protegida y hay copia íntegra. ¿Se cierra el caso sin dejar constancia?|Se documentan el incidente, las medidas y la valoración del riesgo. El cifrado eficaz reduce el riesgo de lectura y la copia reduce el de indisponibilidad. A partir del riesgo restante se decide a quién notificar."
     ],
-    "goal": "Decide si se aplica el RGPD, identifica quién toma las decisiones y justifica qué hay que hacer con los datos."
+    "goal": "Reconoce un dato personal y decide quién puede usarlo, con qué finalidad y bajo qué condiciones.",
+    "diagram": {
+      "kind": "compare",
+      "title": "Tres formas de presentar una nota",
+      "items": [
+        [
+          "user",
+          "Identificación directa",
+          "«Lucía Rey · 8,5». El nombre vincula la nota con la alumna."
+        ],
+        [
+          "key",
+          "Seudonimización",
+          "«F27 · 8,5». La facultad conserva la tabla que relaciona F27 con Lucía."
+        ],
+        [
+          "stats",
+          "Dato agregado",
+          "«Media de 300 estudiantes · 7,1». Solo es anónimo si no permite identificar a nadie por medios razonables."
+        ]
+      ],
+      "result": "Sustituir el nombre por un código reversible mantiene el carácter personal del dato."
+    },
+    "example": {
+      "unit": 11,
+      "title": "¿A quién se comunica una brecha de datos?",
+      "choices": [
+        [
+          "Riesgo improbable",
+          "Documentar",
+          "El responsable deja constancia de los hechos, los efectos y las medidas. En este supuesto no se exige notificar a la autoridad."
+        ],
+        [
+          "Riesgo moderado",
+          "Documentar y notificar a la autoridad",
+          "Si el riesgo existe y no es alto, se notifica a la autoridad sin dilación indebida y, de ser posible, dentro de las 72 horas desde que el responsable tiene constancia."
+        ],
+        [
+          "Alto riesgo probable",
+          "Documentar, notificar e informar a los afectados",
+          "Además de notificar a la autoridad, se comunica a los afectados sin dilación indebida, salvo que se aplique una excepción. No se espera a agotar las 72 horas."
+        ]
+      ]
+    }
   },
   {
     "id": 2,
@@ -122,17 +167,18 @@ const TOPICS = [
     "sub": "Aplicabilidad, roles, riesgo y modelos GPAI",
     "icon": "cpu",
     "lines": [
-      "?Primero identifica el uso y después el riesgo",
-      "Una empresa compra una IA para puntuar currículos. Quien la ofrece bajo su marca es el **proveedor**. La empresa que la usa en selección es la **responsable del despliegue**. La influencia sobre el acceso al empleo apunta al anexo III. Que el modelo de base sea de uso general no resuelve la clasificación del sistema.",
-      "El Reglamento europeo de Inteligencia Artificial (RIA, 2024/1689) combina seguridad de productos, derechos fundamentales y promoción de la innovación. Para resolver un supuesto identifica el objeto, comprueba el vínculo territorial y las exclusiones, asigna roles, descarta prohibiciones y examina por separado alto riesgo y transparencia. Si hay un modelo de uso general, analiza también a su proveedor.",
+      "?¿Qué cambia si una IA decide quién pasa una entrevista?",
+      "Un departamento de personal puede usar el mismo modelo de inteligencia artificial (IA) para corregir la redacción de una oferta o para puntuar candidaturas. Una tarea cambia un texto. La otra puede cerrar a alguien el acceso a un empleo. Ahí empieza la clasificación del **Reglamento europeo de Inteligencia Artificial (RIA)**.",
+      "El modelo aporta capacidades. El **sistema** combina esas capacidades con una interfaz, instrucciones y una finalidad concreta. La empresa que lo ofrece con su marca y la que lo utiliza pueden tener obligaciones distintas. Si además se manejan datos personales, también tendrás que aplicar lo aprendido en el tema anterior.",
       "+Sistema, modelo y finalidad prevista",
+      "El Reglamento europeo de Inteligencia Artificial (RIA, 2024/1689) combina seguridad de productos, derechos fundamentales y promoción de la innovación. Para resolver un supuesto identifica el objeto, comprueba el vínculo territorial y las exclusiones, asigna roles, descarta prohibiciones y examina por separado alto riesgo y transparencia. Si hay un modelo de uso general, analiza también a su proveedor.",
       "Un sistema basado en una máquina opera con cierto grado de autonomía e infiere a partir de entradas cómo producir predicciones, decisiones, contenidos o recomendaciones capaces de influir en un entorno físico o virtual. Los objetivos pueden ser explícitos o implícitos. Adaptarse tras el despliegue es opcional.",
       "La **inferencia** relaciona los datos de entrada con la forma de producir una salida. Una calculadora que se limita a aplicar operaciones definidas por una persona ilustra la diferencia con un sistema que aprende a estimar el riesgo de impago. El aprendizaje continuo durante el uso es opcional.",
       "Un **modelo** es un componente que ha adquirido capacidades a partir del entrenamiento. Un modelo de uso general (GPAI) tiene generalidad significativa, sirve para muchas tareas y admite integración posterior. El sistema incorpora elementos para usarlo, como una interfaz, instrucciones y funciones conectadas. Un mismo modelo puede sustentar un asistente de ortografía y un sistema de selección laboral.",
       "La finalidad prevista se determina según las instrucciones, documentación, presentación comercial y contexto de uso especificados por el proveedor. Antes de clasificar, pregunta qué decisión puede cambiar y a quién afecta.",
       "~Dos empresas usan el mismo modelo para corregir ortografía y seleccionar estudiantes. ¿Tienen necesariamente la misma clasificación?|El componente puede ser común. La finalidad del sistema, el contexto, su influencia en la decisión y las personas afectadas cambian. Examina los dos usos por separado.",
       "+Ámbito de aplicación y exclusiones",
-      "Comprueba si se introduce en el mercado o pone en servicio en la UE, si el responsable del despliegue está en la UE o si los resultados se usan en la Unión. Revisa las exclusiones específicas para defensa y seguridad nacional, investigación, fase previa y uso personal no profesional. El código abierto tiene límites, entre otros el alto riesgo y ciertos usos sujetos a transparencia.",
+      "Comprueba si se introduce en el mercado o pone en servicio en la UE, si el responsable del despliegue está en la UE o si los resultados se usan en la Unión. Revisa las exclusiones específicas para defensa y seguridad nacional, **investigación**, fase previa y uso personal no profesional. El código abierto tiene límites, entre otros el alto riesgo y ciertos usos sujetos a transparencia.",
       "El mercado incluye la primera comercialización en la Unión, la puesta en servicio para el primer uso previsto y los usos de resultados en la UE en los supuestos establecidos. Pueden entrar operadores de terceros países, importadores, distribuidores y fabricantes. También hay personas afectadas por la decisión que jamás interactuaron con la herramienta.",
       "=Situación|Qué delimita la exclusión",
       "=Defensa y seguridad nacional|Finalidad exclusivamente militar, de defensa o seguridad nacional. Reexamina una utilización civil.",
@@ -153,7 +199,7 @@ const TOPICS = [
       "=Fabricante|Puede asumir obligaciones de proveedor si integra y comercializa el componente conforme al art. 25.",
       "!Cambiar la marca de un sistema de alto riesgo, modificarlo sustancialmente o darle una finalidad que lo convierta en alto riesgo puede trasladar obligaciones de proveedor.",
       "Un distribuidor debe comprobar elementos de conformidad, documentación e instrucciones antes de suministrar el sistema. El importador verifica además que el proveedor externo haya seguido el procedimiento correspondiente y cuente con la representación exigible. Ante indicios de incumplimiento, deben evitar la puesta a disposición en esas condiciones y cooperar en la corrección.",
-      "Por modificación sustancial se entiende un cambio posterior no previsto en la evaluación inicial que afecta al cumplimiento o modifica la finalidad evaluada. Una integración rutinaria dentro de las condiciones previstas y un cambio que convierte un asistente general en decisor de créditos tienen consecuencias distintas.",
+      "Por **modificación sustancial** se entiende un cambio posterior no previsto en la evaluación inicial que afecta al cumplimiento o modifica la finalidad evaluada. Una integración rutinaria dentro de las condiciones previstas y un cambio que convierte un asistente general en decisor de créditos tienen consecuencias distintas.",
       "La Oficina de IA de la Comisión desempeña funciones centrales sobre los modelos de uso general. Las autoridades nacionales supervisan en el ámbito de su competencia. En España, una de ellas es la Agencia Española de Supervisión de la Inteligencia Artificial (AESIA). Un organismo notificado interviene en la evaluación de conformidad cuando la norma lo requiere.",
       "~Un distribuidor sustituye la marca de un sistema de alto riesgo por la suya y lo comercializa. ¿Basta con comprobar el embalaje?|Debe examinar el art. 25. Poner su nombre o marca puede hacer que asuma obligaciones de proveedor, incluidas las relativas a conformidad y documentación.",
       "+Clasificación del sistema",
@@ -164,7 +210,7 @@ const TOPICS = [
       "=Art. 50|Chatbot cuya naturaleza no es evidente|Informar de la interacción con IA.",
       "=Riesgo mínimo|Filtro ordinario de correo basura|Sin régimen específico de alto riesgo.",
       "!Comprueba por separado las prohibiciones, el alto riesgo y la transparencia. Las dos últimas obligaciones pueden concurrir en un mismo sistema. Un procedimiento de conformidad nunca autoriza una práctica prohibida.",
-      "La expresión «riesgo inaceptable» agrupa las prácticas prohibidas. «Riesgo limitado» se usa para recordar ciertos deberes de transparencia. El riesgo mínimo deja margen para códigos voluntarios, sin dispensar de otras normas, como el RGPD.",
+      "La expresión «**riesgo inaceptable**» agrupa las prácticas prohibidas. «**Riesgo limitado**» se usa para recordar ciertos deberes de transparencia. El riesgo mínimo deja margen para códigos voluntarios, sin dispensar de otras normas, como el RGPD.",
       "~Una entrevista de contratación la conduce un chatbot que puntúa y descarta aspirantes. ¿Basta informar de que es IA?|La identificación de la interacción cubre una cuestión de transparencia. La selección de candidatos obliga además a analizar el alto riesgo por el uso de empleo.",
       "+Prácticas prohibidas y límites del artículo 5",
       "=Práctica|Elemento decisivo",
@@ -180,8 +226,8 @@ const TOPICS = [
       "Las nuevas prohibiciones sobre contenido íntimo sintético no consentido y material de abuso sexual infantil tienen alcance propio. Fuera de esos supuestos, **el contenido sintético puede ser lícito y exigir información o marcado**.",
       "~Una IA analiza la atención del alumnado deduciendo emociones de sus caras para puntuar la clase. ¿Basta con avisar antes de empezar?|No. El contexto educativo y la finalidad descrita encajan en una prohibición sin justificación médica o de seguridad. Informar no la elimina.",
       "+Las dos vías de alto riesgo",
-      "En la vía de producto (art. 6.1) deben coincidir dos condiciones. La IA es el producto regulado o su componente de seguridad dentro de la legislación del anexo I y el producto requiere evaluación de conformidad por tercero. Por ejemplo, un componente de seguridad de un producto sanitario que deba pasar esa evaluación.",
-      "En la vía de uso (art. 6.2) se contrasta el destino con los supuestos concretos del anexo III. No basta con nombrar un sector.",
+      "En la **vía de producto** (art. 6.1) deben coincidir dos condiciones. La IA es el producto regulado o su componente de seguridad dentro de la legislación del anexo I y el producto requiere evaluación de conformidad por tercero. Por ejemplo, un componente de seguridad de un producto sanitario que deba pasar esa evaluación.",
+      "En la **vía de uso** (art. 6.2) se contrasta el destino con los supuestos concretos del anexo III. **No basta** con nombrar un sector.",
       "=Ámbito|Ejemplo de uso relevante",
       "=Biometría|Identificación remota permitida distinta de la simple verificación.",
       "=Infraestructuras críticas|Componente de seguridad en el suministro de electricidad o agua.",
@@ -192,7 +238,7 @@ const TOPICS = [
       "=Migración y fronteras|Asistir en el examen de solicitudes de asilo o visados.",
       "=Justicia y democracia|Asistir a una autoridad judicial en la aplicación del derecho al caso o influir en resultados electorales en los supuestos previstos.",
       "El art. 6.3 admite que un uso del anexo III carezca de riesgo significativo si cumple alguna condición tasada. Puede tratarse de una tarea procedimental limitada, mejora de una actividad humana ya terminada, detección de patrones de decisiones anteriores sin sustituir o influir indebidamente en la evaluación humana, o preparación de una evaluación.",
-      "!Si el sistema del anexo III elabora perfiles de personas físicas, sigue siendo de alto riesgo. Para aplicar la excepción, el proveedor documenta la evaluación antes de comercializar o poner en servicio, cumple el registro exigido y facilita la documentación a la autoridad si se solicita.",
+      "!Si el sistema del anexo III elabora **perfiles de personas físicas**, sigue siendo de alto riesgo. Para aplicar la excepción, el proveedor documenta la evaluación antes de comercializar o poner en servicio, cumple el registro exigido y facilita la documentación a la autoridad si se solicita.",
       "~Una IA ordena por fecha los documentos de selección y no perfila ni influye en la decisión. ¿Basta con decir «empleo»?|No. Comprueba el uso real, el riesgo significativo y la tarea auxiliar del art. 6.3. Si procede la excepción debe documentarse.",
       "+Diseño de sistemas de alto riesgo",
       "=Artículo|Obligación|Evidencia práctica",
@@ -210,10 +256,10 @@ const TOPICS = [
       "=Anexo III, puntos 2 a 8|Control interno del anexo VI.",
       "=Anexo III, punto 1|En los supuestos de aplicación de normas armonizadas o especificaciones comunes que permiten elegir, control interno o evaluación con organismo notificado. Cuando no se reúnen esas garantías, se exige la vía externa en los casos previstos.",
       "=Producto sujeto al régimen sectorial|Se integra la comprobación en el procedimiento de la legislación de armonización que corresponda.",
-      "El anexo VI regula el control interno. El VII prevé la intervención de un organismo notificado en la evaluación del sistema de calidad y de la documentación técnica. En productos regulados se tiene en cuenta el procedimiento sectorial correspondiente.",
+      "El anexo VI regula el **control interno**. El VII prevé la intervención de un organismo notificado en la evaluación del sistema de calidad y de la documentación técnica. En productos regulados se tiene en cuenta el procedimiento sectorial correspondiente.",
       "Tras la comercialización, el proveedor debe vigilar el rendimiento, investigar los problemas, subsanar incumplimientos, comunicar incidentes graves y cooperar con las autoridades. El responsable del despliegue sigue las instrucciones, asigna supervisión a personas competentes, verifica la pertinencia de los datos de entrada que controla y vigila el funcionamiento. Ante riesgo debe informar y suspender el uso cuando proceda.",
       "El art. 27 prevé una **evaluación de impacto sobre los derechos fundamentales (FRIA)** antes del primer uso para determinados responsables públicos, entidades privadas que prestan servicios públicos y ciertos usos en crédito y seguros, con las exclusiones establecidas. Describe el proceso, los grupos afectados, frecuencia, riesgos, supervisión y vías de reclamación. Se coordina con la EIPD del RGPD si ambas proceden.",
-      "!No mezcles plazos. Art. 18, diez años para documentación del proveedor desde la comercialización o puesta en servicio. Arts. 19 y 26, como regla al menos seis meses para registros automáticos bajo control del operador, salvo norma aplicable diferente.",
+      "!No mezcles plazos. Art. 18, **diez años** para documentación del proveedor desde la comercialización o puesta en servicio. Arts. 19 y 26, como regla al menos **seis meses** para registros automáticos bajo control del operador, salvo norma aplicable diferente.",
       "~¿El marcado CE demuestra que un tercero ha auditado siempre el sistema?|No. El procedimiento admite control interno en determinados casos. Para contestar hay que identificar la vía de clasificación y el procedimiento del art. 43.",
       "+Quién informa y quién marca el contenido",
       "=Art. 50|Operador|Deber principal",
@@ -221,7 +267,7 @@ const TOPICS = [
       "=50.2|Proveedor|Marcar las salidas sintéticas de texto, imagen, audio o vídeo de forma detectable y legible por máquina, dentro de la viabilidad técnica.",
       "=50.3|Responsable del despliegue|Informar a las personas expuestas a reconocimiento de emociones o categorización biométrica en usos permitidos.",
       "=50.4|Responsable del despliegue|Divulgar el carácter artificial de ultrasuplantaciones y de ciertos textos publicados para informar sobre asuntos de interés público.",
-      "La información dirigida a personas ha de ser clara, distinguible y accesible, a más tardar en la primera interacción o exposición. Comprueba excepciones específicas. Por ejemplo, edición asistida ordinaria sin alteración sustancial para el marcado, o revisión humana o control editorial con responsabilidad editorial para determinados textos. Las obras artísticas o satíricas admiten una forma de aviso adecuada a su naturaleza.",
+      "La información dirigida a personas ha de ser clara, distinguible y accesible, a más tardar en la **primera interacción** o exposición. Comprueba excepciones específicas. Por ejemplo, edición asistida ordinaria sin alteración sustancial para el marcado, o revisión humana o control editorial con responsabilidad editorial para determinados textos. Las obras artísticas o satíricas admiten una forma de aviso adecuada a su naturaleza.",
       "~Una empresa publica un vídeo sintético realista. El fabricante ha incorporado una marca legible por máquina. ¿Ha cumplido automáticamente quien lo publica?|Hay que valorar por separado si la empresa despliega el sistema y si se trata de una ultrasuplantación. El marcado técnico y la divulgación a las personas son obligaciones distintas.",
       "+Modelos de uso general",
       "Un modelo GPAI sirve para tareas variadas y admite integración posterior. El art. 53 contempla documentación técnica, información a integradores, política de derechos de autor y resumen del entrenamiento, con excepciones concretas. Si hay riesgo sistémico se añaden evaluación, mitigación, gestión de incidentes y ciberseguridad.",
@@ -229,7 +275,7 @@ const TOPICS = [
       "El art. 51 usa **más de 10²⁵ operaciones de coma flotante acumuladas** en entrenamiento para presumir capacidades de gran impacto. También cabe designación de la Comisión por impacto equivalente. Se cuenta trabajo acumulado, con independencia de la velocidad de cálculo.",
       "La documentación del anexo XI permite a la Oficina de IA y autoridades competentes examinar el entrenamiento, las pruebas y resultados. El anexo XII permite a los integradores comprender capacidades y límites. Además, el proveedor adopta una política de respeto a los derechos de autor y reservas de derechos y publica un resumen suficientemente detallado del contenido de entrenamiento.",
       "La licencia libre y abierta que permita acceso, uso, modificación y distribución, acompañada de publicación de pesos, arquitectura e información de uso, puede exceptuar los dos deberes documentales del art. 53.1.a y b. La excepción no elimina la política de derechos de autor ni el resumen y no se aplica a modelos con riesgo sistémico.",
-      "Ante la condición de capacidades de gran impacto, el proveedor notifica a la Comisión sin demora y como máximo en dos semanas desde que se cumple o se sabe que se cumplirá. Puede alegar de forma motivada que excepcionalmente el modelo carece de ese riesgo. Con riesgo sistémico se exigen evaluación con pruebas documentadas, mitigación, seguimiento y comunicación de incidentes graves y protección de la infraestructura.",
+      "Ante la condición de capacidades de gran impacto, el proveedor notifica a la Comisión sin demora y como máximo en **dos semanas** desde que se cumple o se sabe que se cumplirá. Puede alegar de forma motivada que excepcionalmente el modelo carece de ese riesgo. Con riesgo sistémico se exigen evaluación con pruebas documentadas, mitigación, seguimiento y comunicación de incidentes graves y protección de la infraestructura.",
       "~La ficha de una máquina indica operaciones por segundo. ¿Puedes compararla directamente con el umbral del art. 51?|La ficha da una velocidad. La presunción se refiere a operaciones acumuladas durante el entrenamiento. Incluso sin superar ese umbral se debe considerar la posible designación por la Comisión.",
       "+Calendario de aplicación",
       "=Fecha|Hito",
@@ -238,10 +284,53 @@ const TOPICS = [
       "=2 de agosto de 2027|Al menos un espacio controlado de pruebas operativo por Estado miembro, posible de forma conjunta.",
       "=2 de diciembre de 2027|Alto riesgo por los usos del anexo III.",
       "=2 de agosto de 2028|Alto riesgo por productos regulados del anexo I.",
-      "La entrada en vigor y la fecha en que una obligación determinada comienza a aplicarse son hitos diferentes. El calendario general incluye fases anteriores, como las prohibiciones iniciales de febrero de 2025 y el régimen de modelos de uso general desde agosto de 2025, con sus transiciones.",
+      "La **entrada en vigor** y la fecha en que una obligación determinada comienza a aplicarse son hitos diferentes. El calendario general incluye fases anteriores, como las prohibiciones iniciales de febrero de 2025 y el régimen de modelos de uso general desde agosto de 2025, con sus transiciones.",
       "~Una IA de selección laboral y el componente de seguridad de un producto regulado se consideran de alto riesgo. ¿Les corresponde la misma fecha por compartir categoría?|La selección por uso del anexo III tiene como hito el 2 de diciembre de 2027. El producto por la vía del anexo I tiene el 2 de agosto de 2028."
     ],
-    "goal": "Distingue modelo y sistema, reparte las obligaciones entre operadores y clasifica cada uso por sus efectos."
+    "goal": "Distingue el modelo del sistema y averigua qué obligaciones corresponden a cada participante.",
+    "diagram": {
+      "kind": "trace",
+      "title": "Un sistema que selecciona candidatos",
+      "items": [
+        [
+          "cpu",
+          "Proveedor",
+          "Comercializa con su marca una herramienta para puntuar currículos."
+        ],
+        [
+          "folder",
+          "Responsable del despliegue",
+          "Una empresa la utiliza para decidir a quién entrevista."
+        ],
+        [
+          "target",
+          "Finalidad prevista",
+          "Filtrar candidaturas influye en el acceso al empleo. Hay que examinar el alto riesgo del anexo III."
+        ]
+      ],
+      "result": "Clasifica el uso concreto aunque el modelo de partida sea de uso general."
+    },
+    "example": {
+      "unit": 4,
+      "title": "¿Cómo cambia el análisis según el uso de la IA?",
+      "choices": [
+        [
+          "Filtro de correo",
+          "Riesgo mínimo en el uso ordinario",
+          "Clasificar mensajes no suele activar las obligaciones de alto riesgo. Comprueba otras normas si se tratan datos personales."
+        ],
+        [
+          "Chat de matrícula",
+          "Transparencia sobre la interacción",
+          "Si el asistente solo resuelve dudas y no resulta evidente que es IA, la persona debe saber con qué está interactuando."
+        ],
+        [
+          "Admisión al grado",
+          "Alto riesgo por la finalidad",
+          "Si el sistema decide el acceso de aspirantes al grado, hay que examinar la vía del anexo III. Informar de la interacción no agota las obligaciones."
+        ]
+      ]
+    }
   },
   {
     "id": 3,
@@ -249,12 +338,12 @@ const TOPICS = [
     "sub": "DSA, alojamiento, plataformas y mercados en línea",
     "icon": "globe",
     "lines": [
-      "?¿Qué servicio presta exactamente?",
-      "Una tienda que vende su propio stock puede ser un **servicio de la sociedad de la información (SSI)** sin intermediar para terceros. Un marketplace aloja ofertas de comerciantes y las difunde al público. Estas diferencias determinan qué obligaciones se acumulan.",
-      "El Reglamento de Servicios Digitales (DSA) persigue un entorno en línea seguro y previsible, la protección de los derechos de los destinatarios y reglas comunes en la UE. Antes de razonar sobre una empresa, separa sus actividades. Un sitio que vende libros, aloja comentarios y ofrece un mercado a terceros puede cumplir funciones distintas.",
-      "!El Reglamento 2022/2065 (DSA) regula los servicios digitales. El Reglamento 2022/1925 (DMA) se ocupa de los mercados digitales.",
+      "?¿Quién responde por un anuncio publicado en Internet?",
+      "Imagina una librería que vende sus propios libros, permite dejar reseñas y ofrece un espacio para que otros vendan ejemplares usados. Para el lector todo sucede en la misma web. Jurídicamente hay que estudiar por separado **quién aporta la información y qué hace la web con ella**.",
+      "El Reglamento de Servicios Digitales (**DSA**) regula la intermediación en línea. El tipo de servicio determina qué obligaciones se van sumando. Después hay que examinar si el prestador puede acogerse a una exención de responsabilidad por un contenido de terceros.",
+      "!El DSA (2022/2065) regula los servicios digitales. El DMA (2022/1925) se ocupa de los mercados digitales.",
       "+Cuándo hay un servicio de la sociedad de la información",
-      "Un SSI se presta normalmente con remuneración, a distancia, electrónicamente y a petición individual. Puede estar financiado por publicidad. Compara vídeo bajo demanda con radiodifusión lineal. La LSSI incorpora la Directiva de comercio electrónico y excluye la autorización previa específica para prestar el servicio.",
+      "Un SSI se presta normalmente con remuneración, a distancia, electrónicamente y a **petición individual**. Puede estar financiado por publicidad. Compara vídeo bajo demanda con radiodifusión lineal. La LSSI incorpora la Directiva de comercio electrónico y excluye la autorización previa específica para prestar el servicio.",
       "=Requisito de SSI|Ejemplo incluido|Contraejemplo",
       "=Actividad económica|Medio profesional gratuito para el lector financiado por anuncios.|Actividad estrictamente privada sin dimensión económica.",
       "=A distancia|Compra desde casa.|Consulta del catálogo en presencia física simultánea de vendedor y cliente.",
@@ -294,7 +383,7 @@ const TOPICS = [
       "=Plataforma en línea|¿Además difunde al público como función relevante?|Recurso interno, mecanismos extrajudiciales, interfaces, anuncios y menores.",
       "=Mercado en línea|¿Facilita contratos a distancia entre comerciantes y consumidores?|Trazabilidad, diseño de la interfaz e información ante ventas ilícitas.",
       "=Servicio de muy gran tamaño|¿Se alcanza el umbral y existe designación?|Riesgos sistémicos, auditoría, escrutinio y obligaciones reforzadas.",
-      "La difusión al público permite que un número potencialmente ilimitado de terceros acceda a la información. Comprueba si es una función menor y puramente accesoria de otro servicio, inseparable por razones técnicas y objetivas, y si su integración no busca evitar el Reglamento. Un motor de búsqueda de muy gran tamaño tiene régimen propio, aunque no sea un mercado ni una plataforma de alojamiento.",
+      "La **difusión al público** permite que un número potencialmente ilimitado de terceros acceda a la información. Comprueba si es una función menor y puramente accesoria de otro servicio, inseparable por razones técnicas y objetivas, y si su integración no busca evitar el Reglamento. Un motor de búsqueda de muy gran tamaño tiene régimen propio, aunque no sea un mercado ni una plataforma de alojamiento.",
       "~Una plataforma deja de vender productos de terceros pero mantiene publicaciones públicas de sus usuarios. ¿Desaparecen todos sus deberes?|Reevalúa las funciones que siguen activas. Pueden desaparecer requisitos asociados a la contratación futura con terceros y mantenerse obligaciones por alojar y difundir información.",
       "+Deberes comunes y órdenes de las autoridades",
       "Se debe facilitar acceso permanente, sencillo y directo a información identificativa del prestador cuando corresponda. Razón social, domicilio, contacto eficaz, identificación registral, datos de autorización o profesión regulada y claridad sobre precios e impuestos ayudan a saber con quién se trata.",
@@ -304,11 +393,11 @@ const TOPICS = [
       "=Art. 11|Punto de contacto electrónico para autoridades, Comisión y Junta.",
       "=Art. 12|Punto para destinatarios que permita comunicación directa y rápida, con opciones que no dependan exclusivamente de automatismos.",
       "=Art. 13|Representación legal en la UE para prestadores que ofrecen servicios en ella sin estar establecidos en la Unión.",
-      "Una orden debe identificar su fundamento, alcance y vías de recurso. Se informa a la autoridad de su efecto sin dilación indebida y al destinatario según las reglas de la orden. El art. 14 exige explicar restricciones, herramientas de moderación, decisiones algorítmicas y revisión humana en condiciones claras. Al aplicarlas se deben respetar diligencia, objetividad, proporcionalidad y derechos fundamentales.",
+      "Una orden debe identificar su fundamento, alcance y **vías de recurso**. Se informa a la autoridad de su efecto sin dilación indebida y al destinatario según las reglas de la orden. El art. 14 exige explicar restricciones, herramientas de moderación, decisiones algorítmicas y revisión humana en condiciones claras. Al aplicarlas se deben respetar diligencia, objetividad, proporcionalidad y derechos fundamentales.",
       "~Una autoridad pide datos de una cuenta concreta y otra orden exige actuar contra una publicación. ¿Qué artículos distingues?|El art. 10 trata de la información específica ya disponible y el 9 de actuaciones contra contenido ilícito. En ambos casos comprueba autoridad competente, fundamento, alcance y respuesta.",
       "+Alojamiento ante contenido ilícito",
       "En el procedimiento del art. 16 cualquier persona o entidad puede enviar un aviso electrónico. Conviene distinguir la explicación del motivo, localización precisa del contenido, contacto salvo excepción y declaración de buena fe sobre exactitud e integridad. Se confirma la recepción y se informa de la decisión y posibilidades de recurso si se dispone de contacto.",
-      "Un aviso preciso puede aportar conocimiento efectivo si un prestador diligente aprecia la ilicitud sin estudio jurídico detallado. Una queja genérica no obliga automáticamente a retirar. La decisión ha de ser diligente, objetiva y oportuna.",
+      "Un aviso preciso puede aportar **conocimiento efectivo** si un prestador diligente aprecia la ilicitud sin estudio jurídico detallado. Una queja genérica no obliga automáticamente a retirar. La decisión ha de ser diligente, objetiva y oportuna.",
       "El art. 17 exige motivar ante el afectado restricciones por ilicitud o incompatibilidad con las condiciones, como retirada, bloqueo, menor visibilidad, suspensión de pagos, servicio o cuenta. Se exponen hechos, alcance, duración, intervención automatizada, fundamento legal o contractual y vías de impugnación. Importan la disponibilidad de contacto, la excepción para contenido comercial engañoso de gran volumen y el régimen separado de las órdenes del art. 9.",
       "El art. 18 exige comunicar **de inmediato** a las autoridades policiales o judiciales competentes la sospecha de delito cometido, en curso o probable que amenace la vida o seguridad de una o más personas, con la información disponible pertinente. Una mera infracción de las condiciones de uso no basta.",
       "~Una persona envía una queja, la plataforma reduce la visibilidad y después un juzgado pide datos del titular. ¿Qué artículos separas?|El aviso entra por el 16, la restricción propia requiere valorar el 17 y la orden de información corresponde al 10. El 9 sería la orden de actuar contra contenido.",
@@ -318,42 +407,85 @@ const TOPICS = [
       "=Reclamación interna, art. 20|Electrónica y gratuita, disponible al menos seis meses desde que se informa de la decisión. Incluye contenidos, servicio, cuentas y monetización. La revisión tiene supervisión de personal cualificado.",
       "=Resolución extrajudicial, art. 21|Órgano certificado e independiente. Las partes participan de buena fe. El resultado no vincula como una sentencia y permanece abierta la vía judicial.",
       "=Alertador fiable, art. 22|Entidad con especialización, independencia y diligencia reconocida por el coordinador. Sus avisos en su campo se tramitan con prioridad. La decisión sigue requiriendo valoración.",
-      "El art. 23 diferencia la **suspensión del servicio** a quien aporta con frecuencia contenido manifiestamente ilícito y la **suspensión de la tramitación** de avisos o reclamaciones manifiestamente infundados y frecuentes. Se exige advertencia previa, duración razonable y evaluación individual. Cuentan volumen absoluto y relativo, gravedad, consecuencias e intención cuando pueda determinarse. Las condiciones deben explicar la política con ejemplos.",
+      "El **art. 23** diferencia la **suspensión del servicio** a quien aporta con frecuencia contenido manifiestamente ilícito y la **suspensión de la tramitación** de avisos o reclamaciones manifiestamente infundados y frecuentes. Se exige advertencia previa, duración razonable y evaluación individual. Cuentan volumen absoluto y relativo, gravedad, consecuencias e intención cuando pueda determinarse. Las condiciones deben explicar la política con ejemplos.",
       "~Un alertador fiable comunica una publicación. ¿Debe eliminarse sin leer el aviso?|Tiene prioridad de examen dentro de su especialidad. La condición de alertador no convierte la denuncia en una orden ni decide por sí sola el fondo.",
       "+Interfaz, publicidad y recomendación",
       "La interfaz debe permitir una elección libre. Hacer muy difícil cancelar puede ser un **patrón oscuro**. La plataforma identifica cada anuncio, a quién beneficia, quién lo paga y los parámetros principales. Se prohíben anuncios basados en perfiles que usen categorías especiales de datos o dirigidos por perfilado a quien se sabe con razonable certeza que es menor. Los recomendadores explican los parámetros principales y las opciones de modificación.",
       "El art. 25 cubre diseños que distorsionan la capacidad de decidir, como insistir con ventanas posteriores a una elección o privilegiar visualmente una alternativa de forma engañosa. Hay que separar las prácticas ya cubiertas por el RGPD o la normativa de prácticas comerciales desleales.",
       "El art. 26 facilita identificar comunicaciones comerciales de los usuarios. El art. 27 exige explicar por qué unas señales pesan más que otras al ordenar contenido. Si se ofrecen varios criterios de selección, el destinatario debe poder elegir y cambiarlos fácilmente. Haber visto vídeos de viajes puede ser una señal de recomendación. Que un anuncio patrocinado aparezca requiere, además, identificar su naturaleza publicitaria.",
-      "El art. 28 exige medidas adecuadas y proporcionadas para asegurar un nivel elevado de privacidad, seguridad y protección de menores. La regla sobre publicidad por perfilado no obliga a obtener datos personales adicionales exclusivamente para verificar la edad.",
+      "El art. 28 exige medidas adecuadas y proporcionadas para asegurar un nivel elevado de privacidad, seguridad y protección de menores. La regla sobre **publicidad** por perfilado no obliga a obtener datos personales adicionales exclusivamente para verificar la edad.",
       "~La pantalla permite suscribirse en un clic y obliga a llamar varias veces para cancelar. ¿Qué estudiarías?|La asimetría puede dificultar sustancialmente una elección libre. Analiza el diseño de la interfaz y el ámbito del art. 25, incluidas las prácticas ya cubiertas por otras normas.",
       "+Mercados en línea y comerciantes",
       "**Marketplace** añade trazabilidad de comerciantes, cumplimiento desde el diseño e información a compradores de productos o servicios ilícitos. Distingue la identificación ante el prestador de los datos que ve el consumidor.",
       "En el art. 30 la plataforma recaba datos como nombre y contacto, documento o identificación electrónica, cuenta de pago, inscripción registral aplicable y declaración de ofrecer productos o servicios conformes. Hace esfuerzos razonables de comprobación, muestra al consumidor los datos legalmente exigidos y protege el resto. Si detecta datos incompletos pide rectificación. La negativa o suspensión admite reclamación.",
       "El art. 31 exige campos para información precontractual, identificación del producto o servicio, conformidad, etiquetado y seguridad. Incluye esfuerzos razonables de comprobación y controles aleatorios en bases oficiales accesibles. El art. 32 opera cuando se conoce el ofrecimiento de un producto o servicio ilícito.",
-      "Cuando conoce una venta ilícita, la plataforma informa a los compradores identificables de los seis meses anteriores sobre la ilicitud, el comerciante y las vías de recurso. Si no tiene sus datos de contacto facilita públicamente la información.",
+      "Cuando conoce una venta ilícita, la plataforma informa a los compradores identificables de los **seis meses anteriores** sobre la ilicitud, el comerciante y las vías de recurso. Si no tiene sus datos de contacto facilita públicamente la información.",
       "~Una compradora adquirió hace dos meses un producto ilícito. El mercado conoce el problema y conserva su contacto. ¿Basta retirar el anuncio?|Todavía debe examinarse el deber de información del art. 32. Se informa a los compradores afectados del periodo de seis meses de la ilicitud, la identidad del comerciante y las vías de recurso.",
       "+Servicios de muy gran tamaño",
       "El DSA exige al menos **45 millones de destinatarios activos mensuales de media en la Unión y designación de la Comisión**. Plataforma se abrevia VLOP y buscador VLOSE. Tras evaluar los riesgos deben adoptar medidas de mitigación apropiadas.",
-      "El promedio se refiere a destinatarios activos por mes en la Unión, calculado a partir del periodo anterior de seis meses. Un número mundial de cuentas registradas no sustituye a esa medida. La Comisión designa el servicio y las obligaciones adicionales se aplican cuatro meses después de la notificación de la designación.",
+      "El promedio se refiere a destinatarios activos por mes en la Unión, calculado a partir del periodo anterior de seis meses. Un número mundial de cuentas registradas no sustituye a esa medida. La Comisión designa el servicio y las obligaciones adicionales se aplican **cuatro meses** después de la notificación de la designación.",
       "=Obligación|Frecuencia o momento",
       "=Evaluar riesgos sistémicos|Al menos anual y antes de cambios con posible impacto crítico.",
       "=Auditoría independiente|Al menos anual y a cargo del prestador.",
       "=Informe de transparencia|Al menos cada seis meses en servicios de muy gran tamaño.",
       "El art. 34 examina difusión de contenido ilícito, efectos sobre derechos fundamentales, discurso cívico, elecciones, seguridad pública, violencia de género, salud, menores y bienestar físico o mental. El art. 35 traduce el diagnóstico en medidas proporcionadas, por ejemplo modificar recomendaciones, condiciones, interfaz o moderación.",
-      "El art. 37 exige auditores competentes, independientes y sin conflictos de intereses. Un informe no favorable contiene recomendaciones. En el plazo de un mes el prestador adopta un informe de aplicación con medidas o justificación y alternativas. Las autoridades competentes pueden solicitar datos y explicaciones sobre sistemas algorítmicos. El art. 40 contempla acceso regulado a investigadores autorizados. El art. 41 separa la función de cumplimiento de las funciones operativas y le da acceso al órgano de dirección.",
+      "El art. 37 exige auditores competentes, independientes y sin conflictos de intereses. Un informe no favorable contiene recomendaciones. En el plazo de **un mes** el prestador adopta un informe de aplicación con medidas o justificación y alternativas. Las autoridades competentes pueden solicitar datos y explicaciones sobre sistemas algorítmicos. El art. 40 contempla acceso regulado a investigadores autorizados. El art. 41 separa la función de cumplimiento de las funciones operativas y le da acceso al órgano de dirección.",
       "~Una plataforma tiene 48 millones de usuarios activos de media en la UE y ninguna designación. ¿Ya es VLOP?|El umbral cuantitativo se cumple. Falta la designación formal de la Comisión.",
       "+Transparencia, informes y crisis",
       "=Quién|Qué añade",
       "=Intermediarios, arts. 14 y 15|Condiciones comprensibles e informe de moderación al menos anual, con excepción al informe para microempresas y pequeñas empresas no designadas de muy gran tamaño.",
       "=Plataformas, art. 24|Litigios extrajudiciales y suspensiones por motivo. Publicación de destinatarios activos al menos semestral en los supuestos exigidos.",
       "=VLOP y VLOSE|Resumen de condiciones y condiciones en lenguas oficiales de los Estados donde operan. Informes al menos semestrales con recursos de moderación y desglose territorial. Publicación de evaluación, mitigación, auditoría y aplicación con las reservas permitidas.",
-      "Cada sistema de recomendación en un servicio de muy gran tamaño debe ofrecer al menos una opción sin perfilado (art. 38). El repositorio de anuncios del art. 39 permite consultar contenido, beneficiario, pagador, periodo, público objetivo y parámetros mientras se presenta el anuncio y durante un año después de su última presentación.",
-      "En una crisis, la Comisión puede exigir determinadas actuaciones en las condiciones del art. 36. Los protocolos de crisis del art. 48 se basan en la participación voluntaria.",
+      "Cada sistema de recomendación en un servicio de muy gran tamaño debe ofrecer al menos una opción **sin perfilado** (art. 38). El repositorio de anuncios del art. 39 permite consultar contenido, beneficiario, pagador, periodo, público objetivo y parámetros mientras se presenta el anuncio y durante un año después de su última presentación.",
+      "En una crisis, la Comisión puede exigir determinadas actuaciones en las condiciones del art. 36. Los **protocolos de crisis** del art. 48 se basan en la participación voluntaria.",
       "El mecanismo del art. 36 responde a circunstancias extraordinarias que amenazan gravemente la seguridad o salud públicas. Las normas voluntarias del art. 44 facilitan procesos comunes. Los códigos de conducta de los arts. 45 a 47 se ocupan de riesgos, publicidad y accesibilidad. Los protocolos del art. 48 pueden incluir información destacada sobre la crisis y un punto específico de contacto.",
       "Los arts. 37 y 42 conectan la auditoría con la transparencia. Ante incumplimientos de una VLOP o VLOSE, la Comisión puede imponer multas en los supuestos del art. 74. No hay un cierre automático del servicio por omitir un informe.",
       "~Una VLOP presenta una auditoría cada año y publica un único informe de transparencia anual. ¿Cumple ambas frecuencias mínimas?|La periodicidad anual puede cubrir la auditoría. El informe de transparencia se publica como mínimo cada seis meses. Auditar el cumplimiento y publicar información sobre actividad tienen funciones distintas."
     ],
-    "goal": "Clasifica el servicio, distingue exenciones y obligaciones y decide qué respuesta corresponde ante una queja."
+    "goal": "Clasifica cada servicio y determina qué deberes tiene cuando alguien denuncia un contenido.",
+    "diagram": {
+      "kind": "compare",
+      "title": "Una librería, tres actividades",
+      "items": [
+        [
+          "book",
+          "Catálogo propio",
+          "La librería vende sus libros. Puede prestar un servicio digital sin intermediar para terceros."
+        ],
+        [
+          "folder",
+          "Borradores privados",
+          "Guarda por encargo del usuario sus textos sin publicarlos. Es alojamiento."
+        ],
+        [
+          "globe",
+          "Mercado abierto",
+          "Difunde ofertas de comerciantes y permite comprarles. Se añaden los deberes del mercado en línea cuando procedan."
+        ]
+      ],
+      "result": "La misma empresa puede desempeñar varias funciones. Analiza cada una por separado."
+    },
+    "example": {
+      "unit": 2,
+      "title": "¿Qué hace el intermediario con los datos del usuario?",
+      "choices": [
+        [
+          "Transporta",
+          "Mera transmisión",
+          "Un operador entrega tráfico sin iniciarlo ni elegir al destinatario. Examina las condiciones de la exención por transmisión."
+        ],
+        [
+          "Guarda una copia temporal",
+          "Memoria caché",
+          "La copia automática facilita entregas posteriores más eficientes. Importan la actualización, el acceso y la retirada cuando corresponda."
+        ],
+        [
+          "Conserva por encargo",
+          "Alojamiento",
+          "Una nube guarda las fotos que el usuario le confía. Si además difunde al público como función relevante, comprueba los requisitos de plataforma."
+        ]
+      ]
+    }
   },
   {
     "id": 4,
@@ -361,8 +493,9 @@ const TOPICS = [
     "sub": "Amenazas, controles y clasificación de incidentes",
     "icon": "shield",
     "lines": [
-      "?Describe el efecto sobre el activo",
-      "Un fichero puede seguir disponible y sin cambios aunque se haya filtrado. Lo que se pierde en ese caso es **confidencialidad**. Si además se modifica, analiza por separado cada efecto.",
+      "?¿Qué significa que un sistema sea seguro?",
+      "En los primeros temas has visto quién debe proteger la información y qué obligaciones tiene. Ahora toca averiguar **qué puede salir mal** y cómo se comprueba que las medidas funcionan. Empezaremos con algo conocido, el portal de calificaciones.",
+      "Las notas son un **activo**, algo que tiene valor y queremos proteger. Un permiso mal asignado es una debilidad. El daño depende de las acciones que autorice ese permiso. Conservar el acceso al portal, evitar lecturas indebidas e impedir cambios sin autorización son tres objetivos diferentes.",
       "+Objetivos de protección",
       "Empieza por las unidades. Un **bit** puede valer 0 o 1 y un byte contiene ocho bits. Una tasa de 100 Mbit/s equivale como máximo a 12,5 MB/s antes de descontar sobrecarga. La capacidad indica cuánto se puede transmitir por unidad de tiempo y la latencia cuánto tarda cada comunicación. Una conexión rápida puede tener latencia elevada.",
       "La seguridad informática protege los equipos, programas y datos en uso, en reposo y en tránsito. La seguridad de la información incluye además personas, procesos y soportes físicos. **Fiabilidad** expresa la capacidad de funcionar correctamente en unas condiciones y tiempo determinados. **Disponibilidad** se refiere a poder usar el recurso al necesitarlo.",
@@ -383,7 +516,7 @@ const TOPICS = [
       "=Incidente|Suceso que compromete o amenaza la seguridad. Puede ser accidental.",
       "=Impacto|Consecuencia, como pérdida de integridad, coste o perjuicio para el alumnado.",
       "=Riesgo|Combina probabilidad de ocurrencia y gravedad del impacto en ese contexto.",
-      "Un exploit aprovecha una vulnerabilidad. Un parche intenta corregirla. Una medida compensatoria reduce temporalmente la exposición si no puede corregirse de inmediato. El **riesgo residual** es el que permanece después de aplicar controles.",
+      "Un **exploit** aprovecha una vulnerabilidad. Un **parche** intenta corregirla. Una medida compensatoria reduce temporalmente la exposición si no puede corregirse de inmediato. El **riesgo residual** es el que permanece después de aplicar controles.",
       "Las debilidades pueden estar en el diseño, la implementación, la configuración, un componente físico o un procedimiento. Son ejemplos la falta de validación de límites de memoria, una consulta construida sin separar datos e instrucciones, permisos por defecto excesivos, fallos físicos de memoria como Rowhammer y la ausencia de formación o de revisión de accesos.",
       "**Malware** es software que realiza acciones dañinas. Un virus se asocia a un anfitrión, un gusano puede propagarse de forma autónoma y un troyano aparenta una función legítima. Ransomware describe la extorsión, a menudo con indisponibilidad de datos. Un bot es un equipo o programa controlado de forma remota. Las etiquetas pueden coincidir porque describen aspectos diferentes, como propagación, engaño o finalidad.",
       "~Se descubre una cuenta antigua con permisos de administrador, pero aún no hay evidencia de uso indebido. ¿Qué se ha encontrado?|Una debilidad de gestión de identidades. El abuso es una amenaza posible. La existencia de riesgo no prueba que haya ocurrido un ataque.",
@@ -413,8 +546,8 @@ const TOPICS = [
       "=CPE|Identifica plataformas y productos con una nomenclatura común.",
       "=OVAL|Expresa comprobaciones de estado o configuración de forma estructurada.",
       "=CCE|Identifica cuestiones de configuración para correlacionar evaluaciones.",
-      "Una vulnerabilidad de día cero puede exponer a la organización antes de que exista una corrección disponible. CVE da identidad al caso concreto y coordina su publicación. El número incluye año y secuencia. El año del identificador no prueba cuándo comenzó la exposición. NVD enriquece registros con información técnica y plataformas afectadas.",
-      "CVSS expresa severidad en una escala de 0 a 10. En las versiones 3 y 4, 0 corresponde a ninguna, de 0,1 a 3,9 a baja, de 4,0 a 6,9 a media, de 7,0 a 8,9 a alta y de 9,0 a 10 a crítica. El vector explica las métricas. Para priorizar combina versión realmente instalada, exposición, explotación conocida, criticidad del activo y controles existentes.",
+      "Una vulnerabilidad de **día cero** puede exponer a la organización antes de que exista una corrección disponible. CVE da identidad al caso concreto y coordina su publicación. El número incluye año y secuencia. El año del identificador no prueba cuándo comenzó la exposición. NVD enriquece registros con información técnica y plataformas afectadas.",
+      "CVSS expresa **severidad** en una escala de 0 a 10. En las versiones 3 y 4, 0 corresponde a ninguna, de 0,1 a 3,9 a baja, de 4,0 a 6,9 a media, de 7,0 a 8,9 a alta y de 9,0 a 10 a crítica. El vector explica las métricas. Para priorizar combina versión realmente instalada, exposición, explotación conocida, criticidad del activo y controles existentes.",
       "Al leer siglas, distingue las entidades de los catálogos. MITRE participa en la coordinación del programa CVE y mantiene CWE. NIST es el instituto estadounidense de estándares y tecnología que gestiona NVD. FIRST mantiene el estándar CVSS. Verificar la versión instalada y el estado del parche es parte de la gestión del activo.",
       "~Dos equipos tienen el mismo CVE con puntuación 8,2. Uno procesa matrículas y está expuesto. El otro es un equipo de laboratorio aislado. ¿Tienen necesariamente la misma prioridad?|La severidad técnica indicada es alta en ambos. El contexto y el impacto pueden obligar a corregir antes el de matrículas. Verifica después que la actualización se aplicó.",
       "+Servicios, mecanismos y controles",
@@ -424,8 +557,8 @@ const TOPICS = [
       "=Confidencialidad|Cifrado y protección de patrones de tráfico.",
       "=Integridad|Códigos de autenticación y firmas.",
       "=No repudio|Firmas y evidencias de entrega.",
-      "La defensa en profundidad combina controles independientes para limitar el daño si falla uno. La política indica lo permitido. Un servicio expresa una propiedad que se quiere proporcionar y un mecanismo la hace efectiva. Por ejemplo, la política reserva las actas al profesor asignado, la autenticación comprueba su identidad y una lista de control de acceso (ACL) autoriza la asignatura concreta. La contabilidad de actividad permite atribuir cambios.",
-      "En la clasificación X.800, la autenticación puede referirse a la entidad con la que se mantiene una asociación o al origen de los datos. El no repudio puede aportar evidencia de origen o de entrega. Una firma del emisor por sí sola no prueba que el receptor haya leído el mensaje.",
+      "La **defensa en profundidad** combina controles independientes para limitar el daño si falla uno. La política indica lo permitido. Un servicio expresa una propiedad que se quiere proporcionar y un mecanismo la hace efectiva. Por ejemplo, la política reserva las actas al profesor asignado, la autenticación comprueba su identidad y una lista de control de acceso (ACL) autoriza la asignatura concreta. La contabilidad de actividad permite atribuir cambios.",
+      "En la clasificación X.800, la autenticación puede referirse a la entidad con la que se mantiene una asociación o al origen de los datos. El **no repudio** puede aportar evidencia de origen o de entrega. Una firma del emisor por sí sola no prueba que el receptor haya leído el mensaje.",
       "Los mecanismos específicos incluyen cifrado, firma, control de acceso, integridad, intercambio de autenticación, relleno de tráfico, control de rutas y notarización. Los generales incluyen funcionalidad de confianza, etiquetas de seguridad, detección de sucesos, registros de auditoría y recuperación.",
       "=Momento|Control|Ejemplo",
       "=Antes|Preventivo|Permisos mínimos, medidas físicas, parcheo y formación.",
@@ -434,7 +567,7 @@ const TOPICS = [
       "~Una profesora acredita quién es y la aplicación le impide modificar un acta de otro departamento. ¿Falló la autenticación?|La autenticación funcionó. El control de acceso tomó después una decisión de autorización conforme a la asignación del acta.",
       "+Detección, prevención y falsos avisos",
       "Un **IDS** (Intrusion Detection System) detecta actividad sospechosa y alerta. Un **IPS** (Intrusion Prevention System) puede intervenir sobre ella en línea. Las letras H y N distinguen ubicación. Un HIDS o HIPS observa un equipo, sus procesos y archivos. Un NIDS o NIPS observa la red y lo que sea visible en su punto de medida. Snort y Suricata admiten funciones de detección y prevención según el despliegue.",
-      "La detección por firmas reconoce patrones conocidos. La de anomalías compara con una línea base. Un pico legítimo de inscripciones puede parecer anómalo. Un evento dentro de un canal cifrado puede quedar oculto al sensor de red y aparecer en el equipo final.",
+      "La detección por **firmas** reconoce patrones conocidos. La de **anomalías** compara con una línea base. Un pico legítimo de inscripciones puede parecer anómalo. Un evento dentro de un canal cifrado puede quedar oculto al sensor de red y aparecer en el equipo final.",
       "=Resultado|Interpretación",
       "=Verdadero positivo|Hay incidente y se genera alerta.",
       "=Falso positivo|Hay alerta por actividad legítima.",
@@ -443,12 +576,60 @@ const TOPICS = [
       "~Un IPS impide por error una matrícula válida. ¿Qué dos efectos aparecen?|Un falso positivo en la clasificación y un perjuicio a la disponibilidad al aplicar el bloqueo. En modo de solo detección habría alerta sin bloqueo directo.",
       "+Seguridad física, continuidad y redundancia",
       "Duplicar fuentes eléctricas o rutas independientes reduce los puntos únicos de fallo. Los mecanismos generales incluyen registros de auditoría, detección y recuperación. Para valorar la redundancia comprueba si las rutas comparten alimentación, conductos o equipos.",
-      "Un punto único de fallo (SPOF) basta para detener el servicio si se avería. En un edificio revisa alimentación, protección ante sobretensiones, temperatura, humedad, separación de canalizaciones de agua y datos, acceso a armarios, rutas de fibra y redundancia real. Dos enlaces por el mismo conducto comparten el riesgo de un corte físico.",
+      "Un **punto único de fallo** (SPOF) basta para detener el servicio si se avería. En un edificio revisa alimentación, protección ante sobretensiones, temperatura, humedad, separación de canalizaciones de agua y datos, acceso a armarios, rutas de fibra y redundancia real. Dos enlaces por el mismo conducto comparten el riesgo de un corte físico.",
       "El cableado de puestos termina en paneles y conmutadores de planta. Los enlaces troncales unen armarios y núcleo. El control de acceso 802.1X permite autenticar el acceso al puerto. La familia 802.11 corresponde a redes inalámbricas. La protección física evita que alguien manipule directamente los equipos o conecte dispositivos sin control.",
-      "La disponibilidad observada se calcula dividiendo el tiempo de servicio por el intervalo total. Si durante 1 000 minutos hubo 5 de caída, la disponibilidad fue del 99,5 %. La redundancia mantiene el servicio, las copias recuperan datos anteriores y la restauración probada verifica que pueden leerse.",
+      "La **disponibilidad observada** se calcula dividiendo el tiempo de servicio por el intervalo total. Si durante 1 000 minutos hubo 5 de caída, la disponibilidad fue del 99,5 %. La redundancia mantiene el servicio, las copias recuperan datos anteriores y la restauración probada verifica que pueden leerse.",
       "~La réplica copia inmediatamente el borrado accidental de las actas. ¿Qué protección falta?|Una copia recuperable de un momento anterior con aislamiento suficiente. Replicar mantiene la continuidad ante fallos de equipo, pero también puede replicar el error lógico."
     ],
-    "goal": "Explica un incidente separando activo, amenaza, fallo, efecto y defensa. Interpreta un aviso de seguridad sin confundir gravedad y riesgo."
+    "goal": "Identifica qué se protege, qué podría dañarlo y qué medida reduciría el riesgo.",
+    "diagram": {
+      "kind": "compare",
+      "title": "La tríada CIA en el portal de notas",
+      "items": [
+        [
+          "eye",
+          "Confidencialidad",
+          "¿Quién puede leer? Una alumna ve el expediente de otra."
+        ],
+        [
+          "shield",
+          "Integridad",
+          "¿Quién puede cambiar? Una nota pasa de 5 a 8 sin autorización."
+        ],
+        [
+          "pulse",
+          "Disponibilidad",
+          "¿Cuándo se puede usar? El portal deja de responder durante el plazo de revisión."
+        ]
+      ],
+      "result": "Un solo incidente puede comprometer varias propiedades. Justifica cada una con un efecto observable."
+    },
+    "example": {
+      "unit": 6,
+      "title": "¿Qué resultado produjo el detector?",
+      "choices": [
+        [
+          "Incidente con alerta",
+          "Verdadero positivo",
+          "El detector avisó de un incidente real. Corresponde analizar su alcance y responder."
+        ],
+        [
+          "Actividad normal con alerta",
+          "Falso positivo",
+          "Una matrícula legítima generó una alarma. Un bloqueo automático también podría perjudicar la disponibilidad."
+        ],
+        [
+          "Incidente sin alerta",
+          "Falso negativo",
+          "El incidente ocurrió y quedó sin detectar. Comprueba si el sensor podía observar esa actividad."
+        ],
+        [
+          "Actividad normal sin alerta",
+          "Verdadero negativo",
+          "No había incidente y el detector no generó un aviso."
+        ]
+      ]
+    }
   },
   {
     "id": 5,
@@ -456,8 +637,9 @@ const TOPICS = [
     "sub": "Inventario, DNS, OWASP y aplicaciones",
     "icon": "search",
     "lines": [
-      "?Separa indicio, evidencia y conclusión",
-      "Imagina que una web deja de cargar. Puede fallar el nombre, la ruta, la conexión o el programa que atiende la petición. **Para interpretar un informe de auditoría, primero entiende qué función cumple cada componente.**",
+      "?¿En qué punto ha fallado la web de matrícula?",
+      "Escribes la dirección, esperas y el navegador muestra un error. Antes de que puedas ver la matrícula, el equipo tiene que localizar el servicio, comunicarse con él y recibir una respuesta. **Cada paso deja pistas distintas** sobre lo ocurrido.",
+      "Una auditoría compara lo que debería estar funcionando con lo que se observa dentro de un alcance autorizado. Primero aprenderás a leer el inventario de equipos y servicios. Después pasarás a la aplicación, donde una conexión puede funcionar perfectamente y, aun así, una persona puede consultar expedientes ajenos.",
       "+Cómo viaja una solicitud web",
       "Internet enlaza redes que intercambian datos según reglas comunes llamadas protocolos. Una red local (LAN) reúne equipos de un entorno cercano y una red de área extensa (WAN) conecta redes a distancia. En un campus puedes tener conexión a la LAN y seguir sin acceso a Internet.",
       "Un equipo o **host** ejecuta aplicaciones y se comunica por una o varias interfaces. Un cliente inicia una solicitud y un servidor ofrece un servicio. Las dos funciones pueden coexistir en una máquina. La dirección IP identifica un extremo de red en un contexto y un puerto permite entregar el tráfico al servicio correspondiente.",
@@ -476,7 +658,7 @@ const TOPICS = [
       "Un inventario describe qué recursos existen, a quién pertenecen, qué función cumplen y qué versiones están autorizadas. Una evidencia es una observación reproducible con origen y momento conocidos. Una conclusión justifica lo que se deduce y lo que queda pendiente.",
       "Una auditoría compara el estado observado con un criterio autorizado. Acordar activos, permiso, ventanas, responsables, límites y tratamiento de evidencias evita afectar a terceros. Al cerrar el trabajo se documentan hallazgos, impacto, corrección propuesta, responsable y fecha de verificación.",
       "En la fase de recogida de información (Information Gathering), el inventario distingue **equipos activos, puertos y huellas** de sistemas o servicios. Una huella identifica aproximadamente una implementación. Se puede partir de observaciones pasivas o de resultados de comprobaciones activas autorizadas.",
-      "En OSINT (inteligencia de fuentes abiertas) se consultan datos públicos y metadatos. Maltego y Netglub muestran vínculos en grafos. Antes de publicar documentos conviene revisar autor, rutas y ubicación. Retirar un resultado de un buscador deja pendiente revisar los permisos del servidor.",
+      "En **OSINT** (inteligencia de fuentes abiertas) se consultan datos públicos y metadatos. Maltego y Netglub muestran vínculos en grafos. Antes de publicar documentos conviene revisar autor, rutas y ubicación. Retirar un resultado de un buscador deja pendiente revisar los permisos del servidor.",
       "=Concepto|Qué expresa en un informe",
       "=Footprinting|Visión conjunta de presencia, activos, organización y dependencias.",
       "=Host discovery|Evidencia de que un equipo está activo o ha respondido en el periodo observado.",
@@ -494,16 +676,16 @@ const TOPICS = [
       "=Unfiltered|El puerto es accesible y se desconoce si hay escucha.",
       "=Open o filtered|La evidencia no permite elegir entre ambos.",
       "=Closed o filtered|No se distingue entre puerto cerrado y filtrado.",
-      "Una ausencia de respuesta no demuestra que un sistema esté apagado. Una DMZ separa los servicios públicos de la LAN. El WAF protege la aplicación, una ACL de red filtra según campos de red y transporte. Un informe automatizado puede tener falsos positivos.",
+      "Una **ausencia de respuesta** no demuestra que un sistema esté apagado. Una DMZ separa los servicios públicos de la LAN. El WAF protege la aplicación, una ACL de red filtra según campos de red y transporte. Un informe automatizado puede tener falsos positivos.",
       "Los estados describen la evidencia observada desde un punto y momento concretos. Los protocolos, pérdidas de paquetes, filtros y limitaciones de tasa pueden alterar lo que ve un sensor. Distingue la existencia de un equipo de la disponibilidad de un servicio concreto.",
       "Para leer un informe conviene reconocer la terminología. Una conexión TCP completa llega a establecerse. Una conexión a medio abrir queda pendiente de completar el intercambio inicial. La indicación ACK por sí sola no acredita una sesión válida. Los nombres FIN, NULL y Xmas describen patrones de indicadores TCP. En UDP no existe una confirmación de conexión equivalente.",
       "Los resultados indirectos y los orígenes aparentes pueden estar condicionados por intermediarios, direcciones compartidas o suplantadas. Un registro aislado de IP no basta para atribuir una acción. Verifica tiempo, registros de aplicaciones y topología.",
-      "Al interpretar un informe de Nmap, distingue los tiempos de espera y el ritmo de comprobación de las extensiones del motor NSE. Nessus y OpenVAS se orientan a evaluar vulnerabilidades. w3af se centra en aplicaciones web y ModSecurity es un WAF. Un filtro que recibe fragmentos debe considerar el conjunto del datagrama para aplicar la política de forma coherente.",
+      "Al interpretar un informe de Nmap, distingue los tiempos de espera y el ritmo de comprobación de las extensiones del motor **NSE**. Nessus y OpenVAS se orientan a evaluar vulnerabilidades. w3af se centra en aplicaciones web y ModSecurity es un WAF. Un filtro que recibe fragmentos debe considerar el conjunto del datagrama para aplicar la política de forma coherente.",
       "Los informes pueden ser legibles para personas, orientados a extracción de campos o estructurados en XML. Conserva la hora, alcance, versión de la herramienta y punto de observación para que dos mediciones sean comparables. Los resultados automáticos son hipótesis hasta contrastarlos.",
       "En un informe, una plantilla temporal describe el ritmo y los tiempos de espera. Un tiempo de espera agotado es compatible con varias causas. NSE amplía las comprobaciones mediante módulos de diagnóstico. Los resultados requieren validación y un alcance autorizado.",
       "~Un informe dice «closed» y otro «filtered». ¿Significan lo mismo?|En el primero hay evidencia de accesibilidad y ausencia de escucha. En el segundo falta evidencia para decidir. Un cambio de filtro o de punto de medida puede explicar la diferencia.",
       "+Huellas de sistemas y servicios",
-      "La huella pasiva estudia tráfico ya existente. La activa se apoya en respuestas a comprobaciones autorizadas. Una huella de sistema operativo aprovecha diferencias de implementación de la pila de red. Una huella de servicio estudia el protocolo y la aplicación. Una cabecera o un banner es el texto con el que un servicio se identifica.",
+      "La **huella pasiva** estudia tráfico ya existente. La activa se apoya en respuestas a comprobaciones autorizadas. Una huella de sistema operativo aprovecha diferencias de implementación de la pila de red. Una **huella de servicio** estudia el protocolo y la aplicación. Una cabecera o un banner es el texto con el que un servicio se identifica.",
       "El TTL observado depende también de los saltos recorridos. MSS expresa el tamaño máximo de datos TCP que anuncia un extremo para un segmento. Los indicadores, ventanas y opciones reflejan configuración y equipos intermedios. Un proxy puede responder por varios servidores. Por ello una coincidencia de huella tiene incertidumbre.",
       "Reducir metadatos innecesarios en cabeceras, páginas de error, firmas de servidor y documentos limita exposición. Un mensaje de versión genérico no corrige el software. Compara los boletines con la versión del paquete de la distribución y sus actualizaciones de seguridad.",
       "~Un banner coincide con una versión antigua y el distribuidor mantiene el mismo número base. ¿Basta para confirmar que falta una corrección?|No. Una corrección retroportada puede conservar el número base. Comprueba paquete, revisión, configuración y avisos del distribuidor.",
@@ -519,7 +701,7 @@ const TOPICS = [
       "=SOA|Información de administración de la zona, serie y temporizadores.",
       "=TXT|Texto, por ejemplo para verificaciones o políticas de correo.",
       "Las herramientas de consulta como dig, nslookup o resolvectl permiten contrastar registros con el inventario de activos. Un nombre publicado y un servicio disponible son dos hechos distintos.",
-      "AXFR transfiere el contenido de una zona a otro servidor autorizado. IXFR comunica diferencias. La transferencia, la resolución de un nombre y una consulta inversa son operaciones distintas. Conviene restringir la réplica a servidores previstos y evitar que el estado de una caché revele actividad de usuarios.",
+      "**AXFR** transfiere el contenido de una zona a otro servidor autorizado. IXFR comunica diferencias. La transferencia, la resolución de un nombre y una consulta inversa son operaciones distintas. Conviene restringir la réplica a servidores previstos y evitar que el estado de una caché revele actividad de usuarios.",
       "~El sitio web resuelve a una IPv6 y el correo va a otra máquina. ¿Qué registros explican ambas cosas?|AAAA contiene la dirección IPv6. MX selecciona el nombre del servidor de correo, que a su vez necesita resolución de dirección. PTR cubre la dirección inversa.",
       "+OWASP Top 10 web de 2025",
       "=Código|Riesgo|Qué comprobar",
@@ -533,7 +715,7 @@ const TOPICS = [
       "=A08|Software or Data Integrity Failures|Integridad del código y los datos recibidos.",
       "=A09|Security Logging and Alerting Failures|Registro de incidentes y avisos.",
       "=A10|Mishandling of Exceptional Conditions|Respuesta segura a errores y estados inesperados.",
-      "OWASP también mantiene ASVS, que ofrece requisitos verificables para aplicaciones. XXE señala problemas con entidades externas en XML. Para distinguir fallos de autorización, BOLA se refiere al objeto y BFLA a la función permitida.",
+      "OWASP también mantiene **ASVS**, que ofrece requisitos verificables para aplicaciones. XXE señala problemas con entidades externas en XML. Para distinguir fallos de autorización, BOLA se refiere al objeto y BFLA a la función permitida.",
       "**OWASP** es una comunidad y fundación orientada a la seguridad de las aplicaciones. El Top 10 resume familias de riesgo, ASVS organiza requisitos de verificación y herramientas de evaluación como ZAP ayudan a revisar una aplicación en un entorno autorizado. El cortafuegos de aplicación (WAF) complementa el control en el servidor.",
       "~Una aplicación concede acceso cuando su comprobación de permisos devuelve un error inesperado. ¿Qué aspecto del Top 10 revisarías además de A01?|A10, gestión de condiciones excepcionales. El fallo de un control debe llevar a un estado seguro y producir una señal útil para investigarlo.",
       "+Cómo distinguir los fallos web",
@@ -546,21 +728,21 @@ const TOPICS = [
       "=La aplicación acepta una acción no deseada desde otro sitio usando la sesión de la víctima.|CSRF.|Verificar origen, tokens de protección y políticas de cookies.",
       "=Un procesador XML acepta referencias externas innecesarias.|XXE.|Desactivar las resoluciones externas innecesarias y restringir recursos.",
       "=Una página encubre la acción sobre la que se pulsa.|Clickjacking.|Controlar qué sitios pueden incrustar la interfaz y confirmar acciones sensibles.",
-      "Una contraseña por defecto o un contenedor de almacenamiento público por error indican configuración. Una función diseñada sin verificar límites de negocio apunta al diseño. Una dependencia comprometida afecta a la cadena de suministro. La aceptación de una actualización sin comprobar su integridad se centra en el proceso de verificación. Identifica el control que falta aunque coincidan varias familias.",
+      "Una contraseña por defecto o un contenedor de almacenamiento público por error indican **configuración**. Una función diseñada sin verificar límites de negocio apunta al diseño. Una dependencia comprometida afecta a la **cadena de suministro**. La aceptación de una actualización sin comprobar su integridad se centra en el proceso de verificación. Identifica el control que falta aunque coincidan varias familias.",
       "~Si una aplicación muestra objetos privados de otra cuenta aun después de iniciar sesión correctamente, ¿qué ha fallado?|Control de acceso. La autenticación fue válida, pero el servidor no restringió el acceso al objeto.",
       "+Sesión, cookies y almacenamiento del navegador",
-      "HTTP trata cada solicitud de forma independiente. La aplicación vincula solicitudes usando un identificador de sesión. **Hijacking** es apropiación de la sesión. Sidejacking alude al uso de un identificador interceptado. Que se haya comprobado la contraseña antes no protege un identificador expuesto después.",
+      "HTTP trata cada solicitud de forma independiente. La aplicación vincula solicitudes usando un **identificador de sesión**. **Hijacking** es apropiación de la sesión. Sidejacking alude al uso de un identificador interceptado. Que se haya comprobado la contraseña antes no protege un identificador expuesto después.",
       "=Mecanismo|Duración y envío",
       "=Cookie|El navegador la envía automáticamente en solicitudes que cumplen sus condiciones. Puede ser de sesión o persistente.",
       "=sessionStorage|Se separa por origen y contexto de pestaña. Normalmente sobrevive a recargas y termina al cerrar la sesión de la pestaña.",
       "=localStorage|Persiste por origen hasta su eliminación según configuración y políticas del navegador.",
       "Secure limita la transmisión de la cookie a canales seguros, HttpOnly restringe lectura desde JavaScript y SameSite controla su envío entre sitios. Web Storage no envía automáticamente los valores con cada petición. El origen combina esquema, host y puerto. Los datos accesibles al código de la página deben considerarse expuestos si ese código resulta comprometido.",
-      "Una degradación desde HTTPS a HTTP puede exponer la sesión. La cabecera Strict-Transport-Security (HSTS) hace que el navegador exija HTTPS mientras la política esté vigente. La precarga puede cubrir la primera visita.",
+      "Una degradación desde HTTPS a HTTP puede exponer la sesión. La cabecera Strict-Transport-Security (**HSTS**) hace que el navegador exija HTTPS mientras la política esté vigente. La precarga puede cubrir la primera visita.",
       "Al iniciar sesión o cambiar privilegios conviene renovar el identificador, limitar su duración y revocarlo al cerrar. Los registros de la aplicación no deben almacenar tokens reutilizables.",
       "~¿Es suficiente marcar una cookie HttpOnly para que no viaje por un canal inseguro?|HttpOnly restringe el acceso desde scripts. Para limitar el transporte se usa Secure y se protege el sitio con HTTPS.",
       "+Modelos de lenguaje y aplicaciones con agentes",
       "Un modelo de lenguaje de gran tamaño (LLM, Large Language Model) procesa secuencias de unidades llamadas tokens. Un modelo multimodal admite distintas modalidades, por ejemplo texto e imagen. Un modelo pequeño puede ejecutarse localmente según sus requisitos. Los modelos de difusión generan refinando una representación progresivamente. Tamaño, modalidad y forma de generación son criterios diferentes.",
-      "La temperatura afecta a la variabilidad. Top-k limita el conjunto de candidatos por número y top-p por probabilidad acumulada. Una penalización de frecuencia reduce repeticiones y el límite de tokens acota longitud o consumo. Reducir variabilidad no certifica que los datos sean ciertos.",
+      "La **temperatura** afecta a la variabilidad. **Top-k** limita el conjunto de candidatos por número y **top-p** por probabilidad acumulada. Una penalización de frecuencia reduce repeticiones y el límite de tokens acota longitud o consumo. Reducir variabilidad no certifica que los datos sean ciertos.",
       "Una aplicación puede recuperar documentos, representarlos mediante vectores y dárselos al modelo como contexto. Un agente puede además solicitar acciones a herramientas. MCP permite integrar herramientas y recursos, mientras que protocolos de comunicación entre agentes como A2A abordan la colaboración entre sistemas. La autorización se comprueba en el componente que realiza cada operación.",
       "=OWASP para LLM de 2025|Qué riesgo hay|Control",
       "=LLM01. Inyección de instrucciones|Datos externos se interpretan como órdenes.|Separar datos e instrucciones y limitar acciones.",
@@ -576,7 +758,45 @@ const TOPICS = [
       "En una aplicación con **RAG** (generación aumentada por recuperación), el buscador recupera fragmentos relacionados con la pregunta y el modelo redacta con ese contexto. Los embeddings son representaciones numéricas usadas para comparar similitud. Una coincidencia de contenido nunca sustituye a la autorización del lector. Si el documento contiene una instrucción ajena a la tarea, trátala como datos de origen externo y conserva las restricciones de la aplicación.",
       "~Un asistente de biblioteca puede borrar expedientes aunque su única tarea es resumirlos. ¿Qué riesgo destaca?|Autonomía excesiva. Elimina ese permiso en el servicio de expedientes. Un aviso en las instrucciones del modelo no sustituye al control de acceso."
     ],
-    "goal": "Lee un informe de inventario, separa hechos de indicios y reconoce qué control falla en una aplicación web."
+    "goal": "Sigue una solicitud web e interpreta las evidencias de una auditoría de seguridad.",
+    "diagram": {
+      "kind": "trace",
+      "title": "Una visita HTTPS sobre TCP",
+      "items": [
+        [
+          "globe",
+          "DNS · Localizar",
+          "El navegador obtiene la dirección que corresponde al nombre de la web."
+        ],
+        [
+          "lock",
+          "TCP y TLS · Conectar",
+          "Se establece la conexión y se comprueba la identidad del servidor para proteger el intercambio."
+        ],
+        [
+          "panel",
+          "HTTP · Pedir y responder",
+          "La aplicación recibe la petición y devuelve un código y, cuando procede, contenido."
+        ]
+      ],
+      "result": "Un error HTTP 403 ya es una respuesta. El diagnóstico cambia si el nombre ni siquiera se resuelve."
+    },
+    "example": {
+      "unit": 7,
+      "title": "¿Qué permiso faltó comprobar?",
+      "choices": [
+        [
+          "Leer otro expediente",
+          "BOLA · Acceso al objeto",
+          "La persona puede consultar notas, pero no ese expediente concreto. Se debe autorizar cada objeto solicitado."
+        ],
+        [
+          "Aprobar actas sin ser docente",
+          "BFLA · Acceso a la función",
+          "La cuenta puede iniciar sesión, pero su rol no permite aprobar actas. El servidor debe comprobar la operación."
+        ]
+      ]
+    }
   },
   {
     "id": 6,
@@ -584,11 +804,12 @@ const TOPICS = [
     "sub": "VLAN, STP, ARP, DHCP y protección del tráfico",
     "icon": "network",
     "lines": [
-      "?¿En qué tabla cambió la asociación?",
-      "Una MAC aparece en un puerto distinto en la tabla **CAM del switch**. Una dirección IPv4 aparece ligada a una nueva MAC en la **caché ARP del equipo**. Una oferta asigna una puerta de enlace inesperada mediante **DHCP**. Cada situación requiere una comprobación distinta.",
+      "?¿Cómo llega una petición al servidor desde tu aula?",
+      "El navegador conoce la dirección IP del servidor, pero el portátil solo puede enviar datos directamente a los equipos de su enlace local. Si el servidor está en otra red necesita un vecino que continúe el viaje, normalmente el **router o puerta de enlace**.",
+      "Piensa en dos destinos. La **IP** identifica adónde va el paquete. La dirección **MAC** de destino indica qué interfaz recibe la trama en el tramo actual. Esta diferencia explica por qué un cambio de dirección o de puerto puede alterar el recorrido y por qué un sensor ve solo una parte del tráfico.",
       "+Direcciones, vecinos y entrega local",
-      "La tarjeta de red o NIC intercambia tramas con el enlace. Una dirección MAC identifica habitualmente una interfaz en Ethernet y ocupa 48 bits. La IP permite encaminar paquetes entre redes. Un puerto TCP o UDP identifica un extremo de transporte. Un puerto físico del switch es el conector de red, un concepto distinto.",
-      "Con la dirección y el prefijo, el equipo determina si el destino es local. Si pertenece a la misma subred, busca la MAC del destinatario. Si va a otra red, busca la MAC del siguiente salto, normalmente el router. En ambos casos la IP de destino sigue siendo la del destino final salvo operaciones como NAT.",
+      "La tarjeta de red o NIC intercambia tramas con el enlace. Una **dirección MAC** identifica habitualmente una interfaz en Ethernet y ocupa 48 bits. La IP permite encaminar paquetes entre redes. Un puerto TCP o UDP identifica un extremo de transporte. Un puerto físico del switch es el conector de red, un concepto distinto.",
+      "Con la dirección y el prefijo, el equipo determina si el destino es local. Si pertenece a la misma subred, busca la MAC del destinatario. Si va a otra red, busca la MAC del **siguiente salto**, normalmente el router. En ambos casos la IP de destino sigue siendo la del destino final salvo operaciones como NAT.",
       "=Información|Dónde se mantiene|Función",
       "=Prefijo y siguiente salto|Tabla de rutas|Elegir interfaz de salida y pasarela.",
       "=IPv4 y MAC|Caché ARP del equipo|Entregar la trama al vecino local.",
@@ -603,19 +824,19 @@ const TOPICS = [
       "El modo normal de una interfaz filtra por destino. El modo promiscuo admite otras tramas que lleguen a la tarjeta, aunque el conmutador sigue decidiendo por qué puertos las envía. El modo monitor de Wi-Fi permite observar tramas 802.11 del canal, incluidas las de gestión. El acceso al medio inalámbrico compartido usa CSMA/CA.",
       "~Una interfaz está en modo promiscuo y no registra el tráfico unicast entre dos equipos de otros puertos. ¿Está averiada?|Puede funcionar correctamente. El switch reenvía el unicast conocido al puerto correspondiente. El modo de la interfaz solo afecta a las tramas que llegan a ella.",
       "+Puntos de observación y calidad de la captura",
-      "Wireshark muestra protocolos y mensajes de forma gráfica. tcpdump permite registrar o leer paquetes en un entorno de administración. Una captura revela el tráfico que llegó a ese punto y durante ese periodo. El cifrado puede ocultar los datos de aplicación aunque queden visibles tiempos, tamaños y extremos de red.",
+      "**Wireshark** muestra protocolos y mensajes de forma gráfica. tcpdump permite registrar o leer paquetes en un entorno de administración. Una captura revela el tráfico que llegó a ese punto y durante ese periodo. El cifrado puede ocultar los datos de aplicación aunque queden visibles tiempos, tamaños y extremos de red.",
       "=Recurso|Ventaja|Limitación",
       "=SPAN o port mirroring|El switch copia uno o más puertos o VLAN a un sensor.|Si la suma supera la capacidad de salida, pueden perderse tramas.",
       "=RSPAN|Lleva una copia a otro conmutador mediante una VLAN dedicada.|Consume capacidad en los troncales que recorre.",
       "=ERSPAN|Encapsula la copia para atravesar una red IP, habitualmente mediante GRE.|Introduce sobrecarga y necesita capacidad y rutas adecuadas.",
       "=TAP de red|Copia el tráfico en el enlace independientemente de las decisiones del switch.|Hay que cubrir ambas direcciones y dimensionar las salidas del sensor.",
-      "Un TAP óptico pasivo divide la señal y requiere margen de potencia. Un TAP activo puede necesitar alimentación. Un concentrador de capturas reúne varias fuentes. En un flujo asimétrico, ver peticiones sin respuestas puede indicar que se está observando un solo camino.",
+      "Un **TAP óptico pasivo** divide la señal y requiere margen de potencia. Un TAP activo puede necesitar alimentación. Un concentrador de capturas reúne varias fuentes. En un flujo asimétrico, ver peticiones sin respuestas puede indicar que se está observando un solo camino.",
       "~Un puerto de 1 Gbit/s recibe una copia de 700 Mbit/s de entrada y 600 de salida. ¿Podría perder tráfico aunque el enlace original funcione?|Sí. Las dos direcciones suman 1 300 Mbit/s en una salida de 1 000. Faltan 300 Mbit/s de capacidad sostenida de observación, sin contar sobrecarga.",
       "+VLAN, troncales y árbol de expansión",
-      "Una VLAN separa dominios de difusión. En un puerto de acceso suele haber una VLAN de datos. Un troncal lleva varias mediante 802.1Q y la VLAN nativa puede circular sin etiquetar. Usa puertos de acceso explícitos, limita las VLAN permitidas y revisa la nativa. VLAN hopping indica un salto no autorizado entre segmentos.",
+      "Una **VLAN** separa dominios de difusión. En un puerto de acceso suele haber una VLAN de datos. Un troncal lleva varias mediante **802.1Q** y la VLAN nativa puede circular sin etiquetar. Usa puertos de acceso explícitos, limita las VLAN permitidas y revisa la nativa. VLAN hopping indica un salto no autorizado entre segmentos.",
       "El identificador de VLAN de 802.1Q ocupa 12 bits. Los valores ordinarios son de 1 a 4094. En un enlace troncal (trunk) ambos extremos deben coincidir en la interpretación de la nativa. El tráfico entre VLAN requiere una función de encaminamiento y una política de acceso.",
       "El cambio inesperado de acceso a troncal y las etiquetas dobles donde solo se espera una son indicios distintos de riesgo de salto de VLAN. Se protege con modo de puerto explícito, negociación restringida, troncales mínimos y una VLAN nativa dedicada sin usuarios. Hay usos legítimos de etiquetas apiladas en otras arquitecturas.",
-      "STP evita bucles de capa 2 en una topología redundante. La elección del puente raíz condiciona el árbol activo. BPDU Guard puede desactivar un puerto de borde al recibir una BPDU inesperada y Root Guard impide cambios de raíz por enlaces no previstos.",
+      "**STP** evita bucles de capa 2 en una topología redundante. La elección del puente raíz condiciona el árbol activo. **BPDU Guard** puede desactivar un puerto de borde al recibir una BPDU inesperada y **Root Guard** impide cambios de raíz por enlaces no previstos.",
       "Los conmutadores intercambian mensajes BPDU, eligen como raíz el puente con menor identificador de puente y calculan los caminos de menor coste hacia él. Se mantienen enlaces redundantes sin crear un bucle activo. Una raíz inesperada puede alterar el camino de los datos. En puertos de usuario se investiga la recepción de BPDU. En enlaces donde puede haber switches pero no debe aparecer una raíz superior se considera Root Guard.",
       "=Función|Para qué sirve",
       "=Port Security|Limitar MAC por puerto y actuar ante infracciones.",
@@ -627,7 +848,7 @@ const TOPICS = [
       "En la terminología de STP, cada puente que no es raíz elige su puerto raíz hacia ella. Por segmento se elige un puerto designado. Otros caminos pueden mantenerse en espera para evitar bucles. La prioridad y el identificador de puente intervienen en los desempates. Una BPDU (Bridge Protocol Data Unit) es un mensaje de control del árbol. La manipulación de la elección se conoce como Root Bridge Spoofing.",
       "~Una trama abandona la VLAN de usuarios sin pasar por el control de encaminamiento previsto. ¿Ayuda revisar solo el servidor DHCP?|Revisa primero segmentación, modo de puerto, etiquetas permitidas y VLAN nativa. DHCP Snooping controla mensajes de configuración de red, no decide la pertenencia de las tramas a la VLAN.",
       "+Agregación de enlaces y bonding",
-      "En un grupo de enlaces (LAG), distintos flujos pueden circular por enlaces distintos. Para interpretar una conversación completa, cubre los miembros necesarios y ambos sentidos. LACP puede gestionar la agregación.",
+      "En un grupo de enlaces (**LAG**), distintos flujos pueden circular por enlaces distintos. Para interpretar una conversación completa, cubre los miembros necesarios y ambos sentidos. **LACP** puede gestionar la agregación.",
       "Un LAG o Link Aggregation Group presenta enlaces físicos como un único enlace lógico. EtherChannel es una denominación habitual en equipos Cisco. En Linux, bonding puede presentar una interfaz lógica como bond0. LACP coordina la agregación dinámica, históricamente asociada a 802.3ad y después a 802.1AX.",
       "=Modo Linux|Criterio y consecuencia",
       "=0 · balance-rr|Reparte por turnos. Puede reordenar paquetes y exige configuración compatible del otro extremo.",
@@ -647,14 +868,14 @@ const TOPICS = [
       "=Servidor DHCP no autorizado|Aparece una concesión con pasarela o DNS inesperado.|DHCP Snooping y puertos de servidor de confianza.",
       "=Anuncio IPv6 indebido|Los equipos seleccionan un router no autorizado.|RA Guard en el acceso y vigilancia de anuncios.",
       "=Redirección ICMP improcedente|Cambio de ruta sugerido por un mensaje de control.|Validar o deshabilitar redirecciones donde no se necesiten.",
-      "Port Security puede descartar tramas, notificar la infracción o inhabilitar un puerto según la política. SNMP permite supervisar y recibir avisos. Ajustar el envejecimiento CAM modifica cuánto duran las asociaciones, con impacto sobre reaprendizaje y tráfico desconocido.",
-      "ARP relaciona IPv4 con direcciones de enlace. DAI puede contrastar la relación con vínculos IP, MAC, VLAN y puerto aprendidos por DHCP Snooping. Para equipos con IP fija hay que proporcionar referencias adecuadas. ArpON protege ARP en el extremo. SARPI se orienta a vínculos estáticos, DARPI a redes dinámicas y HARPI a entornos mixtos.",
-      "En una alteración parcial de la ruta (half-MITM) puede quedar expuesto un solo sentido. El cambio de una asociación en la caché ARP se llama ARP poisoning. En cambio, la tabla CAM cambia al aprender el origen de las tramas en los puertos. Antes de atribuirlo a un ataque comprueba movilidad, redundancia, sustitución de equipos y bucles. Un paquete ICMP Redirect informa de una posible ruta de salida diferente. Distingue la tabla de rutas de las otras dos asociaciones.",
+      "**Port Security** puede descartar tramas, notificar la infracción o inhabilitar un puerto según la política. SNMP permite supervisar y recibir avisos. Ajustar el envejecimiento CAM modifica cuánto duran las asociaciones, con impacto sobre reaprendizaje y tráfico desconocido.",
+      "ARP relaciona IPv4 con direcciones de enlace. **DAI** puede contrastar la relación con vínculos IP, MAC, VLAN y puerto aprendidos por DHCP Snooping. Para equipos con IP fija hay que proporcionar referencias adecuadas. ArpON protege ARP en el extremo. SARPI se orienta a vínculos estáticos, DARPI a redes dinámicas y HARPI a entornos mixtos.",
+      "En una alteración parcial de la ruta (half-MITM) puede quedar expuesto un solo sentido. El cambio de una asociación en la caché ARP se llama **ARP poisoning**. En cambio, la tabla CAM cambia al aprender el origen de las tramas en los puertos. Antes de atribuirlo a un ataque comprueba movilidad, redundancia, sustitución de equipos y bucles. Un paquete ICMP Redirect informa de una posible ruta de salida diferente. Distingue la tabla de rutas de las otras dos asociaciones.",
       "~En un portátil cambia la MAC que corresponde a la IP de la pasarela. El switch mantiene estables sus puertos. ¿Qué asociación investigarías?|La relación IPv4 y MAC de la caché ARP. Comprueba si hubo una conmutación legítima de pasarela y contrasta las asignaciones autorizadas. La tabla CAM responde a otra pregunta.",
       "+DHCP, IPv6 y resolución de nombres",
       "El **DHCP** asigna parámetros de red durante un tiempo llamado concesión. Un servidor no autorizado podría proporcionar una pasarela o un DNS incorrectos y desviar comunicaciones. Si se agota el conjunto de direcciones disponibles pueden quedar clientes sin configuración. DHCP Snooping valida los mensajes en el conmutador, distingue puertos de confianza para las respuestas y puede conservar asociaciones útiles para otras comprobaciones.",
       "En DHCPv4 el cliente anuncia que busca configuración (**Discover**), recibe una o más propuestas (**Offer**), solicita la elegida (**Request**) y recibe confirmación (**ACK**). DORA resume ese intercambio. La primera oferta puede ser elegida, pero el criterio depende del cliente. Varios servidores pueden proporcionar redundancia legítima.",
-      "IPv6 emplea Neighbor Discovery (NDP) sobre ICMPv6. NS solicita información de un vecino y NA anuncia la respuesta o un cambio. RS solicita información de routers y RA anuncia prefijos, parámetros y la posible ruta por defecto. RA Guard restringe anuncios de router IPv6 que llegan por puertos no autorizados. SLAAC permite autoconfiguración y DHCPv6 puede aportar configuración adicional. Bloquear indiscriminadamente ICMPv6 perjudica funciones básicas.",
+      "IPv6 emplea **Neighbor Discovery** (NDP) sobre ICMPv6. NS solicita información de un vecino y NA anuncia la respuesta o un cambio. RS solicita información de routers y RA anuncia prefijos, parámetros y la posible ruta por defecto. RA Guard restringe anuncios de router IPv6 que llegan por puertos no autorizados. SLAAC permite autoconfiguración y DHCPv6 puede aportar configuración adicional. Bloquear indiscriminadamente ICMPv6 perjudica funciones básicas.",
       "En DNS spoofing la relación alterada es el dato de resolución. **DNSSEC** permite verificar la autenticidad e integridad de conjuntos firmados. DNSKEY publica la clave, RRSIG contiene la firma y DS enlaza la confianza desde la zona superior. La validación sigue una cadena hasta un ancla de confianza.",
       "=Tecnología|Pregunta que resuelve",
       "=DNSSEC|¿Son verificables el origen y la integridad de estos datos de una zona firmada?",
@@ -663,12 +884,46 @@ const TOPICS = [
       "Cifrar hasta el resolvedor protege ese tramo. El propio resolvedor puede conocer la consulta. Validar datos firmados y proteger el canal resuelven problemas complementarios.",
       "~El puerto de un portátil recibe ofertas DHCP de un equipo no autorizado. ¿Sirve SPAN para impedirlo?|SPAN permite observar. DHCP Snooping controla los mensajes de servidor según los puertos de confianza.",
       "+HTTPS y confianza en el extremo",
-      "TLS cifra el contenido y permite autenticar el servicio si se verifica la cadena y el nombre del certificado. Interponerse en la red no proporciona automáticamente el texto de una sesión TLS bien validada. Un proxy de inspección corporativo autorizado que termina TLS crea dos sesiones y necesita confianza explícita del cliente.",
-      "SSL stripping designa una degradación donde el navegador acaba en HTTP. HSTS indica que las visitas posteriores al dominio deben usar HTTPS durante un tiempo. includeSubDomains amplía el alcance. Una lista de precarga cubre el primer contacto y el modo de navegación solo HTTPS ayuda en sitios sin política conocida. Deben revisarse nombres parecidos y alertas de certificado.",
+      "**TLS** cifra el contenido y permite autenticar el servicio si se verifica la cadena y el nombre del certificado. Interponerse en la red no proporciona automáticamente el texto de una sesión TLS bien validada. Un proxy de inspección corporativo autorizado que termina TLS crea dos sesiones y necesita confianza explícita del cliente.",
+      "SSL stripping designa una degradación donde el navegador acaba en HTTP. **HSTS** indica que las visitas posteriores al dominio deben usar HTTPS durante un tiempo. includeSubDomains amplía el alcance. Una lista de precarga cubre el primer contacto y el modo de navegación solo HTTPS ayuda en sitios sin política conocida. Deben revisarse nombres parecidos y alertas de certificado.",
       "Si antes de la entrega se sustituye un enlace seguro por uno sin protección, el cambio constituye una modificación activa del mensaje. La observación posterior del tráfico es una acción diferente.",
       "~La estación confía en un certificado para un dominio distinto al que visita. ¿Una cadena de firmas válida es suficiente?|También tiene que coincidir el nombre del servicio solicitado. Aceptar un certificado de otro dominio impide establecer la identidad correcta del extremo."
     ],
-    "goal": "Sigue una trama desde el equipo hasta la puerta de enlace, identifica qué tabla interviene y elige una medida de prevención o de observación."
+    "goal": "Sigue los datos desde un portátil hasta otra red y distingue qué información guarda cada equipo.",
+    "diagram": {
+      "kind": "trace",
+      "title": "Primer salto hacia una web externa",
+      "items": [
+        [
+          "laptop",
+          "Portátil · ARP",
+          "Averigua qué MAC corresponde a la dirección IPv4 de su puerta de enlace."
+        ],
+        [
+          "network",
+          "Conmutador · CAM",
+          "Consulta en qué puerto de la red local ha aprendido esa MAC y reenvía la trama."
+        ],
+        [
+          "server",
+          "Router · Tabla de rutas",
+          "Examina la IP de destino y decide el siguiente salto. Prepara otra trama para salir."
+        ]
+      ],
+      "result": "Sin traducción de direcciones, la IP de la web se conserva entre saltos. Las direcciones de enlace cambian."
+    },
+    "example": {
+      "unit": 3,
+      "title": "¿Cabe la copia de tráfico en un puerto de 1 Gbit/s?",
+      "kind": "mirror",
+      "label": "Tráfico de salida",
+      "suffix": "Mbit/s",
+      "min": 0,
+      "max": 1000,
+      "step": 50,
+      "value": 200,
+      "description": "Entrada fija de 700 Mbit/s. El puerto del sensor recibe ambas direcciones. Se omite la sobrecarga."
+    }
   },
   {
     "id": 7,
@@ -676,11 +931,11 @@ const TOPICS = [
     "sub": "NAT, proxy, VPN, Tor y almacenamiento",
     "icon": "eye",
     "lines": [
-      "?Dibuja los extremos que quedan protegidos",
-      "En una VPN corporativa con salida local para navegación pública, solo el tráfico incluido en las rutas del túnel está protegido por ese túnel. **Privacidad, cifrado y anonimato** resuelven problemas diferentes.",
-      "La privacidad se refiere al control sobre la información que se revela. El anonimato se pregunta si una acción puede vincularse con una identidad. La confidencialidad protege el contenido frente a quien carece de autorización. Un mensaje cifrado puede revelar quién habla, cuándo y cuánto. Una sesión anónima para el destino puede dejar registros en otros equipos.",
+      "?¿Qué sabe una web de ti cuando usas una VPN?",
+      "Abres una tienda desde el wifi de la biblioteca, te conectas a una red privada virtual (**VPN**) e inicias sesión. La dirección que ve la tienda puede haber cambiado. Tu nombre sigue en la cuenta y la hora de conexión puede quedar registrada en varios puntos.",
+      "Para estudiar privacidad, dibuja el recorrido e identifica quién observa cada tramo. **Contenido, dirección de red e identidad personal** son pistas distintas. Esto permite comparar un proxy, una VPN y Tor, y entender también qué información queda en el equipo al cerrar la sesión.",
       "+Qué protege cada intermediario",
-      "La privacidad limita la información que se revela sobre una persona. El anonimato se refiere a la dificultad de distinguirla dentro de un conjunto. La confidencialidad protege el contenido de accesos no autorizados. Un mensaje privado firmado con tu nombre conserva confidencialidad si lo proteges, aunque el destinatario sabe quién eres.",
+      "La **privacidad** limita la información que se revela sobre una persona. El **anonimato** se refiere a la dificultad de distinguirla dentro de un conjunto. La **confidencialidad** protege el contenido de accesos no autorizados. Un mensaje privado firmado con tu nombre conserva confidencialidad si lo proteges, aunque el destinatario sabe quién eres.",
       "=Mecanismo|Qué cambia|Límite",
       "=NAT / PAT|Direcciones y, con PAT, puertos|No cifra por sí mismo.",
       "=Proxy web|Intermedia solicitudes, puede almacenar copias|Puede añadir cabeceras de origen.",
@@ -690,24 +945,24 @@ const TOPICS = [
       "Para razonar sobre privacidad, escribe qué ve cada tramo. Distingue la dirección observable en la red, el contenido que puede leer el intermediario y la identidad que proporcionas al servicio al iniciar sesión. No son equivalentes.",
       "~Un administrador propone NAT para evitar que se lea el contenido de formularios en tránsito. ¿Qué falta?|NAT cambia direcciones. Para proteger el contenido se necesita un canal cifrado y autenticado hasta el servicio, como HTTPS con validación del certificado.",
       "+Traducción de direcciones y puertos",
-      "Los rangos privados IPv4 son 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16. Pueden reutilizarse en redes distintas. Un equipo de frontera con NAT traduce direcciones. Con PAT o NAPT añade traducción de puertos para distinguir flujos que comparten IP pública.",
+      "Los rangos privados IPv4 son 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16. Pueden reutilizarse en redes distintas. Un equipo de frontera con **NAT** traduce direcciones. Con **PAT** o NAPT añade traducción de puertos para distinguir flujos que comparten IP pública.",
       "Imagina dos ordenadores domésticos que acceden a una misma web. El router conserva correspondencias distintas de dirección y puerto de origen para devolver cada respuesta a su equipo. El servidor ve una dirección pública compartida. Los dos navegadores pueden estar autenticados en cuentas distintas.",
       "La tabla de traducción y la política del cortafuegos cumplen funciones distintas. Para interpretar registros con NAT importan protocolo, direcciones, puertos y hora precisa. Una dirección compartida por hogares, empresa o proveedor no identifica por sí sola a una persona.",
       "~Una web conoce tu cuenta al conectarte desde otra IP. ¿Ha fallado NAT?|La identidad puede proceder de la sesión iniciada o de una cookie. NAT traduce direcciones, mientras la aplicación mantiene su propio estado.",
       "+Proxies y cabeceras de origen",
-      "Un proxy directo, como Squid en una red corporativa, representa a uno o varios clientes frente al exterior. Un proxy inverso se presenta ante el cliente y reparte peticiones hacia servidores internos. Puede terminar TLS, gestionar cachés o aplicar políticas de acceso. Una caché debe respetar permisos y condiciones de reutilización para evitar entregar datos privados a otro usuario.",
+      "Un **proxy directo**, como Squid en una red corporativa, representa a uno o varios clientes frente al exterior. Un **proxy inverso** se presenta ante el cliente y reparte peticiones hacia servidores internos. Puede terminar TLS, gestionar cachés o aplicar políticas de acceso. Una caché debe respetar permisos y condiciones de reutilización para evitar entregar datos privados a otro usuario.",
       "=Variante|Qué conviene distinguir",
       "=Proxy web desde navegador|Una aplicación intermedia solicita páginas por cuenta del usuario. Hay que confiar en el intermediario.",
       "=Proxy explícito|El cliente sabe qué intermediario utilizar. Solo las aplicaciones compatibles respetan la configuración.",
       "=Proxy transparente|Puede operar sin configuración consciente del cliente. El término también se usa para intermediarios que revelan el origen.",
       "=Proxy abierto|Admite conexiones de terceros sin un control de acceso adecuado. Introduce riesgos de registro, abuso y alteración.",
       "=SOCKS|Intermedia conexiones de protocolos diversos. SOCKS5 puede transportar también UDP.",
-      "El extremo de la conexión que recibe el servidor aparece como REMOTE_ADDR en muchos entornos. Una cabecera Via puede señalar intermediarios. Forwarded y X-Forwarded-For pueden comunicar direcciones anteriores. HTTP_X_FORWARDED_FOR es una representación de esta última en ciertos servidores. Solo se deben interpretar los valores controlados por intermediarios de confianza.",
+      "El extremo de la conexión que recibe el servidor aparece como REMOTE_ADDR en muchos entornos. Una cabecera Via puede señalar intermediarios. Forwarded y **X-Forwarded-For** pueden comunicar direcciones anteriores. HTTP_X_FORWARDED_FOR es una representación de esta última en ciertos servidores. Solo se deben interpretar los valores controlados por intermediarios de confianza.",
       "Los rótulos «anónimo» y «élite» describen intentos de ocultar el origen o también la intermediación. No garantizan que desaparezcan cookies, cuentas o rasgos del navegador. La variable https_proxy afecta a clientes compatibles y el reenvío dinámico de SSH presenta una interfaz SOCKS local.",
       "~Una web registra la IP del proxy inverso y una cabecera adicional con una IP de origen. ¿Cuál usarías para autorizar una operación sensible?|Ninguna de las dos por sí sola. Comprueba quién puede escribir la cabecera y exige una identidad autenticada y permisos en la aplicación.",
       "+VPN y túneles",
       "Un túnel encapsula tráfico dentro de otra comunicación. Una VPN establece conectividad lógica privada sobre una red compartida. En una VPN cifrada se autentican los extremos y se protege el tráfico incluido. La política de rutas decide qué comunicaciones pasan por ella.",
-      "Una VPN de acceso remoto conecta un equipo a una red y una VPN sitio a sitio une redes a través de pasarelas. Un túnel completo transporta el tráfico previsto por defecto. Un túnel dividido (split tunnel) reserva el túnel para determinadas rutas.",
+      "Una VPN de acceso remoto conecta un equipo a una red y una VPN sitio a sitio une redes a través de pasarelas. Un **túnel completo** transporta el tráfico previsto por defecto. Un **túnel dividido** (split tunnel) reserva el túnel para determinadas rutas.",
       "=Elemento|Ejemplo de decisión",
       "=Acceso remoto|Un portátil se autentica frente a la puerta de enlace de la organización.",
       "=Sitio a sitio|Dos pasarelas conectan sus redes. IPsec es una familia de protocolos habitual.",
@@ -723,10 +978,10 @@ const TOPICS = [
       "=Salida|Destino público y tráfico que no esté cifrado de extremo a extremo.",
       "=Web visitada|IP de salida, solicitudes que recibe, cuenta, cookies y otros datos del navegador.",
       "Los servicios **.onion** permanecen dentro de Tor y emplean circuitos hacia un punto de encuentro. No hay un nodo de salida hacia la web pública en esa conexión. Tor Browser procura reducir diferencias identificables entre navegadores. Tails es un sistema en vivo orientado a reducir la persistencia local en su uso normal.",
-      "La web profunda abarca contenido no indexado, como una intranet o un buzón privado. La web oscura requiere mecanismos de acceso específicos. I2P es una red superpuesta orientada a servicios internos con túneles de entrada y salida. Un inproxy ofrece entrada desde fuera y un outproxy permite acceder a destinos externos. Freenet, ZeroNet e IPFS son ejemplos de arquitecturas distribuidas con objetivos diferentes. Distribución y anonimato son propiedades independientes.",
+      "La **web profunda** abarca contenido no indexado, como una intranet o un buzón privado. La **web oscura** requiere mecanismos de acceso específicos. I2P es una red superpuesta orientada a servicios internos con túneles de entrada y salida. Un inproxy ofrece entrada desde fuera y un outproxy permite acceder a destinos externos. Freenet, ZeroNet e IPFS son ejemplos de arquitecturas distribuidas con objetivos diferentes. Distribución y anonimato son propiedades independientes.",
       "~Un usuario inicia sesión con su cuenta personal a través de Tor. ¿Puede la web relacionar la actividad con su perfil?|Sí. La aplicación reconoce la cuenta aunque la dirección que observa sea la de un relevo. La identidad de red es solo una vía de identificación.",
       "+Rastreo, engaño y medidas de protección",
-      "Una cookie propia puede mantener la sesión en un sitio. Un tercero presente en distintas páginas puede correlacionar visitas si el navegador lo permite. El fingerprinting combina señales como configuración, pantalla, idioma o capacidades del dispositivo. Puede reconocer un perfil incluso sin una cookie persistente.",
+      "Una cookie propia puede mantener la sesión en un sitio. Un tercero presente en distintas páginas puede correlacionar visitas si el navegador lo permite. El **fingerprinting** combina señales como configuración, pantalla, idioma o capacidades del dispositivo. Puede reconocer un perfil incluso sin una cookie persistente.",
       "El navegador guarda cookies, permisos y otros datos del sitio. El modo privado reduce los rastros locales al cerrar la sesión. La cuenta iniciada, la huella del navegador y el proveedor de acceso siguen siendo relevantes.",
       "El navegador ejecuta páginas y gestiona permisos locales. Un buscador procesa consultas. Elegir un buscador que reduzca registros y activar protección contra rastreo son decisiones complementarias. Revisa permisos de cámara, micrófono y ubicación, actualizaciones, modo solo HTTPS y aislamiento de cookies. Cada extensión recibe permisos y puede hacer más singular el perfil.",
       "Bloqueadores de contenido limitan rastreadores y anuncios. Los controles de scripts reducen código ejecutado pero pueden impedir funciones legítimas. La protección contra suplantación requiere además revisar el dominio y confirmar por otro canal peticiones urgentes de pagos, credenciales o cambios de cuenta.",
@@ -737,7 +992,7 @@ const TOPICS = [
       "~El navegador estaba en modo privado, pero el sitio muestra tu historial al iniciar sesión de nuevo. ¿Cómo es posible?|La actividad quedó asociada a la cuenta en el servidor. El modo privado reduce determinados rastros en el equipo, sin controlar ese historial remoto.",
       "+Persistencia y ciclo de vida de los datos",
       "Al borrar un fichero se puede liberar su espacio sin eliminar de inmediato todo el contenido físico. Un formato rápido tampoco garantiza el saneamiento. Considera réplicas, copias, instantáneas, sistemas de ficheros con diario o copia en escritura (CoW), memoria de intercambio, historial de órdenes y archivos temporales.",
-      "El saneamiento debe adaptarse al dispositivo. En un SSD la reasignación de bloques puede dejar fuera de una sobrescritura lógica parte de los datos. El borrado criptográfico requiere que los datos estuviesen bien cifrados desde su escritura y que no quede ninguna copia utilizable de las claves. Revisa por separado copias, historiales y registros.",
+      "El saneamiento debe adaptarse al dispositivo. En un SSD la reasignación de bloques puede dejar fuera de una sobrescritura lógica parte de los datos. El **borrado criptográfico** requiere que los datos estuviesen bien cifrados desde su escritura y que no quede ninguna copia utilizable de las claves. Revisa por separado copias, historiales y registros.",
       "=Objetivo del saneamiento|Qué se debe comprobar",
       "=Limpieza lógica|Si un procedimiento validado cubre el espacio direccionable y es suficiente para el nivel de sensibilidad.",
       "=Purga|Si el dispositivo admite un mecanismo de saneamiento validado o un borrado criptográfico adecuado. En SSD importan bloques retirados y nivelación de desgaste.",
@@ -745,7 +1000,45 @@ const TOPICS = [
       "Un disco magnético y una unidad de estado sólido tienen tecnologías diferentes. La desmagnetización solo tiene sentido para soportes magnéticos apropiados. La limpieza de espacio libre no cubre automáticamente copias previas. En una organización se respeta la política de conservación, la obligación de preservar evidencias y la autorización para retirar el soporte.",
       "~Se elimina un fichero del portátil y una copia antigua sigue en la nube corporativa. ¿Se ha completado el ciclo de supresión?|Queda por identificar qué otras copias existen y qué retención legal o técnica les corresponde. La operación sobre un soporte no determina el estado de los demás."
     ],
-    "goal": "Determina qué conoce cada intermediario, qué tramo está cifrado y qué huellas sobreviven al cerrar una sesión."
+    "goal": "Distingue quién puede leer el contenido, observar la conexión o relacionarla contigo.",
+    "diagram": {
+      "kind": "trace",
+      "title": "Una compra por HTTPS a través de una VPN",
+      "items": [
+        [
+          "laptop",
+          "Red de la biblioteca",
+          "Observa una conexión cifrada a la pasarela VPN y cuánto tráfico circula."
+        ],
+        [
+          "network",
+          "Pasarela de la VPN",
+          "Reenvía la conexión al destino. HTTPS sigue protegiendo el contenido hasta la tienda."
+        ],
+        [
+          "globe",
+          "Tienda en línea",
+          "Ve la dirección de salida y puede asociar la compra con tu cuenta."
+        ]
+      ],
+      "result": "Si la VPN usa un túnel dividido, comprueba primero si el tráfico de la tienda pasa por él."
+    },
+    "example": {
+      "unit": 4,
+      "title": "Una empleada visita su banco mientras usa la VPN del trabajo",
+      "choices": [
+        [
+          "Túnel completo",
+          "Portátil → Pasarela VPN → Banco",
+          "Si la ruta al banco entra en el túnel, el tráfico sale por la pasarela corporativa. HTTPS sigue protegiendo la conexión hasta el banco."
+        ],
+        [
+          "Solo intranet por la VPN",
+          "Portátil → Salida local → Banco",
+          "El tráfico hacia el banco queda fuera de esta VPN. Aún puede estar protegido por HTTPS. La intranet sí viaja por el túnel."
+        ]
+      ]
+    }
   },
   {
     "id": 8,
@@ -753,8 +1046,9 @@ const TOPICS = [
     "sub": "Netfilter, iptables y control de estado",
     "icon": "layers",
     "lines": [
-      "?¿A quién va dirigido el paquete?",
-      "Un router Linux recibe una conexión a su propio servicio SSH. Usa **INPUT**. Si el mismo equipo solo enruta la conexión hacia un servidor interno, usa **FORWARD**. La decisión depende del destino tras la decisión de ruta.",
+      "?¿Por qué dos conexiones al mismo puerto siguen caminos distintos?",
+      "Una facultad usa un equipo Linux para separar su red interna de Internet. A veces una conexión va dirigida al propio equipo. Otras veces este la reenvía a un servidor del campus. En ambos casos los datos pueden entrar por la misma interfaz y estar destinados al mismo número de puerto.",
+      "El **cortafuegos** aplica reglas al tráfico que pasa por él. Antes de leerlas sitúate en el equipo que filtra. Identifica dónde nace el paquete y dónde termina. Así sabrás en qué cadena de la tabla de filtrado buscar la decisión y en qué orden leer las reglas.",
       "+Qué puede decidir un cortafuegos",
       "Una regla de cortafuegos compara datos del tráfico con condiciones y aplica una acción. Para leer una red dibuja tres zonas, Internet, la zona desmilitarizada o **DMZ** para servicios públicos y la red local interna. Las flechas muestran quién inicia las comunicaciones y las respuestas esperadas.",
       "=Filtro|Información utilizada|Límite",
@@ -776,7 +1070,7 @@ const TOPICS = [
       "=Administración hacia servidores|Reservar para la red de gestión y operadores autorizados.",
       "=DMZ hacia puestos de usuario|Denegar inicios de conexión que no tengan una necesidad definida.",
       "Se puede usar un cortafuegos con varias interfaces o dos barreras separadas. Un filtro exterior puede absorber volumen y uno interior controlar operaciones más detalladas. Una doble DMZ separa servidores públicos de otra zona con servicios de aplicación antes de llegar al núcleo de datos. Se combinan segmentación, control de salida, autenticación de la aplicación y supervisión.",
-      "Un punto único de control facilita definir la política y registrar. También puede convertirse en cuello de botella o punto único de fallo. Un clúster redundante necesita rutas, políticas y, cuando corresponda, estados sincronizados para mantener sesiones al cambiar de nodo.",
+      "Un punto único de control facilita definir la **política** y registrar. También puede convertirse en cuello de botella o punto único de fallo. Un clúster redundante necesita rutas, políticas y, cuando corresponda, estados sincronizados para mantener sesiones al cambiar de nodo.",
       "~Si se compromete el servidor web de la DMZ, ¿queda autorizada cualquier conexión a la LAN?|Depende de las reglas entre zonas. Una política restrictiva solo permite los flujos que el servidor necesita. Revisa también salidas y permisos de las aplicaciones internas.",
       "+Netfilter, iptables y nftables",
       "**Netfilter** es la infraestructura del núcleo (kernel) de Linux que permite procesar paquetes en determinados puntos del recorrido. iptables proporciona una interfaz para administrar reglas IPv4 y ip6tables para IPv6. nftables ofrece un marco posterior que se administra con nft y permite, entre otras opciones, reglas comunes para ambas familias en la familia inet.",
@@ -797,7 +1091,7 @@ const TOPICS = [
       "=Origen local|Aplicación → OUTPUT → POSTROUTING",
       "=Respuesta local|Es un nuevo recorrido de salida por OUTPUT",
       "**PREROUTING** procesa la llegada antes de decidir la ruta. Si el destino es local, sigue INPUT. Si va a otro equipo, atraviesa FORWARD. **OUTPUT** recoge lo creado localmente. **POSTROUTING** actúa después de elegir la salida. Un paquete de tránsito ordinario no recorre INPUT y OUTPUT por el hecho de entrar y salir físicamente.",
-      "DNAT cambia destino y suele ir antes de decidir la ruta de entrada. SNAT cambia origen y MASQUERADE puede adaptar el origen a la interfaz de salida en POSTROUTING. En la tabla nat la primera decisión de una conexión orienta la traducción posterior.",
+      "**DNAT** cambia destino y suele ir antes de decidir la ruta de entrada. **SNAT** cambia origen y MASQUERADE puede adaptar el origen a la interfaz de salida en POSTROUTING. En la tabla nat la primera decisión de una conexión orienta la traducción posterior.",
       "Ejemplo razonado. Una pasarela recibe una petición a la dirección pública de una web. Tras el cambio de destino se determina que el servidor real está en la DMZ. La petición pasa por PREROUTING, FORWARD y POSTROUTING. Si se marca a la llegada, se traduce el destino y luego se filtra en tránsito, el orden de esas tres operaciones es mangle, nat y filter. Otros recorridos admiten otras combinaciones.",
       "~Un usuario entra por SSH al propio router. El router responde. ¿La contestación utiliza FORWARD?|No. La solicitud se entrega a INPUT y la respuesta nace en un proceso local. Atraviesa OUTPUT y POSTROUTING.",
       "+Leer reglas en orden",
@@ -810,8 +1104,8 @@ const TOPICS = [
       "=-m y -j|Extensión de coincidencia y objetivo o cadena de salto.",
       "=-L, -n y --line-numbers|Listado, presentación numérica y posiciones de reglas.",
       "=-D, -F y -P|Eliminar una regla, vaciar reglas y fijar política de cadena base. Son operaciones distintas.",
-      "El primer veredicto terminal aplicable determina la decisión en esa cadena. ACCEPT permite continuar en el recorrido del sistema. DROP descarta silenciosamente. REJECT descarta e indica rechazo, por ejemplo con un error ICMP o un RST de TCP según configuración. LOG registra y MARK asigna una marca sin terminar por sí solos.",
-      "RETURN devuelve el control a la cadena que llamó, en la regla siguiente al salto ordinario. Llegar al final de una cadena de usuario produce ese retorno. Llegar al final de una cadena base, o aplicar RETURN en ella, lleva a la política. Una política permisiva acepta por defecto y una restrictiva descarta por defecto.",
+      "El **primer veredicto terminal** aplicable determina la decisión en esa cadena. ACCEPT permite continuar en el recorrido del sistema. DROP descarta silenciosamente. REJECT descarta e indica rechazo, por ejemplo con un error ICMP o un RST de TCP según configuración. LOG registra y MARK asigna una marca sin terminar por sí solos.",
+      "**RETURN** devuelve el control a la cadena que llamó, en la regla siguiente al salto ordinario. Llegar al final de una cadena de usuario produce ese retorno. Llegar al final de una cadena base, o aplicar RETURN en ella, lleva a la política. Una política permisiva acepta por defecto y una restrictiva descarta por defecto.",
       "!Vaciar una cadena conserva su política. Si la política es DROP, el tráfico que llega al final sigue descartándose. Una regla LOG debe preceder al veredicto terminal si se quiere registrar ese tráfico.",
       "~Una regla acepta todo el tráfico web. Más abajo se deniega el tráfico web de una red concreta. ¿Se aplica esta excepción en la misma cadena?|Si el paquete ya coincide con el ACCEPT general, no llega a la excepción. Para que decida, debe evaluarse antes del permiso general.",
       "+Seguimiento y límites",
@@ -824,27 +1118,70 @@ const TOPICS = [
       "=limit y burst|Tasa y capacidad de ráfaga.",
       "=hashlimit|Tasas diferenciadas por grupos.",
       "=recent|Historial de direcciones y tiempos.",
-      "Conntrack mantiene el estado. Un error ICMP asociado a un flujo puede clasificarse como RELATED. Distingue limitar la concurrencia con connlimit de limitar la tasa con limit o hashlimit. La capacidad de ráfaga se recupera progresivamente según la tasa.",
-      "NEW indica un flujo para el que aún no se ha observado tráfico en ambas direcciones. Puede haber más de un paquete NEW. ESTABLISHED es un estado del seguimiento del cortafuegos y puede usarse también con UDP. RELATED se asigna a eventos que se pueden asociar a un flujo, como determinados errores ICMP o una conexión de datos de FTP reconocida por un ayudante. UNTRACKED identifica tráfico excluido expresamente del seguimiento. INVALID carece de asociación válida.",
+      "Conntrack mantiene el estado. Un error ICMP asociado a un flujo puede clasificarse como **RELATED**. Distingue limitar la concurrencia con connlimit de limitar la tasa con limit o hashlimit. La capacidad de ráfaga se recupera progresivamente según la tasa.",
+      "**NEW** indica un flujo para el que aún no se ha observado tráfico en ambas direcciones. Puede haber más de un paquete NEW. **ESTABLISHED** es un estado del seguimiento del cortafuegos y puede usarse también con UDP. RELATED se asigna a eventos que se pueden asociar a un flujo, como determinados errores ICMP o una conexión de datos de FTP reconocida por un ayudante. UNTRACKED identifica tráfico excluido expresamente del seguimiento. INVALID carece de asociación válida.",
       "Una política típica trata primero el tráfico inválido, permite respuestas válidas y admite nuevos flujos solo si se han autorizado. La marca ACK de TCP aislada no demuestra pertenencia a una conexión que el cortafuegos haya observado.",
       "~Una petición ya tiene respuesta y llega un error ICMP que el seguimiento asocia con ese flujo. ¿Se clasifica necesariamente como INVALID?|Puede clasificarse como RELATED. La asociación con una comunicación conocida aporta contexto aunque el protocolo del mensaje de error sea distinto.",
       "+Tasas, concurrencia y ráfagas",
       "**connlimit** cuenta conexiones simultáneas. connlimit-mask cambia la agrupación de direcciones por prefijo. **limit** controla la frecuencia de coincidencia de una regla. **hashlimit** mantiene contadores separados por claves como origen o destino. **recent** permite consultar actividad de direcciones dentro de una ventana temporal. La coincidencia y el veredicto elegido siguen siendo partes diferentes de la regla.",
-      "Imagina un límite con capacidad de ráfaga de 5 y reposición de 2 por segundo. Partiendo lleno, 5 eventos inmediatos consumen toda la capacidad. Tras un segundo sin eventos caben 2. Incluso esperando un minuto, el máximo acumulado sigue siendo 5. Los eventos que no coinciden siguen a las reglas restantes.",
+      "Imagina un límite con capacidad de **ráfaga** de 5 y reposición de 2 por segundo. Partiendo lleno, 5 eventos inmediatos consumen toda la capacidad. Tras un segundo sin eventos caben 2. Incluso esperando un minuto, el máximo acumulado sigue siendo 5. Los eventos que no coinciden siguen a las reglas restantes.",
       "~Un servicio admite solo 10 sesiones concurrentes por origen. ¿Equivale a 10 solicitudes por segundo?|No. Diez sesiones pueden permanecer abiertas durante minutos. Muchas solicitudes cortas pueden completarse sin superar el máximo simultáneo.",
       "+Caso completo y gestión de cambios",
-      "Supón una cadena INPUT con política DROP. Evalúa de arriba abajo sin inventar permisos para paquetes que no encajan.",
+      "Supón una cadena INPUT con **política DROP**. Evalúa de arriba abajo sin inventar permisos para paquetes que no encajan.",
       "=Orden|Condición|Acción",
       "=1|Estado INVALID.|DROP.",
       "=2|Estado ESTABLISHED o RELATED.|ACCEPT.",
       "=3|TCP nuevo al servicio HTTPS local.|ACCEPT.",
       "=4|Resto del tráfico.|LOG.",
       "Una respuesta válida se resuelve en la regla 2. Una solicitud HTTPS nueva alcanza la 3. Una conexión nueva a un servicio no previsto llega a LOG y después a la política DROP. Un paquete inválido dirigido a HTTPS cae en la primera regla.",
-      "Las reglas en memoria y la configuración persistente son distintas. iptables-save e iptables-restore permiten guardar y restaurar conjuntos. Servicios como iptables-persistent pueden aplicarlos al arrancar. Revisa IPv4 e IPv6, conserva una vía de administración segura y un plan de reversión, valida las reglas y comprueba su persistencia.",
+      "Las reglas en memoria y la **configuración persistente** son distintas. iptables-save e iptables-restore permiten guardar y restaurar conjuntos. Servicios como iptables-persistent pueden aplicarlos al arrancar. Revisa IPv4 e IPv6, conserva una vía de administración segura y un plan de reversión, valida las reglas y comprueba su persistencia.",
       "Las búsquedas simples de cadenas de texto tienen límites ante fragmentación, diferentes representaciones y cifrado. fwsnort traduce ciertas reglas de detección de Snort a filtros. Un registro puede pasar por el sistema de logging del núcleo y rsyslog. Conviene limitar avisos repetidos para evitar sobrecarga.",
       "~El paquete coincide con LOG y después no hay más reglas. La política es DROP. ¿Qué pasará?|Se registra y se descarta al llegar al final. LOG carece de veredicto terminante."
     ],
-    "goal": "Traza el recorrido de un paquete y decide qué regla se aplica según origen, destino, estado, orden y política."
+    "goal": "Traza el recorrido de un paquete y determina qué reglas del cortafuegos le afectan.",
+    "diagram": {
+      "kind": "compare",
+      "title": "El paquete visto desde el cortafuegos",
+      "items": [
+        [
+          "inbound",
+          "INPUT",
+          "Llega de la red y se entrega a un proceso del propio equipo, como su servicio SSH."
+        ],
+        [
+          "arrow",
+          "FORWARD",
+          "Llega de la red y continúa hacia otra máquina, como el servidor interno."
+        ],
+        [
+          "outbound",
+          "OUTPUT",
+          "Nace en el propio equipo, por ejemplo cuando este consulta la hora."
+        ]
+      ],
+      "result": "La cadena indica dónde se evalúa el tráfico. El veredicto depende de las reglas y la política."
+    },
+    "example": {
+      "unit": 4,
+      "title": "¿Por dónde pasa el paquete en este equipo Linux?",
+      "choices": [
+        [
+          "Llega al propio equipo",
+          "PREROUTING → INPUT",
+          "Tras entrar por una interfaz de red, la ruta indica entrega local. El proceso de destino se ejecuta en el equipo que filtra."
+        ],
+        [
+          "Atraviesa el equipo",
+          "PREROUTING → FORWARD → POSTROUTING",
+          "La ruta conduce a otra máquina. El equipo reenvía el paquete y evalúa las reglas de tránsito."
+        ],
+        [
+          "Nace en el equipo",
+          "OUTPUT → POSTROUTING",
+          "El origen es un proceso local. La respuesta a una solicitud recibida en INPUT también sigue un recorrido de salida."
+        ]
+      ]
+    }
   },
   {
     "id": 9,
@@ -852,8 +1189,9 @@ const TOPICS = [
     "sub": "Firma, certificados, SSH y Wi-Fi",
     "icon": "key",
     "lines": [
-      "?Escoge la clave según el objetivo",
-      "Ana envía un informe confidencial y firmado a Bruno. Ana **firma con su privada** y Bruno verifica con la pública de Ana. Para proteger el contenido hacia Bruno se usa la pública de Bruno en el esquema de cifrado del ejemplo. En la práctica los protocolos suelen combinar mecanismos asimétricos con cifrado simétrico autenticado.",
+      "?¿Qué comprueba Bruno al recibir un informe firmado?",
+      "Ana quiere que solo Bruno pueda leer un informe y que él sepa que lo firmó ella. Si alguien copia el documento, interesa proteger su **confidencialidad**. Si modifica una cifra o se hace pasar por Ana, entran en juego la **integridad y la autenticidad**.",
+      "En un esquema de clave pública cada persona tiene dos claves relacionadas. La privada se mantiene en secreto y la pública se puede distribuir. Primero estudiarás qué hace cada una. Después verás cómo encajan los certificados y las claves de sesión en la web, el acceso remoto y las redes wifi.",
       "+De la información a la protección",
       "Imagina que envías un texto por un canal que alguien puede observar. El **texto en claro** es la información original. Un algoritmo de cifrado y una clave lo transforman en texto cifrado. Descifrar con la clave adecuada permite recuperarlo. Codificar, por ejemplo pasar datos a Base64, solo cambia su representación y cualquiera que conozca el formato puede interpretarla.",
       "=Mecanismo|Objetivo|Pista",
@@ -861,7 +1199,7 @@ const TOPICS = [
       "=Firma|Origen, integridad y evidencia de autoría|Privada del firmante y verificación pública.",
       "=Cifrado simétrico|Proteger grandes volúmenes|AES usa bloques de 128 bits y claves de 128, 192 o 256.",
       "=Clave pública|Cifrado o establecimiento de claves según esquema|Separa material público de secreto.",
-      "El cifrado simétrico usa un secreto compartido. Es eficiente para grandes volúmenes, pero requiere que ambos extremos dispongan de la clave de forma segura. Un cifrador de bloque opera con unidades de tamaño fijo. Un cifrador de flujo procesa los datos mediante un flujo de clave. DES es un ejemplo histórico de bloque y RC4 de flujo. Para aplicaciones actuales se emplean bibliotecas y protocolos mantenidos con cifrado autenticado, como AES-GCM o ChaCha20-Poly1305.",
+      "El **cifrado simétrico** usa un secreto compartido. Es eficiente para grandes volúmenes, pero requiere que ambos extremos dispongan de la clave de forma segura. Un cifrador de bloque opera con unidades de tamaño fijo. Un cifrador de flujo procesa los datos mediante un flujo de clave. DES es un ejemplo histórico de bloque y RC4 de flujo. Para aplicaciones actuales se emplean bibliotecas y protocolos mantenidos con cifrado autenticado, como AES-GCM o ChaCha20-Poly1305.",
       "En criptografía asimétrica hay un par de claves relacionadas. La pública se puede distribuir, pero debe saberse de quién es. La privada se conserva bajo control del titular. El uso depende del esquema. RSA admite esquemas distintos de cifrado y firma, ElGamal es un ejemplo de cifrado de clave pública y la criptografía de curva elíptica reúne mecanismos como firmas y acuerdos de claves.",
       "=Objetivo|Quién realiza la operación|Quién comprueba o recupera",
       "=Confidencialidad en un esquema de clave pública|Quien envía usa la pública del destinatario.|El destinatario descifra con su privada.",
@@ -870,13 +1208,13 @@ const TOPICS = [
       "!Firmar y verificar son operaciones distintas de cifrar y descifrar. Una firma por sí sola puede dejar el mensaje legible.",
       "~Ana publica su clave y quiere recibir un informe que solo ella pueda abrir. ¿Debe el remitente cifrarlo con la pública de Ana o con su propia privada?|Para ese objetivo usa la pública de Ana en un esquema de cifrado apropiado. La privada del remitente desempeñaría otro papel si además decide firmar.",
       "+Hash, autenticación e integridad",
-      "Una función hash calcula un resumen a partir de datos de longitud variable. En un algoritmo como SHA-256 el resultado ocupa 256 bits, equivalentes a 32 bytes o 64 dígitos hexadecimales. SHA-2 incluye variantes como SHA-256 y SHA-512. SHA-3 se basa en Keccak. MD5 y SHA-1 son referencias históricas que no se deben elegir para nuevas firmas.",
-      "Un resumen comprobado contra una referencia auténtica ayuda a detectar cambios. Si un tercero puede sustituir tanto el documento como el resumen, falta una garantía de origen. Un código de autenticación de mensaje (MAC), como HMAC, emplea un secreto compartido. Aquí MAC significa código de autenticación, distinto de la dirección MAC de una tarjeta de red.",
+      "Una **función hash** calcula un resumen a partir de datos de longitud variable. En un algoritmo como SHA-256 el resultado ocupa 256 bits, equivalentes a 32 bytes o 64 dígitos hexadecimales. SHA-2 incluye variantes como SHA-256 y SHA-512. SHA-3 se basa en Keccak. MD5 y SHA-1 son referencias históricas que no se deben elegir para nuevas firmas.",
+      "Un resumen comprobado contra una referencia auténtica ayuda a detectar cambios. Si un tercero puede sustituir tanto el documento como el resumen, falta una garantía de origen. Un código de autenticación de mensaje (MAC), como **HMAC**, emplea un secreto compartido. Aquí MAC significa código de autenticación, distinto de la dirección MAC de una tarjeta de red.",
       "La firma permite comprobar integridad y origen asociado a una clave y aporta evidencia para el no repudio. El valor de esa evidencia depende de la identificación, custodia, vigencia y demás garantías. Una firma técnica y una clasificación jurídica de la firma son preguntas diferentes.",
       "~Dos departamentos conocen el mismo secreto HMAC. ¿Puede un tercero atribuir inequívocamente un mensaje a uno de ellos solo por la etiqueta?|Ambos departamentos podrían generar una etiqueta válida. Para atribuir una firma individual se necesita una clave de firma que controle su titular y un vínculo fiable con la identidad.",
       "~Firmas un informe y lo publicas en una web. ¿Puede leerlo cualquiera?|Sí, si no está cifrado o restringido. La firma permite verificar integridad y procedencia sin ocultar el contenido.",
       "+Certificados y cadena de confianza",
-      "Una infraestructura de clave pública (PKI) enlaza identidades y claves mediante certificados. La autoridad de certificación (CA) emisora firma el certificado con su clave privada. El certificado X.509 contiene la pública del titular, emisor, número de serie, periodo de validez, usos y extensiones. La privada del servicio no se reparte en el certificado.",
+      "Una infraestructura de clave pública (PKI) enlaza identidades y claves mediante **certificados**. La autoridad de certificación (CA) emisora firma el certificado con su clave privada. El certificado X.509 contiene la pública del titular, emisor, número de serie, periodo de validez, usos y extensiones. La privada del servicio no se reparte en el certificado.",
       "=Comprobación|Qué se verifica",
       "=Cadena|Que las firmas conduzcan a una raíz de confianza, normalmente mediante CA intermedias.",
       "=Tiempo y estado|Que el certificado esté vigente y se apliquen las comprobaciones de revocación previstas. CRL es una lista de revocados y OCSP consulta el estado de un certificado.",
@@ -897,8 +1235,8 @@ const TOPICS = [
       "En el primer contacto conviene verificar la huella de la clave del servidor por un canal independiente. Un cambio posterior puede ser una reinstalación legítima o un riesgo de interposición. Antes de aceptar el cambio verifica su causa.",
       "~Una persona cambia de portátil y quiere autorizar su nueva clave para entrar en un servidor. ¿Qué fichero cumple esa función en el servidor?|authorized_keys de la cuenta correspondiente. known_hosts se usa en el cliente para reconocer al servidor, que es la dirección inversa de la confianza.",
       "+Contraseñas, factores y seguridad local",
-      "Los factores clásicos son conocimiento (contraseña), posesión (dispositivo o llave) e inherencia (biometría). Dos secretos memorizados son dos pruebas del mismo factor. La autenticación multifactor combina categorías diferentes.",
-      "Protege el tránsito con TLS y el almacenamiento con una función específica de coste ajustable como Argon2id y una sal única por registro. Limita los intentos en línea, usa claves largas y exclusivas y activa un segundo factor. Ante peticiones de credenciales, verifica la identidad por un canal independiente.",
+      "Los factores clásicos son conocimiento (contraseña), posesión (dispositivo o llave) e inherencia (biometría). Dos secretos memorizados son dos pruebas del mismo factor. La **autenticación multifactor** combina categorías diferentes.",
+      "Protege el tránsito con TLS y el almacenamiento con una función específica de coste ajustable como Argon2id y una **sal única** por registro. Limita los intentos en línea, usa claves largas y exclusivas y activa un segundo factor. Ante peticiones de credenciales, verifica la identidad por un canal independiente.",
       "Una sal única evita que contraseñas iguales tengan por qué producir la misma representación almacenada. Se guarda junto a la configuración del verificador. El coste ajustable permite endurecer la comprobación según los recursos disponibles. Una clave privada de servidor, una contraseña de usuario y una clave temporal de sesión tienen ciclos de vida distintos.",
       "En formatos Unix históricos, prefijos como $1$, $5$, $6$ y $2b$ identifican respectivamente md5crypt, sha256crypt, sha512crypt y una variante de bcrypt. El prefijo indica el esquema de almacenamiento. No revela la contraseña. PAM organiza módulos para autenticación, cuentas, contraseñas y sesiones.",
       "En un incidente en línea se observan intentos contra el servicio. Conviene combinar limitación de frecuencia, alertas, MFA y recuperación segura. Si se ha expuesto la base de verificadores, los límites del servicio ya no bastan. Se debe evaluar el alcance, proteger el material, renovar credenciales afectadas y revisar reutilización. OSSEC permite monitorizar equipos y Fail2ban aplica respuestas temporales a patrones de registro. Un bloqueo masivo mal ajustado puede impedir accesos legítimos.",
@@ -907,7 +1245,7 @@ const TOPICS = [
       "La fuerza bruta alude a considerar muchas posibilidades y el término diccionario a la previsibilidad de palabras frecuentes. Ante secretos reutilizados, una filtración en un servicio puede afectar a otros. Para reducir el riesgo se combinan un gestor de contraseñas, factores adicionales y alertas de accesos anómalos. Una protección frente a intentos en línea tiene un alcance diferente al de la protección de los datos almacenados.",
       "~¿Contraseña y PIN constituyen por sí solos dos factores?|Los dos son conocimiento. Una llave física y un PIN sí combinan posesión y conocimiento.",
       "+Radio Wi-Fi, canales y calidad de señal",
-      "Una estación (STA) se asocia a un punto de acceso (AP). El SSID es el nombre de la red. El BSSID suele identificar una interfaz concreta que anuncia esa red. Varios puntos de acceso pueden compartir SSID. Ocultar el nombre o filtrar por MAC aporta un control limitado y no sustituye a la autenticación.",
+      "Una estación (STA) se asocia a un punto de acceso (AP). El **SSID** es el nombre de la red. El **BSSID** suele identificar una interfaz concreta que anuncia esa red. Varios puntos de acceso pueden compartir SSID. Ocultar el nombre o filtrar por MAC aporta un control limitado y no sustituye a la autenticación.",
       "El canal es una porción del espectro. En 2,4 GHz muchos canales se solapan. Una planificación habitual de 20 MHz usa 1, 6 y 11 para reducir solapamiento. En 5 GHz suelen existir más canales independientes. Agrupar canales en anchos de 40, 80 o 160 MHz puede aumentar la capacidad individual y reduce las opciones de reutilización. Los canales permitidos dependen del país y del equipo.",
       "=Generación|Bandas habituales|Idea clave",
       "=802.11a|5 GHz|Hasta 54 Mbit/s de tasa física nominal.",
@@ -916,7 +1254,7 @@ const TOPICS = [
       "=802.11n · Wi-Fi 4|2,4 y 5 GHz|Múltiples flujos espaciales (MIMO). Hasta 600 Mbit/s en configuraciones máximas.",
       "=802.11ac · Wi-Fi 5|5 GHz|Canales anchos y varios flujos. La tasa depende de la configuración.",
       "=802.11ax · Wi-Fi 6|2,4 y 5 GHz|Mejora la eficiencia con muchos dispositivos. Wi-Fi 6E extiende la generación a 6 GHz.",
-      "La velocidad física anunciada incluye sobrecarga y tiempo compartido. RSSI indica intensidad recibida, a menudo presentada en dBm. En esa escala, −50 dBm representa más potencia que −75 dBm. La relación señal-ruido (SNR) compara la señal con el ruido. Con −55 dBm de señal y −90 dBm de ruido resulta una diferencia de 35 dB. No hay un umbral universal de desconexión.",
+      "La velocidad física anunciada incluye sobrecarga y tiempo compartido. **RSSI** indica intensidad recibida, a menudo presentada en dBm. En esa escala, −50 dBm representa más potencia que −75 dBm. La **relación señal-ruido** (SNR) compara la señal con el ruido. Con −55 dBm de señal y −90 dBm de ruido resulta una diferencia de 35 dB. No hay un umbral universal de desconexión.",
       "~Un portátil tiene señal intensa y navegación lenta en un aula llena. ¿Hay contradicción?|La intensidad no mide ocupación, interferencia ni capacidad de salida. Revisa ruido, canales solapados, número de estaciones, retransmisiones y enlace del punto de acceso.",
       "+Evolución de la seguridad inalámbrica",
       "=Tecnología|Papel y vigencia",
@@ -925,8 +1263,8 @@ const TOPICS = [
       "=WPA2|Se asocia a AES con CCMP. Personal usa un secreto previo y Enterprise permite autenticación individual.",
       "=WPA3-Personal|Usa SAE de la familia Dragonfly y requiere protección de tramas de gestión en conexiones WPA3.",
       "=WPA3-Enterprise|Mantiene autenticación empresarial y admite un perfil de seguridad de 192 bits para entornos con requisitos elevados.",
-      "En WPA2-Personal el secreto precompartido (PSK, Pre-Shared Key) es anterior a la negociación. Con una frase de paso se deriva la clave maestra mediante PBKDF2 y el SSID. En Enterprise, 802.1X separa el solicitante, el autenticador y el servidor de autenticación, habitualmente RADIUS. EAP proporciona el marco para el método empleado. La validación del certificado del servidor es fundamental cuando el método lo usa.",
-      "WPS facilita la configuración de dispositivos, mediante métodos como botón o PIN. Es independiente del protocolo de protección del tráfico. Conviene desactivarlo si no se necesita. Wi-Fi Easy Connect o DPP facilita incorporación segura, por ejemplo mediante códigos QR, en equipos compatibles.",
+      "En **WPA2-Personal** el secreto precompartido (PSK, Pre-Shared Key) es anterior a la negociación. Con una frase de paso se deriva la clave maestra mediante PBKDF2 y el SSID. En Enterprise, **802.1X** separa el solicitante, el autenticador y el servidor de autenticación, habitualmente RADIUS. EAP proporciona el marco para el método empleado. La validación del certificado del servidor es fundamental cuando el método lo usa.",
+      "**WPS** facilita la configuración de dispositivos, mediante métodos como botón o PIN. Es independiente del protocolo de protección del tráfico. Conviene desactivarlo si no se necesita. Wi-Fi Easy Connect o DPP facilita incorporación segura, por ejemplo mediante códigos QR, en equipos compatibles.",
       "~Una facultad quiere retirar el acceso de una persona sin cambiar la contraseña de todo el alumnado. ¿Qué arquitectura encaja?|Enterprise con 802.1X y credenciales individuales permite revocar la identidad afectada. Un secreto común de Personal dificulta la baja individual.",
       "+Qué confirma el intercambio de cuatro mensajes (4-way handshake)",
       "La **PMK** (Pairwise Master Key) es el material maestro compartido por ambos extremos. La **PTK** (Pairwise Transient Key) es específica de la asociación y protege tráfico individual. La **GTK** (Group Temporal Key) se distribuye para tráfico de grupo. Los valores frescos, llamados nonces, permiten obtener claves para una asociación concreta sin enviar la contraseña por el aire.",
@@ -938,11 +1276,45 @@ const TOPICS = [
       "La PTK contiene material con funciones separadas. KCK confirma integridad del intercambio, KEK protege material de claves distribuido y TK protege los datos individuales. La clave maestra y las de tráfico tienen papeles distintos. KRACK se asocia a incidencias de reinstalación de claves y Dragonblood a problemas vinculados a Dragonfly. Mantén actualizados tanto clientes como puntos de acceso.",
       "~Dos estaciones comparten la misma red Wi-Fi. ¿Deben tener la misma clave para sus comunicaciones individuales?|Cada asociación dispone de material individual PTK. La GTK se destina al grupo. Compartir credenciales de partida no hace idénticas las claves individuales.",
       "+Protección de la red inalámbrica",
-      "Un punto de acceso no autorizado es un rogue AP. Si imita una red legítima se habla de evil twin. Verifica la identidad de la red y el certificado del servicio. PMF (802.11w) protege determinadas tramas de gestión, como las de desautenticación de una asociación protegida.",
+      "Un punto de acceso no autorizado es un **rogue AP**. Si imita una red legítima se habla de **evil twin**. Verifica la identidad de la red y el certificado del servicio. **PMF** (802.11w) protege determinadas tramas de gestión, como las de desautenticación de una asociación protegida.",
       "El alcance de PMF no incluye toda interferencia de radio ni reemplaza la actualización de los extremos. WIDS detecta anomalías inalámbricas y WIPS añade capacidades de prevención. Una revisión de cobertura y seguridad, como la organizada mediante OWISAM, inventaría redes autorizadas, cifrado, autenticación, canales y señales. Acrylic Wi-Fi es un ejemplo de analizador de redes inalámbricas.",
       "~El SSID coincide con el de la universidad y aparece un portal que solicita la contraseña. ¿Es una prueba suficiente de identidad?|No. El nombre se puede repetir. Usa el perfil institucional correcto y verifica la identidad del servidor de autenticación y del sitio. Ante una alerta, confirma por un canal independiente."
     ],
-    "goal": "Elige la clave y la operación correctas, explica qué identidad se comprueba y relaciona la protección Wi-Fi con el canal y el dispositivo."
+    "goal": "Decide qué operación protege el mensaje y qué clave permite comprobar la identidad de cada extremo.",
+    "diagram": {
+      "kind": "compare",
+      "title": "Un mensaje de Ana para Bruno",
+      "items": [
+        [
+          "pen",
+          "Firmar",
+          "Ana genera una firma con la clave privada de Ana."
+        ],
+        [
+          "check",
+          "Verificar",
+          "Bruno verifica la firma con la clave pública de Ana, una vez comprobado que le pertenece."
+        ],
+        [
+          "lock",
+          "Cifrar para Bruno",
+          "En el ejemplo de cifrado asimétrico se usa la pública de Bruno. Él descifra con su privada."
+        ]
+      ],
+      "result": "Firmar por sí solo deja el contenido legible. Para proteger los datos, los protocolos suelen combinar operaciones de clave pública y cifrado simétrico."
+    },
+    "example": {
+      "unit": 6,
+      "title": "¿Qué cambia si aumenta el ruido del canal?",
+      "kind": "signal",
+      "label": "Ruido",
+      "suffix": "dBm",
+      "min": -100,
+      "max": -55,
+      "step": 1,
+      "value": -90,
+      "description": "La señal recibida se mantiene en −55 dBm. La relación señal-ruido se expresa en dB."
+    }
   },
   {
     "id": 10,
@@ -950,17 +1322,17 @@ const TOPICS = [
     "sub": "DoS, DDoS, reflexión y mitigación",
     "icon": "pulse",
     "lines": [
-      "?Identifica el recurso que se agota",
-      "Una web puede dejar de admitir usuarios con poco tráfico si todas las conexiones disponibles están ocupadas. **Ancho de banda, memoria, CPU, procesos y conexiones** son recursos distintos. Para elegir una defensa, comprueba cuál limita el servicio.",
-      "Una denegación de servicio (DoS) pretende impedir o degradar el uso legítimo de un recurso. Una caída eléctrica o una avalancha espontánea de solicitudes pueden producir síntomas similares, pero no demuestran intencionalidad. La D adicional de DDoS indica que participan múltiples sistemas distribuidos.",
+      "?¿Por qué se bloquea una web si aún le queda ancho de banda?",
+      "Piensa en el día que abre la matrícula. Cada petición necesita espacio en la red, memoria y tiempo de procesamiento. Aunque sobren dos de esos recursos, basta con agotar un tercero para que las peticiones nuevas tengan que esperar.",
+      "Una **denegación de servicio (DoS)** busca impedir o degradar el uso legítimo. Si participan múltiples sistemas distribuidos se habla de **DDoS**. Una avalancha de visitas legítimas o una avería pueden causar síntomas parecidos. Primero localiza el límite y luego investiga la causa.",
       "+Cómo clasificar una interrupción",
       "=Eje|Distinción",
       "=Origen|DoS (Denial of Service) es denegación de servicio. DDoS (Distributed Denial of Service) añade múltiples fuentes distribuidas.",
       "=Camino|En reflexión se reciben respuestas generadas por intermediarios.",
       "=Volumen|Hay amplificación si el volumen resultante supera al inicial.",
       "=Recurso|Saturación del enlace, agotamiento de estado o sobrecarga de aplicación.",
-      "Un incidente puede cumplir varios criterios. Las denegaciones lógicas aprovechan defectos de implementación, como en los casos clásicos LAND, Teardrop o Ping of Death. Pueden bastar pocos datos para provocar un fallo. Parchear el componente corrige ese tipo de causa.",
-      "En una inundación se agota capacidad de red, transporte o aplicación. La reflexión implica intermediarios y la amplificación describe el aumento de volumen. En una botnet los agentes son equipos comprometidos y los controladores coordinan su actividad.",
+      "Un incidente puede cumplir varios criterios. Las **denegaciones lógicas** aprovechan defectos de implementación, como en los casos clásicos LAND, Teardrop o Ping of Death. Pueden bastar pocos datos para provocar un fallo. Parchear el componente corrige ese tipo de causa.",
+      "En una inundación se agota capacidad de red, transporte o aplicación. La **reflexión** implica intermediarios y la **amplificación** describe el aumento de volumen. En una botnet los agentes son equipos comprometidos y los controladores coordinan su actividad.",
       "=Ejemplo histórico|Recurso o defecto que lo caracteriza|Respuesta defensiva",
       "=Agotamiento local de procesos (fork bomb)|Se quedan sin capacidad las tablas de procesos y recursos del sistema.|Cuotas, límites por usuario o servicio y aislamiento.",
       "=Ping of Death|Gestión incorrecta de tamaños de datagrama durante el reensamblado.|Actualizar la pila y validar longitudes.",
@@ -970,14 +1342,14 @@ const TOPICS = [
       "Un incidente puede ser local o remoto, lógico o por volumen, directo o reflejado y distribuido o de origen único. Que intervenga un protocolo sin conexión no determina por sí solo si hay reflexión o amplificación.",
       "~Un único mensaje anómalo detiene un servicio antiguo con muy poco tráfico. ¿Qué distingue este caso de una inundación?|Apunta a un defecto lógico. Corregir el manejo de la entrada puede resolver la causa. Comprar más ancho de banda no corrige el defecto.",
       "+Conexiones TCP a medio abrir",
-      "Recuerda la apertura normal, llamada three-way handshake. El cliente solicita conexión con SYN, el servidor confirma y sincroniza con SYN y ACK, y el cliente completa con ACK. Hasta entonces el servidor puede mantener información temporal sobre esa apertura, también llamada half-open.",
+      "Recuerda la apertura normal, llamada **three-way handshake**. El cliente solicita conexión con SYN, el servidor confirma y sincroniza con SYN y ACK, y el cliente completa con ACK. Hasta entonces el servidor puede mantener información temporal sobre esa apertura, también llamada half-open.",
       "Una acumulación de conexiones incompletas puede impedir la entrada de usuarios legítimos. Al hablar de SYN flood el recurso de interés es la capacidad de gestionar aperturas pendientes.",
       "=Defensa|Qué hace",
       "=SYN cookies|Difiere la reserva de estado hasta validar la confirmación.",
       "=SYN cache|Utiliza entradas reducidas para las conexiones pendientes.",
       "=SYN proxy|Valida el inicio de la conexión antes de trasladarla al servicio.",
       "El servidor conserva datos de seguimiento de cada comunicación, entre ellos un bloque de control TCP (TCB) y colas de solicitudes. Las conexiones a medio abrir y las conexiones establecidas pendientes de aceptación representan etapas distintas. Mide cuántas hay, cuánto permanecen y qué porcentaje llega a completarse.",
-      "!Las SYN cookies reducen la reserva inicial de estado. No amplían el enlace de Internet ni resuelven por sí mismas un agotamiento de trabajadores HTTP. La defensa debe actuar sobre el recurso que realmente falta.",
+      "!Las **SYN cookies** reducen la reserva inicial de estado. No amplían el enlace de Internet ni resuelven por sí mismas un agotamiento de trabajadores HTTP. La defensa debe actuar sobre el recurso que realmente falta.",
       "~Se observan muchas aperturas TCP incompletas y presión en la cola del servidor. ¿Tiene sentido ampliar únicamente el ancho de banda?|La presión descrita está en el estado pendiente de conexión. Contrasta el porcentaje de aperturas completadas y la capacidad de la cola, y valora medidas de validación del establecimiento.",
       "+HTTP lento, procesamiento TLS y medio inalámbrico",
       "En HTTP, las esperas prolongadas para recibir cabeceras, recibir el cuerpo o entregar una respuesta pueden mantener ocupadas conexiones y trabajadores. Los límites de lectura, escritura y concurrencia deben admitir a clientes legítimos lentos.",
@@ -987,20 +1359,20 @@ const TOPICS = [
       "=La aplicación tarda en poder entregar la respuesta.|Slow Read.|Plazos y colas de escritura, límites de memoria y concurrencia.",
       "=El coste se concentra al establecer canales seguros.|Sobrecarga de negociación TLS.|Reutilizar sesiones cuando proceda, dimensionar terminadores TLS y limitar negociaciones costosas.",
       "=Desconexiones inalámbricas o pérdida de asociación.|Incidencia del enlace o de gestión 802.11.|Revisar señal, interferencias, eventos del AP y protección de tramas de gestión.",
-      "En un servicio con carga estable, la concurrencia media se aproxima al producto de tasa de llegadas por duración media. Con 20 solicitudes por segundo y 4 segundos de duración hay unas 80 activas. Si la duración sube a 10 segundos con la misma tasa, pasan a ser 200. Un límite de tasa puede mantenerse intacto mientras se agota la concurrencia.",
+      "En un servicio con carga estable, la **concurrencia media** se aproxima al producto de **tasa de llegadas** por **duración media**. Con 20 solicitudes por segundo y 4 segundos de duración hay unas 80 activas. Si la duración sube a 10 segundos con la misma tasa, pasan a ser 200. Un límite de tasa puede mantenerse intacto mientras se agota la concurrencia.",
       "~Un servicio tiene 150 trabajadores y la estimación pasa de 80 a 200 solicitudes simultáneas. ¿Qué métrica explica el cambio?|La duración media. A igual tasa de llegada, retener cada recurso más tiempo aumenta las solicitudes activas y puede producir colas o rechazos.",
       "+Reflexión, amplificación y sistemas distribuidos",
       "En un flujo directo la carga procede de los emisores. En la reflexión, la víctima recibe respuestas de terceros. En la amplificación aparece una diferencia de volumen. Son propiedades separadas. Un factor de volumen se calcula dividiendo bytes de respuesta por bytes de petición, siempre con las mismas unidades y punto de medida.",
       "Smurf se asocia a reflexión histórica de ICMP y Fraggle a servicios UDP. Algunas configuraciones antiguas de NTP y servicios DNS también han dado lugar a reflexiones amplificadas. La defensa coordina tres lugares. Las redes de origen validan direcciones, los servicios expuestos limitan usos indebidos y el proveedor del destino absorbe o filtra el exceso antes del enlace saturado.",
-      "Una botnet agrupa dispositivos comprometidos llamados agentes, bots o zombis. Un controlador o manejador coordina su actividad mediante un sistema de mando y control (C2). En la respuesta se distinguen incorporación de equipos comprometidos, comunicación de control y actividad coordinada. Parchar, segmentar, detectar comunicaciones anómalas y aislar equipos reduce la capacidad de esa red.",
+      "Una **botnet** agrupa dispositivos comprometidos llamados agentes, bots o zombis. Un **controlador** o manejador coordina su actividad mediante un sistema de mando y control (C2). En la respuesta se distinguen incorporación de equipos comprometidos, comunicación de control y actividad coordinada. Parchar, segmentar, detectar comunicaciones anómalas y aislar equipos reduce la capacidad de esa red.",
       "~Un proveedor observa respuestas de numerosos servidores legítimos. ¿Prueba eso que todos forman parte de una botnet?|No. Pueden actuar como reflectores. Conviene distinguir dispositivos controlados, intermediarios que responden y destino afectado.",
       "+Validación del origen y rutas asimétricas",
-      "La suplantación IP indica que la dirección declarada puede no representar al emisor real. El filtrado de origen coherente con los prefijos autorizados, asociado a BCP 38, intenta impedir que tráfico con direcciones de origen impropias atraviese el límite de la red.",
+      "La **suplantación IP** indica que la dirección declarada puede no representar al emisor real. El filtrado de origen coherente con los prefijos autorizados, asociado a **BCP 38**, intenta impedir que tráfico con direcciones de origen impropias atraviese el límite de la red.",
       "=Valor de rp_filter en Linux para IPv4|Comprobación de ruta inversa",
       "=0|Desactivada.",
       "=1 · Estricto|La mejor ruta de retorno al origen debe usar la interfaz por la que llegó el paquete.",
       "=2 · Flexible|Debe existir una ruta de retorno al origen a través de alguna interfaz.",
-      "La verificación de ruta inversa comprueba coherencia de encaminamiento y no autentica al usuario. En una red con dos proveedores la ruta de ida y vuelta puede ser diferente. El modo estricto puede rechazar comunicaciones legítimas de esa red.",
+      "La verificación de ruta inversa comprueba coherencia de encaminamiento y no autentica al usuario. En una red con dos proveedores la ruta de ida y vuelta puede ser diferente. El **modo estricto** puede rechazar comunicaciones legítimas de esa red.",
       "~Un paquete entra por la interfaz A y la mejor ruta hacia su origen sale por B. ¿Qué cambia entre los modos 1 y 2?|El modo 1 puede descartarlo por no coincidir las interfaces. El 2 acepta la comprobación si el origen es alcanzable por alguna interfaz. Los demás filtros siguen aplicándose.",
       "+Elegir una defensa según la evidencia",
       "En el enlace pueden hacer falta filtrado y coordinación con el proveedor. En transporte importan capacidad de estado y límites de conexiones. En aplicación ayudan tiempos de espera, cuotas, colas, caché y control de concurrencia. En el sistema operativo se limitan recursos por servicio. Compara los efectos con tráfico legítimo antes de endurecer límites.",
@@ -1010,12 +1382,49 @@ const TOPICS = [
       "=Estados o colas llenas|Conexiones incompletas, tasa de finalización y duración.|Protecciones de transporte, límites y capacidad de estado.",
       "=Aplicación lenta con poco tráfico|Trabajadores, base de datos, sesiones y coste de operaciones.|Cachés, tiempos máximos, cuotas y protección de funciones costosas.",
       "=Solo fallan los clientes inalámbricos|Canal, asociación y señal en cada zona.|Revisión radioeléctrica y de la seguridad del enlace.",
-      "Un centro de limpieza o scrubbing separa y reenvía tráfico legítimo. El blackholing remoto (RTBH) descarta el tráfico destinado al recurso afectado y puede sacrificar su disponibilidad para proteger al resto. QoS prioriza clases de tráfico y traffic shaping regula la salida mediante colas. El control de tasa y la gestión de prioridad persiguen objetivos diferentes.",
+      "Un centro de limpieza o **scrubbing** separa y reenvía tráfico legítimo. El **blackholing** remoto (RTBH) descarta el tráfico destinado al recurso afectado y puede sacrificar su disponibilidad para proteger al resto. **QoS** prioriza clases de tráfico y traffic shaping regula la salida mediante colas. El control de tasa y la gestión de prioridad persiguen objetivos diferentes.",
       "Distingue prevención y respuesta. Dimensionar capacidad, parchear y limitar procesos por usuario son medidas preventivas. Durante una incidencia se puede filtrar con el operador, ajustar cuotas y priorizar tráfico. Una IP compartida por NAT o proxy puede representar a muchas personas.",
       "La indisponibilidad también puede proceder de una incidencia ordinaria. Contrasta latencia, tasa de errores, carga, tráfico y cambios recientes con una línea base. Un pico aislado no demuestra intencionalidad.",
       "~Se agotan conexiones simultáneas sin superar la tasa media. ¿Qué magnitud revisarías?|Concurrencia y duración de las sesiones. Un límite de peticiones por segundo no limita por sí mismo el total de conexiones activas."
     ],
-    "goal": "Diagnostica una caída a partir de los síntomas y razona qué recurso hay que proteger y dónde situar cada defensa."
+    "goal": "Distingue una caída de servicio de un ataque y localiza el recurso que limita la capacidad.",
+    "diagram": {
+      "kind": "meters",
+      "title": "Estado de un servidor de matrícula",
+      "items": [
+        [
+          "network",
+          "Enlace",
+          "200 de 1 000 Mbit/s",
+          20
+        ],
+        [
+          "cpu",
+          "Procesador",
+          "Uso medio de CPU",
+          35
+        ],
+        [
+          "pulse",
+          "Conexiones",
+          "200 de 200 conexiones ocupadas",
+          100
+        ]
+      ],
+      "result": "En este ejemplo el servidor no admite otra conexión. Ampliar el enlace dejaría el mismo problema."
+    },
+    "example": {
+      "unit": 3,
+      "title": "¿Cuántas peticiones estarían activas a la vez?",
+      "kind": "workers",
+      "label": "Duración media",
+      "suffix": "s",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "value": 4,
+      "description": "Llegan 20 peticiones por segundo. El servidor dispone de 150 trabajadores y cada petición activa necesita uno."
+    }
   },
   {
     "id": 11,
@@ -1023,11 +1432,12 @@ const TOPICS = [
     "sub": "Servicios, registros, procesos y monitorización",
     "icon": "server",
     "lines": [
-      "?Del paquete al incidente",
-      "Si un servicio deja de responder, distingue primero la dirección de la máquina, el proceso al que se dirige el tráfico y el protocolo que ambos extremos esperan. Para saber qué ocurrió después tendrás que **relacionar evidencias en el tiempo**.",
+      "?¿Qué ocurrió cuando dejó de responder el servidor?",
+      "Una usuaria comunica que a las diez no pudo abrir el portal. El equipo de red dice que la máquina estaba conectada. Ambas cosas pueden ser ciertas. Para recibir peticiones tiene que haber un programa escuchando en el **puerto** adecuado y la comunicación debe poder llegar hasta él.",
+      "Este tema reúne transporte, servicios y administración. Aprenderás a leer los **registros**, mensajes que dejan los sistemas sobre su actividad, y a relacionarlos mediante la hora, el equipo y el proceso. Así podrás distinguir qué sabes con certeza y qué explicación falta por comprobar.",
       "+Direcciones y prefijos",
       "Una dirección IP identifica una interfaz en un contexto de red. IPv4 tiene 32 bits escritos como cuatro octetos decimales. IPv6 tiene 128 bits en ocho grupos hexadecimales. Se pueden omitir los ceros iniciales de cada grupo y comprimir una sola secuencia de grupos nulos con dos puntos dobles. 127.0.0.1 y ::1 representan al propio equipo (loopback).",
-      "En notación **CIDR**, /n indica cuántos bits iniciales pertenecen al prefijo. En 192.0.2.130/26 la máscara es 255.255.255.192. Quedan seis bits y por tanto 64 combinaciones. Los bloques del último octeto empiezan en 0, 64, 128 y 192. La dirección cae en el tercero, con red 192.0.2.128, difusión 192.0.2.191 y direcciones ordinarias de host de la 129 a la 190. La regla de restar dos tiene excepciones como los enlaces /31. IPv6 carece de broadcast.",
+      "En notación **CIDR**, /n indica cuántos bits iniciales pertenecen al prefijo. En 192.0.2.130/26 la máscara es 255.255.255.192. Quedan seis bits y por tanto 64 combinaciones. Los bloques del último octeto empiezan en 0, 64, 128 y 192. La dirección cae en el tercero, con red 192.0.2.128, **difusión** 192.0.2.191 y direcciones ordinarias de host de la 129 a la 190. La regla de restar dos tiene excepciones como los enlaces /31. IPv6 carece de broadcast.",
       "La cabecera IPv4 contiene versión, longitud de cabecera y total, información de fragmentación, TTL, protocolo, suma de cabecera y direcciones, entre otros campos. Cada router reduce el **TTL**. En IPv6 la cabecera básica mide 40 bytes, con longitud de carga, siguiente cabecera y límite de saltos (Hop Limit). La fragmentación se reserva al origen.",
       "**ICMP** informa de errores y condiciones de red. En ICMPv4 Echo Request es tipo 8 y Echo Reply tipo 0. Destino inalcanzable es tipo 3 y tiempo excedido, tipo 11. ICMPv6 tiene sus propios tipos y también participa en el descubrimiento de vecinos. Un servidor puede prestar servicio aunque no conteste al eco.",
       "~¿Pertenecen 192.0.2.145 y 192.0.2.193 a la misma subred /26?|No. La primera dirección está en el bloque 128–191 y la segunda en 192–255. Para comunicarlas se necesita encaminamiento.",
@@ -1072,11 +1482,11 @@ const TOPICS = [
       "~Un inventario indica TCP 443 y UDP 443 en la misma IP. ¿Hay un conflicto de puertos?|Son transportes distintos. Es compatible con ofrecer HTTPS sobre TCP y HTTP/3 sobre QUIC. El inventario debe confirmar los servicios reales.",
       "+Registros y servicios",
       "En syslog los valores menores indican más gravedad. **0 Emergency · 1 Alert · 2 Critical · 3 Error · 4 Warning · 5 Notice · 6 Informational · 7 Debug**. La instalación o facility clasifica origen y es distinta de la severidad. Para correlacionar máquinas, sincroniza relojes y zonas horarias.",
-      "**Syslog** separa la aplicación que genera el evento, el posible retransmisor y el colector. El campo PRI combina los códigos mediante 8 × facility + gravedad. Al dividir PRI entre 8, el cociente entero da la categoría y el resto da la gravedad. Una política que conserva Warning y eventos más graves recoge los niveles 0 a 4.",
+      "**Syslog** separa la aplicación que genera el evento, el posible retransmisor y el colector. El **campo PRI** combina los códigos mediante 8 × facility + gravedad. Al dividir PRI entre 8, el cociente entero da la categoría y el resto da la gravedad. Una política que conserva Warning y eventos más graves recoge los niveles 0 a 4.",
       "El transporte clásico por UDP puede perder mensajes y carece de protección propia. Para centralizar con garantías se puede usar syslog sobre TLS, normalmente en el 6514 TCP, con validación de los extremos. **rsyslog** puede filtrar, guardar o reenviar eventos. Conserva hora con zona, origen, aplicación, identificador y mensaje. Limita accesos, rotación y retención, y protege la integridad de las copias.",
       "**NTP** sincroniza la hora de los equipos. Aun con relojes sincronizados, compara las fechas en una referencia común como UTC. Distingue la hora del suceso de la hora de llegada al colector, que puede incluir retrasos.",
       "En systemd una unidad describe un recurso, por ejemplo un servicio. Su estado de ejecución (activo o inactivo) y su habilitación al arranque son independientes. Una unidad habilitada puede haber fallado. Una deshabilitada puede activarse como dependencia.",
-      "En systemd una unidad disabled puede iniciarse manualmente. Una masked no se puede activar mientras persista el enmascarado.",
+      "En systemd una unidad **disabled** puede iniciarse manualmente. Una **masked** no se puede activar mientras persista el enmascarado.",
       "~Un evento tiene PRI 34. ¿Es más grave que Warning?|34 dividido entre 8 da 4 y resto 2. La categoría es 4 y la gravedad 2, Critical, más urgente que Warning (4).",
       "~¿Qué evento atenderías antes entre CRIT y WARNING?|CRIT equivale a 2 y WARNING a 4. En syslog el número más bajo es más grave.",
       "+Reconstrucción de actividad",
@@ -1113,6 +1523,40 @@ const TOPICS = [
       "=TGB, TMGB y TBB|En la puesta a tierra de telecomunicaciones, barra secundaria, barra principal y conductor troncal que las une.",
       "~El domingo se hace una copia completa y de lunes a miércoles una copia diaria. ¿Qué necesitas para recuperar el estado del miércoles?|Si son incrementales encadenadas, restaura domingo, lunes, martes y miércoles en orden. Si son diferenciales respecto del domingo, basta la completa del domingo y la diferencial del miércoles. Comprueba el resultado antes de reabrir el servicio."
     ],
-    "goal": "Interpreta una conexión, asocia puertos a servicios y reconstruye un incidente con registros de varias máquinas."
+    "goal": "Relaciona direcciones, servicios y registros para reconstruir un incidente paso a paso.",
+    "diagram": {
+      "kind": "log",
+      "title": "Tres registros en la misma zona horaria",
+      "items": [
+        [
+          "09:59:54",
+          "Servidor",
+          "El servicio web se detiene."
+        ],
+        [
+          "10:00:02",
+          "Cortafuegos",
+          "Se permite tráfico TCP hacia el puerto 443 del servidor."
+        ],
+        [
+          "10:00:03",
+          "Monitor",
+          "La comprobación de HTTPS falla."
+        ]
+      ],
+      "result": "Permitir tráfico en el cortafuegos no garantiza que haya un servicio escuchando. Comprueba el proceso y el motivo de la parada."
+    },
+    "example": {
+      "unit": 4,
+      "title": "¿Qué gravedad codifica un mensaje de syslog?",
+      "kind": "priority",
+      "label": "Valor PRI",
+      "suffix": "",
+      "min": 0,
+      "max": 191,
+      "step": 1,
+      "value": 35,
+      "description": "El cociente entero de PRI entre 8 indica la categoría. El resto indica la gravedad."
+    }
   }
 ];

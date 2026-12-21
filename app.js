@@ -10,8 +10,10 @@ const units=TOPICS.flatMap(t=>{
    const n=list.length+1;
    list.push({topic:t.id,n,key:t.id+'.'+n,title:line.slice(1),path:'#apuntes/'+t.id+'/'+n,body:''});
   }
-  if(list.length)list.at(-1).body+=' '+cleanText(line);
+  if(list.length)list.at(-1).body+=' '+cleanText(line.replaceAll('**',''));
  }
+ const ex=t.example;
+ list[ex.unit-1].body+=' '+cleanText([ex.title,ex.description,...(ex.choices||[]).flat()].join(' '));
  return list;
 });
 function cleanText(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -437,7 +439,7 @@ function search(){
  const update=()=>{
   const text=$('#global').value.trim(),id=text.toUpperCase();
   const qs=text?QUESTIONS.filter(q=>byId[id]?id===q.id:matches(searchIndex[q.id],text)):[];
-  const chapters=TOPICS.filter(t=>matches(clean([t.name,t.sub,t.goal,...t.lines.slice(0,t.lines.findIndex(l=>l.startsWith('+')))].join(' ')),text));
+  const chapters=TOPICS.filter(t=>matches(clean([t.name,t.sub,t.goal,t.diagram.title,t.diagram.result,...t.diagram.items.flatMap(row=>row.slice(1)),...t.lines.slice(0,t.lines.findIndex(l=>l.startsWith('+')))].join(' ').replaceAll('**','')),text));
   const parts=text?units.filter(u=>u.key===text||matches(u.body,text)).sort((a,b)=>Number(matches(clean(b.title),text))-Number(matches(clean(a.title),text))):[];
   $('#hits').innerHTML=chapters.map(t=>`<a href="#apuntes/${t.id}" class="line">${icon(t.icon)}${t.name}<em>Apuntes</em></a>`).join('')+
    parts.slice(0,12).map(u=>`<a href="${u.path}" class="line">${icon('book',17)}${u.key} · ${u.title}<em>${topics[u.topic].name}</em></a>`).join('')+qs.slice(0,12).map(q=>`<a href="#banco/${q.id}" class="line">${icon('clip',17)}${q.q}</a>`).join('')||empty('No hay coincidencias.');
@@ -466,12 +468,72 @@ function unitFooter(u){
  return `<div class="unitFooter"><label><input type="checkbox" data-read="${u.key}" ${studied(u)?'checked':''}>Estudiado</label>
  ${button('unitTest','Practicar · '+size+icon('right',14),'textLink',u.key,'aria-label="Practicar apartado '+u.key+', '+questionCount(size)+'"')}</div>`;
 }
+// Los ejemplos cambian solo la explicación visible. No afectan al historial de test.
+const emphasis=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+function introduction(t){
+ const {kind,title,items,result}=t.diagram;
+ const [heading,...paragraphs]=t.lines.slice(0,t.lines.findIndex(l=>l.startsWith('+')));
+ const rows=items.map(([symbol,name,detail,value])=>`<li>
+  <span class="sketchSymbol">${kind==='log'?symbol:icon(symbol,20)}</span>
+  <div><b>${name}${value==null?'':' · '+value+' %'}</b>
+   ${value==null?'':`<div class="loadMeter" aria-hidden="true"><i style="width:${value}%"></i></div>`}
+   <span>${detail}</span></div></li>`).join('');
+ return `<section class="lead">
+  <div><h2>${heading.slice(1)}</h2>${paragraphs.map(paragraph).join('')}</div>
+  <figure class="sketch ${kind}"><figcaption>${title}</figcaption>
+   <ol>${rows}</ol><div class="finding">${icon('bulb',18)}<span>${result}</span></div>
+  </figure>
+ </section>`;
+}
+function paragraph(line){
+ if(line[0]==='!')return `<aside class="tip">${icon('info',19)}<div>${emphasis(line.slice(1))}</div></aside>`;
+ return '<p>'+emphasis(line)+'</p>';
+}
+const exampleMath={
+ mirror:n=>{
+  const sum=700+n;
+  const note=sum>1000?'Faltan '+(sum-1000)+' Mbit/s de capacidad. Podrían perderse tramas en la copia.':
+   sum===1000?'Justo al límite. Cualquier sobrecarga adicional podría causar pérdidas.':'Quedan '+(1000-sum)+' Mbit/s de margen en la salida del sensor.';
+  return ['700 + '+n+' = '+sum+' Mbit/s',note];
+ },
+ signal:n=>['−55 − ('+n+') = '+(-55-n)+' dB','Cuanto más se acerca el ruido a la potencia de la señal, menor es la diferencia. La intensidad de la señal por sí sola no indica la calidad.'],
+ workers:n=>{
+  const needed=n*20;
+  const note=needed>150?'La demanda supera la capacidad en '+(needed-150)+'. Sin recursos adicionales podrían formarse colas o rechazarse solicitudes.':
+   'La demanda media cabe en los 150 trabajadores, con un margen de '+(150-needed)+' para absorber variaciones.';
+  return ['20 × '+n+' = '+needed+' peticiones simultáneas estimadas',note];
+ },
+ priority:n=>{
+  const level=n%8,group=Math.floor(n/8);
+  const names=['Emergency','Alert','Critical','Error','Warning','Notice','Informational','Debug'];
+  return [n+' = 8 × '+group+' + '+level,'Categoría '+group+' y gravedad '+level+' ('+names[level]+'). Un filtro de Warning y más graves '+(level<=4?'lo conserva.':'lo descarta.')];
+ }
+};
+const resultText=(label,explanation)=>`<b>${label}</b><span>${explanation}</span>`;
+function demonstration(ex){
+ const header=`<h4 id="exampleTitle">${icon('sliders',18)}${ex.title}</h4>`;
+ if(ex.choices){
+  const options=ex.choices.map(([label],i)=>button('scenario',label,'scenario',i,'aria-pressed="'+(i===0)+'" aria-controls="scenario-'+i+'"')).join('');
+  const answers=ex.choices.map(([label,value,note],i)=>`<div id="scenario-${i}" class="outcome" ${i?'hidden':''}><small>${label}</small>${resultText(value,note)}</div>`).join('');
+  return `<section class="example">${header}
+    <div role="group" aria-labelledby="exampleTitle" class="scenarios">${options}</div>
+    <div aria-live="polite">${answers}</div></section>`;
+ }
+ const {min,max,step,value,kind,suffix,label,description}=ex;
+ return `<section class="example">${header}
+  <div class="experiment"><div><p>${description}</p>
+   <label for="variable">${label} <b id="magnitude">${value} ${suffix}</b></label>
+   <input type="range" id="variable" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${value} ${suffix}"></div>
+  <output for="variable" class="outcome">${resultText(...exampleMath[kind](value))}</output></div>
+ </section>`;
+}
 function lesson(t){
- let html='',table=false,labels=[],unit=0;
+ let html=introduction(t),table=false,labels=[],unit=0;
  const sections=chapterUnits(t.id);
- const bold=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ let inserted=false;
  for(const line of t.lines){
-  const key=line[0],v=bold(line.slice(1));
+  const key=line[0],v=line.slice(1);
+  if(!unit&&key!=='+')continue;
   if(key!=='='&&table){html+='</tbody></table></div>';table=false}
   if(key==='='){
    const cells=v.split('|');
@@ -484,32 +546,39 @@ function lesson(t){
    if(unit)html+=unitFooter(sections[unit-1]);
    const u=sections[unit++];
    html+=`<h3 tabindex="-1" id="unit-${unit}"><span>${u.key}</span>${v}</h3>`;
-  }
-  else if(key==='?')html+='<h2>'+v+'</h2>';
-  else if(key==='!')html+='<div class="tip">'+v+'</div>';
-  else if(key==='~'){const [q,a]=v.split('|');html+='<details class="case"><summary>'+icon('zap')+q+'</summary><p>'+a+'</p></details>'}
-  else html+='<p>'+bold(line)+'</p>';
+  }else if(key==='~'){
+   if(!inserted&&unit===t.example.unit){html+=demonstration(t.example);inserted=true}
+   const [q,a]=v.split('|');
+   html+=`<details class="case"><summary>${icon('zap',18)}<span><small>Caso práctico</small>${emphasis(q)}</span></summary>
+    <p><b>Solución</b> ${emphasis(a)}</p></details>`;
+  }else html+=paragraph(line);
  }
  return html+unitFooter(sections.at(-1));
 }
 function notes(id){
  const t=topics[id];
- main.innerHTML=resume()+`<div class="study"><div class="toc"><h2>Apuntes</h2>${TOPICS.map(x=>`${x.id===1||x.id===4?'<small>'+group({t:x.id})+'</small>':''}<a ${x===t?'aria-current="page" class="current"':''} href="#apuntes/${x.id}"><span>${String(x.id).padStart(2,'0')}</span>${x.name}</a>`).join('')}</div>
- <article class="panel reader"><select id="mobileTopic" aria-label="Cambiar tema">${TOPICS.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${x.id}. ${x.name}</option>`).join('')}</select>
- <div class="between"><div class="kicker">${group({t:t.id})} <i></i> Tema ${t.id}</div>${ib('print','print','Imprimir apuntes')}</div>
+ main.innerHTML=resume()+`<article class="panel reader"><select id="mobileTopic" aria-label="Cambiar tema">${TOPICS.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${x.id}. ${x.name}</option>`).join('')}</select>
+ <div class="between"><div class="kicker">${icon(t.icon,19)} ${group({t:t.id})} <i></i> Tema ${t.id}</div>${ib('print','print','Imprimir apuntes')}</div>
  <h1>${t.name}</h1>
  <p class="objective">${t.goal}</p>
  <div class="readingBar">${readingBar(id)}</div>
  ${lesson(t)}
  <div class="between controls"><div class="actions"><a class="btn primary" href="#practica/${id}">${icon('play',16)}Test del tema</a>
  <a href="#tarjetas/${id}" class="btn">${icon('cards',16)}Tarjetas</a></div>
- ${topics[id+1]?`<a class="textLink" href="#apuntes/${id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#simulacro" class="textLink">Hacer simulacro '+icon('arrow')+'</a>'}</div></article></div>`;
+ ${topics[id+1]?`<a class="textLink" href="#apuntes/${id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#simulacro" class="textLink">Hacer simulacro '+icon('arrow')+'</a>'}</div></article>`;
  $('.reader').onchange=e=>{
   const key=e.target.dataset.read;
   if(!key)return;
   db.read=e.target.checked?[...db.read,key]:db.read.filter(k=>k!==key);
   persist();$('.readingBar').innerHTML=readingBar(id);
   if(readCount(id)===chapterUnits(id).length)notify('Tema estudiado. Ya puedes hacer el test completo.');
+ };
+ if(t.example.kind)$('#variable').oninput=e=>{
+  const v=e.target.valueAsNumber,ex=t.example;
+  const label=v+' '+ex.suffix;
+  $('#magnitude').textContent=label;
+  e.target.setAttribute('aria-valuetext',label);
+  $('.example output').innerHTML=resultText(...exampleMath[ex.kind](v));
  };
  $('#mobileTopic').onchange=e=>go('apuntes/'+e.target.value);
 }
@@ -572,6 +641,11 @@ const actions={
  reveal:(v,b)=>{const open=b.textContent==='Mostrar todo';document.querySelectorAll('.rapid details').forEach(el=>el.open=open);b.textContent=open?'Ocultar todo':'Mostrar todo'},
  theme(){db.theme=db.theme==='dark'?'light':'dark';nav();persist()},
  search,close:()=>modal.close(),tab:v=>{homeTab=+v;home();$('.switch [aria-pressed=true]').focus({preventScroll:true})},
+ scenario:(v,el)=>{
+  const box=el.closest('.example');
+  for(const btn of box.querySelectorAll('.scenario'))btn.setAttribute('aria-pressed',String(btn===el));
+  for(const panel of box.querySelectorAll('.outcome'))panel.hidden=panel.id!=='scenario-'+v;
+ },
  unitTest:key=>{
   const u=unitIndex[key];
   start(shuffled(pool(u.topic).filter(q=>q.unit===u.n)),u.key+' · '+u.title);

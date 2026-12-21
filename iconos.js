@@ -1,4 +1,13 @@
 const ICONS={
+ user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z',
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',
+ laptop:'M4 16V4h16v12M4 16h16l2 4H2Z M11 18h2',
+ inbound:'M14 4h6v16h-6M2 12h13m-5-5 5 5-5 5',
+ outbound:'M10 4H4v16h6M9 12h13m-5-5 5 5-5 5',
+ pen:'m14 6 4 4M4 20l5-1L21 7l-4-4L5 15Z M13 20h8',
+ bulb:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 3h4M10 10l2 2 2-2m-2 2v5',
+ sliders:'M3 6h5m5 0h8M3 18h8m5 0h5M8 3h5v6H8zM11 15h5v6h-5z',
+
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  play:'M6 4v16l13-8Z',target:'M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12 21 3 M17 7V3l3-2v3h3l-2 3z',
  clip:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M9 3h6v4H9z M8 12h8 M8 16h6',

@@ -16,9 +16,9 @@ La web se abre en modo oscuro por defecto. El botón de la cabecera permite camb
 
 ## Contenido
 
-Los 11 temas incluyen 93 apartados y 96 casos resueltos. Cada apartado tiene preguntas de práctica. El banco contiene 400 preguntas comentadas. Las 264 de Seguridad cubren fundamentos, auditoría y web, redes, privacidad, filtrado, criptografía y autenticación, denegación de servicio y administración. Las 136 de Legislación se reparten entre protección de datos, regulación de la IA y servicios digitales.
+Los 11 temas incluyen 99 apartados y 118 casos resueltos. Cada apartado tiene preguntas de práctica. El banco contiene 455 preguntas comentadas. Las 302 de Seguridad cubren fundamentos, auditoría y web, redes, privacidad, filtrado, criptografía y autenticación, denegación de servicio y administración. Las 153 de Legislación se reparten entre protección de datos, regulación de la IA y servicios digitales.
 
-La numeración de los temas es interna. El contenido de comercio electrónico y mercados digitales es complementario. En seguridad se estudian identificación de incidentes, interpretación de evidencias y defensas. La cobertura del examen depende de lo trabajado en clase. El simulacro reparte las preguntas entre los temas de cada bloque. La configuración inicial propone 7 preguntas jurídicas y 23 de seguridad en 30 minutos. Las respuestas en blanco valen cero. El descuento inicial por fallo es un tercio de acierto y puede modificarse.
+La numeración de los temas es interna. Los apartados de contratación, desistimiento y servicios de confianza, junto con los contenidos de mercados digitales y derechos de autor, son ampliaciones. El tema de seguridad web distingue las ediciones de 2021 y 2025 del Top 10 de OWASP y separa los riesgos de aplicaciones con modelos de lenguaje. En seguridad se estudian identificación de incidentes, interpretación de evidencias y defensas. La cobertura del examen depende de lo trabajado en clase. El simulacro reparte las preguntas entre los temas de cada bloque. La configuración inicial propone 7 preguntas jurídicas y 23 de seguridad en 30 minutos. Las respuestas en blanco valen cero. El descuento inicial por fallo es un tercio de acierto y puede modificarse.
 
 ## Progreso
 

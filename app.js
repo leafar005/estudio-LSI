@@ -24,7 +24,7 @@ const unitLink=q=>{
  return `<a class="notesLink" data-q="${q.id}" href="${u.path}">${icon('book',16)}${u.key} · ${u.title}</a>`;
 };
 const storageKey='lsi.study.1';
-const initial=()=>({version:4,theme:'dark',toc:true,marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
+const initial=()=>({version:4,theme:'dark',toc:true,full:false,read:[],marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
 let db=initial(),volatile=false;
 const validId=id=>Object.hasOwn(byId,id);
 
@@ -35,6 +35,8 @@ function restore(raw){
  // La versión 2 guardaba el modo claro incluso sin haber usado el selector.
  if(raw.version>=3&&raw.theme==='light')saved.theme='light';
  if(typeof raw.toc==='boolean')saved.toc=raw.toc;
+ if(typeof raw.full==='boolean')saved.full=raw.full;
+ if(unitIndex[raw.lastUnit])saved.lastUnit=raw.lastUnit;
  // Conserva en local las marcas de lectura de versiones anteriores.
  if(Array.isArray(raw.read))saved.read=units.filter(u=>raw.read.includes(u.key)).map(u=>u.key);
  if(Object.hasOwn(topics,raw.lastTopic))saved.lastTopic=+raw.lastTopic;
@@ -93,6 +95,31 @@ const latest=q=>db.answers[q.id]?.last;
 const failed=q=>latest(q)===false;
 const tally=arr=>{const ok=arr.filter(q=>latest(q)===true).length,bad=arr.filter(failed).length;return {ok,bad,n:arr.length,seen:ok+bad}};
 const group=q=>q.t<=3?'Legislación':'Seguridad';
+// Origen de cada pregunta. q.f guarda [tipo, fuente, número]: x salió en ese examen,
+// c es el mismo punto con otro enunciado, d está en un Daypo y r viene de una recopilación.
+const EXAMS={'2301':['Enero 2023','de enero de 2023'],'22':['2022','de 2022'],'22d':['2022','de 2022, parte de Derecho'],'1606':['Junio 2016','de junio de 2016'],'1401':['Enero 2013/14','de enero de 2013/14'],'0906':['Junio 2009','de junio de 2009'],'0106':['Junio 2001','de junio de 2001']};
+const DAYPOS={l:['Daypo Legislación 2025','de Legislación (v2025)'],s:['Daypo Seguridad 2025','de Seguridad (v2025)'],m:['Daypo Seguridad + Legislación','de Seguridad + Legislación']};
+const RECOPS={'24':'una recopilación de 2024',aud:'una recopilación de Auditoría sin fecha'};
+const from=(q,t)=>q.f.filter(f=>f[0]===t);
+const kind=q=>['x','c','d'].find(t=>from(q,t).length)||'n';
+const years=(q,t)=>[...new Set(from(q,t).map(f=>EXAMS[f[1]][0]))].map((s,i)=>i?s.toLowerCase():s).join(' y ');
+const tags=q=>[from(q,'x').length&&['x','Examen · '+years(q,'x'),'clip'],from(q,'d').length&&['d','Daypo'],!from(q,'x').length&&from(q,'c').length&&['c','Parecida a examen · '+years(q,'c')]].filter(Boolean);
+const originText=q=>tags(q).map(t=>t[1]).join(' ')||'No consta en examen';
+const originBadge=q=>(tags(q).length?tags(q):[['n','No consta en examen']]).map(([k,text,i])=>`<span class="badge origen ${k}">${i?icon(i,13):''}${text}</span>`).join('');
+const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const cites=(q,t,map,first,rest)=>listed([...new Set(from(q,t).map(f=>f[1]))].map((e,i)=>{
+ const nums=from(q,t).filter(f=>f[1]===e).map(f=>f[2]);
+ return (i?rest:first)+map[e][1]+' ('+(nums.length>1?'preguntas ':'pregunta ')+listed(nums)+')';
+}));
+function originNote(q){
+ const has=t=>from(q,t).length,out=[],r=from(q,'r')[0],bad=from(q,'d').filter(f=>f[3]);
+ if(has('x'))out.push('Salió '+cites(q,'x',EXAMS,'en el examen ','en el ')+'. El enunciado puede estar adaptado.');
+ if(has('c'))out.push('Este mismo punto cayó '+cites(q,'c',EXAMS,'en el examen ','en el ')+', con otro enunciado.');
+ if(has('d'))out.push('Está '+cites(q,'d',DAYPOS,'en el Daypo ','en el ')+'.'+(bad.length?' <b>Ojo:</b> el '+listed(bad.map(f=>DAYPOS[f[1]][1]))+' tiene ahí una respuesta errónea o confusa. La buena es la de aquí.':''));
+ if(r)out.push('Viene de '+RECOPS[r[1]]+' (pregunta '+r[2]+')'+(r[1]==='aud'?', que mezcla preguntas de examen y de práctica.':', que no indica que sea de examen.'));
+ return out.join(' ')||'Escrita para practicar. No aparece en los exámenes ni en los Daypo.';
+}
+const why=q=>`<p>${q.e}</p><p>${q.d}</p><p class="deDonde">${originNote(q)}</p>`;
 const topicIcon=t=>`<span class="tile ${t.id>3?'green':''}">${icon(t.icon,21)}</span>`;
 const bar=(n,m)=>`<div class="bar" aria-label="${n} de ${m}"><i style="width:${m?n/m*100:0}%"></i></div>`;
 const header=(h,p='')=>`<div class="heading"><h1>${h}</h1>${p?'<p>'+p+'</p>':''}</div>`;
@@ -100,7 +127,7 @@ const empty=(msg,cta='')=>`<div class="empty">${icon('book',32)}<p>${msg}</p>${c
 
 const meta={inicio:'Inicio',apuntes:'Apuntes',practica:'Test',simulacro:'Simulacro',progreso:'Mi progreso',fallos:'Repasar fallos',guardadas:'Guardadas',banco:'Banco de preguntas',tarjetas:'Tarjetas',repaso:'Repaso exprés'};
 const extras=[['progreso','stats'],['fallos','retry'],['guardadas','bookmark'],['banco','bank'],['tarjetas','cards'],['repaso','zap']];
-let route,homeTab=0,reviewFilter=false,deck,page=1,mobileToc=false,notesOrigin=null,pendingScroll=null;
+let route,reviewFilter=false,deck,page=1,mobileToc=false,notesOrigin=null,pendingScroll=null;
 const isMobileToc=()=>matchMedia('(max-width: 900px)').matches;
 const tocOpen=()=>isMobileToc()?mobileToc:db.toc;
 function nav(){
@@ -130,9 +157,8 @@ function render(){
   else setup(value==='mazo'?'':value);
  }
  if(route==='apuntes'){
-  const selected=Number(db.lastTopic>3)===homeTab?db.lastTopic:(homeTab?4:1);
-  db.lastTopic=topics[+value]?+value:selected;
-  homeTab=Number(db.lastTopic>3);persist();notes(db.lastTopic);
+  if(topics[+value])db.lastTopic=+value;
+  const u=unitIndex[db.lastTopic+'.'+unit];if(u)db.lastUnit=u.key;persist();u?unitView(u):notes(db.lastTopic);
   if(value==='todo')mountAllNotes();
  }
  if(['banco','guardadas','fallos'].includes(route))bank(value);
@@ -143,12 +169,13 @@ function render(){
  }
 
  if(route==='sesion'){reviewFilter=false;if(!db.run)return go('practica');showRun()}
- document.title=(route==='apuntes'?(value==='todo'?'Apuntes completos':topics[db.lastTopic].name):route==='inicio'?'Legislación y Seguridad Informática':meta[route]||'Sesión')+' · LSI';
+ document.title=(route==='apuntes'?(value==='todo'?'Apuntes completos':unit&&unitIndex[db.lastTopic+'.'+unit]?unitIndex[db.lastTopic+'.'+unit].title:topics[db.lastTopic].name):route==='inicio'?'Legislación y Seguridad Informática':meta[route]||'Sesión')+' · LSI';
+ const toc=$('.toc'),at=toc?.querySelector('[aria-current]');
+ if(at&&at.offsetTop>toc.clientHeight-80)toc.scrollTop=at.offsetTop-toc.clientHeight/2;
  if(volatile)main.insertAdjacentHTML('afterbegin','<p class="tip">El navegador no permite guardar el progreso. Esta sesión solo se conserva en memoria.</p>');
  const ret=route==='apuntes'?pendingScroll:null;
  pendingScroll=null;
- const target=route==='apuntes'&&/^\d+$/.test(unit)?$('#unit-'+Number(unit)):
-  route==='progreso'&&validId(unit)?$('#item-'+unit):null;
+ const target=route==='progreso'&&validId(unit)?$('#item-'+unit):null;
  const reader=ret&&Number.isFinite(ret.dy)&&Number.isFinite(ret.rw)&&$('.reader');
  if(reader&&Math.abs(reader.clientWidth-ret.rw)<40){
   const restoreScroll=()=>{if(reader.isConnected)window.scrollTo(0,Math.max(0,Math.round(reader.getBoundingClientRect().top+window.scrollY+ret.dy)))};
@@ -166,42 +193,37 @@ function resume(){
  return `<div class="resume row">${icon('time')}<div><b>${r.title} en curso</b> · ${Object.keys(r.picks).length} de ${r.ids.length} respondidas</div><a href="#sesion">Continuar ${icon('arrow',16)}</a></div>`;
 }
 
+const isRead=key=>db.read.includes(key);
+const readCount=id=>chapterUnits(id).filter(u=>isRead(u.key)).length;
+const pieces=id=>`<div class="tramos" aria-hidden="true">${chapterUnits(id).map(u=>`<i class="${isRead(u.key)?'on':''}"></i>`).join('')}</div>`;
 function home(){
+ const last=unitIndex[db.lastUnit];
  main.innerHTML=resume()+`
  <section class="cover">
  <div class="intro">
-  <div class="kicker">FIC · UDC <i></i> Curso 2026/27</div>
   <h1>Legislación y<br>Seguridad Informática</h1>
+  <p class="sub">Un concepto por pantalla, con su dibujo. El texto completo está debajo, para cuando lo necesites.</p>
   <div class="actions">
-   <a class="btn primary" href="#apuntes">${icon('book',19)}Ver apuntes</a>
+   ${last?`<a class="btn primary" href="${last.path}">${icon('book',19)}Seguir por ${last.key}</a>`:`<a class="btn primary" href="#apuntes/1/1">${icon('book',19)}Empezar</a>`}
    <a class="btn" href="#practica">${icon('clip',19)}Hacer un test</a>
   </div>
   <details class="guide"><summary>${icon('down',15)}Cómo preparar el examen</summary>
   <ol><li>Empieza por Legislación y sigue con Seguridad. Intenta resolver cada caso antes de abrir la solución.</li>
   <li>Practica por apartados y haz el test de cada tema. Si fallas, pulsa el título de la explicación para volver a la teoría.</li>
-  <li>Repasa <a href="#fallos">tus fallos</a> y termina con un <a href="#simulacro">simulacro</a>. Ajusta las condiciones a las del examen.</li></ol>
-  <a class="textLink" href="#apuntes/1">Empezar por el tema 1 ${icon('arrow',15)}</a></details>
+  <li>Repasa <a href="#fallos">tus fallos</a> y termina con un <a href="#simulacro">simulacro</a>. Ajusta las condiciones a las del examen.</li></ol></details>
  </div>
  <img src="portada.svg?v=2627" class="engraving" alt="" width="480" height="300">
  </section>
- <section class="syllabus" aria-labelledby="topicsTitle">
-  <div class="indexHead">
-   <h2 id="topicsTitle">Temario</h2>
-   <div class="switch" role="group" aria-label="Bloque del temario">${['Legislación','Seguridad'].map((name,i)=>button('tab',icon(i?'shield':'scale',17)+name,'',i,'aria-pressed="'+(i===homeTab)+'"')).join('')}</div>
-  </div>
-  <div id="rows">${TOPICS.filter(t=>(t.id>3)===!!homeTab).map(topicRow).join('')}</div>
- </section>`;
+ ${['Legislación','Seguridad'].map((name,i)=>{
+  const list=TOPICS.filter(t=>(t.id>3)===!!i),all=list.reduce((n,t)=>n+chapterUnits(t.id).length,0),done=list.reduce((n,t)=>n+readCount(t.id),0);
+  return `<section class="bloque b${i}"><div class="bloqueCab"><h2>${name}</h2><span>${done} de ${all} apartados estudiados</span></div>
+  <div class="tarjetas">${list.map(topicCard).join('')}</div></section>`;
+ }).join('')}`;
 }
-function topicRow(t){
- const qs=pool(t.id),{ok,seen}=tally(qs);
- return `<div class="chapter">
- <a href="#apuntes/${t.id}" class="openChapter">
-  <span class="num">${String(t.id).padStart(2,'0')}</span>
-  <div><h3>${t.name}</h3><small>${t.sub}</small>${seen?'<small class="done">'+ok+' aciertos de '+seen+' respondidas</small>':''}</div>
-  <span class="readLabel">${icon('book',17)}Apuntes</span>
- </a>
- <a href="#practica/${t.id}" class="topicTest" aria-label="Test de ${t.name}, ${questionCount(qs.length)} disponibles">${icon('play',15)}Test</a>
- </div>`;
+function topicCard(t){
+ const n=chapterUnits(t.id).length,{ok,seen}=tally(pool(t.id));
+ return `<article class="tema"><a href="#apuntes/${t.id}" class="temaVer"><span class="temaIcono">${icon(t.icon,30)}</span><h3><span>${t.id}</span> ${t.name}</h3><p>${t.goal}</p></a>
+ ${pieces(t.id)}<div class="temaPie"><small>${readCount(t.id)} de ${n}${seen?' · '+pct(ok,seen)+' % de aciertos':''}</small><a href="#practica/${t.id}" aria-label="Test de ${t.name}">Test ${icon('right',14)}</a></div></article>`;
 }
 function progress(){
  const {ok,bad,n,seen}=tally(QUESTIONS);
@@ -215,11 +237,11 @@ function pop(title,body,wide=false){
  modal.innerHTML=`<div class="between dialogHead"><h2 id="modalTitle">${title}</h2>${ib('close','close','Cerrar')}</div>${body}`;
  modal.showModal();
 }
-const states={any:'Todas',unseen:'Sin responder',wrong:'Fallos pendientes',saved:'Guardadas'};
+const states={any:'Todas',studied:'De lo que he estudiado',unseen:'Sin responder',wrong:'Fallos pendientes',saved:'Guardadas',exam:'De examen',near:'De examen y parecidas',daypo:'De Daypo'};
 const lawIds=[1,2,3],secIds=TOPICS.filter(t=>t.id>3).map(t=>t.id);
 const sameSet=(s,arr)=>s.size===arr.length&&arr.every(x=>s.has(x));
 function pool(k,state='any'){
- const inState=q=>state==='any'||(state==='wrong'&&failed(q))||(state==='saved'&&bookmarked(q.id))||(state==='unseen'&&latest(q)===undefined);
+ const inState=q=>state==='any'||(state==='studied'&&isRead(q.t+'.'+q.unit))||(state==='wrong'&&failed(q))||(state==='saved'&&bookmarked(q.id))||(state==='unseen'&&latest(q)===undefined)||(state==='exam'&&kind(q)==='x')||(state==='near'&&(from(q,'x').length||from(q,'c').length))||(state==='daypo'&&from(q,'d').length);
  if(k instanceof Set)return QUESTIONS.filter(q=>(!k.size||k.has(q.t))&&inState(q));
  return QUESTIONS.filter(q=>({mixed:true,law:q.t<4,security:q.t>3,wrong:failed(q),saved:bookmarked(q.id),unseen:latest(q)===undefined})[k]||q.t===+k);
 }
@@ -287,7 +309,7 @@ function setup(value){
  <p class="tip" id="warning" role="status" hidden></p>
  <button class="btn primary full" id="launch">${icon('play',17)}${exam?'Empezar simulacro':cards?'Abrir mazo':'Empezar test'}</button>
  </form></section>
- <div class="actions shortcuts">${cards?`<a href="#tarjetas/wrong">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#tarjetas/saved">${icon('bookmark',16)}Guardadas (${db.marks.length})</a>`:`<a href="#fallos">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#guardadas">${icon('bookmark',16)}Guardadas (${db.marks.length})</a><a href="#banco">Banco de preguntas ${icon('right',14)}</a>`}</div>
+ <div class="actions shortcuts">${cards?`<a href="#tarjetas/wrong">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#tarjetas/saved">${icon('bookmark',16)}Guardadas (${db.marks.length})</a>`:`<a href="#fallos">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#guardadas">${icon('bookmark',16)}Guardadas (${db.marks.length})</a><a href="#banco/exam">${icon('clip',16)}De examen (${pool('mixed').filter(q=>kind(q)==='x').length})</a><a href="#banco/daypo">${icon('grad',16)}Daypo (${pool('mixed').filter(q=>from(q,'d').length).length})</a><a href="#banco">Banco de preguntas ${icon('right',14)}</a>${button('tags',icon('info',15)+'Etiquetas','textLink')}`}</div>
  </div>`;
  const syncTopics=()=>{
   if(exam)return;
@@ -311,7 +333,7 @@ function setup(value){
    $('#amount').max=Math.max(1,total);$('#amount').disabled=$('#all').checked;
    if($('#all').checked)$('#amount').value=total;
    else if(size>total)$('#amount').value=Math.max(1,total);
-   if(!total)error='No hay preguntas en esta selección. Elige otra para continuar.';
+   if(!total)error=state==='studied'?'Aún no has marcado apartados como estudiados en esta selección. Hazlo al final de cada apartado.':'No hay preguntas en esta selección. Elige otra para continuar.';
   }
   $('#warning').textContent=error;$('#warning').hidden=!error;$('#launch').disabled=!!error;
  };
@@ -397,7 +419,7 @@ function choose(index){
 }
 function explanation(q,choice){
  const state=choice===undefined?'Solución':choice===q.a?'Respuesta correcta':'Respuesta incorrecta';
- return `<div id="feedback" aria-live="polite" class="explain ${choice!==undefined&&choice!==q.a?'error':''}"><b>${state}</b><p>${q.e}</p>${unitLink(q)}</div>`;
+ return `<div id="feedback" aria-live="polite" class="explain ${choice!==undefined&&choice!==q.a?'error':''}"><b>${state}</b>${why(q)}${unitLink(q)}</div>`;
 }
 function showRun(){
  const r=db.run;if(!r)return;
@@ -405,7 +427,7 @@ function showRun(){
  const exam=r.mode==='simulacro',num=Object.keys(r.picks).length,n=r.ids.length,q=byId[r.ids[r.i]],pick=r.picks[q.id],checked=!exam&&pick!==undefined;
  main.innerHTML=`<div class="between sessionTitle"><a class="textLink" href="${r.returnTo?.url||'#inicio'}" ${r.returnTo?'data-return="1"':''}>${icon('left')} Guardar y salir</a><span>${r.title}</span><b class="row">${icon('time',17)}<span id="timer"></span></b></div>
  <div class="session"><section class="panel pad">
- <div class="between"><div class="actions">${badge(group(q),q.t>3?'green':'')}${badge(topics[q.t].name)}</div>${mark(q)}</div>
+ <div class="between"><div class="actions">${badge(group(q),q.t>3?'green':'')}${badge(topics[q.t].name)}${originBadge(q)}</div>${mark(q)}</div>
  <h2 class="question"><span>${r.i+1}.</span> ${q.q}</h2>
  <div class="options">${r.orders[r.i].map((v,i)=>{
  const state=checked?(v===q.a?'correct':v===pick?'incorrect':''):v===pick?'selected':'';
@@ -459,9 +481,9 @@ function results(r){
 }
 function entry(q,choice,n){
  const status=n?(choice===undefined?badge('En blanco'):choice===q.a?badge('Acierto','green'):badge('Fallo','red')):'';
- return `<article class="panel item" id="item-${q.id}" tabindex="-1"><div class="between"><div class="actions">${status}<small>${topics[q.t].name}</small></div>${mark(q)}</div>
+ return `<article class="panel item" id="item-${q.id}" tabindex="-1"><div class="between"><div class="actions">${status}<small>${topics[q.t].name}</small>${originBadge(q)}</div>${mark(q)}</div>
  <details><summary>${n?n+'. ':''}${q.q}${icon('right',17)}</summary>
- <div class="choices">${(n&&reviewed.orders?reviewed.orders[n-1]:q.o.map((_,i)=>i)).map((v,i)=>`<div class="${v===q.a?'good':v===choice?'bad':''}">${'ABCDE'[i]}. ${q.o[v]}${v===q.a?' ✓':''}${choice===v?' · Tu respuesta':''}</div>`).join('')}</div><p>${q.e}</p>
+ <div class="choices">${(n&&reviewed.orders?reviewed.orders[n-1]:q.o.map((_,i)=>i)).map((v,i)=>`<div class="${v===q.a?'good':v===choice?'bad':''}">${'ABCDE'[i]}. ${q.o[v]}${v===q.a?' ✓':''}${choice===v?' · Tu respuesta':''}</div>`).join('')}</div>${why(q)}
  <div class="actions">${unitLink(q)}${button('single','Practicar pregunta','textLink',q.id)}</div></details></article>`
 }
 function startDeck(arr,returnTo=undefined){
@@ -478,8 +500,8 @@ function moveCard(step){
 function showCard(){
  const d=deck,n=d.ids.length,q=byId[d.ids[d.i]];
  main.innerHTML=`<div class="flash"><div class="between"><div class="row"><a class="textLink" href="#tarjetas">${icon('left')} Mazos</a>${d.returnTo?`<a class="textLink" href="${d.returnTo.url}" data-return="1">${icon('book',15)}Volver a los apuntes</a>`:''}</div><b>Tarjeta ${d.i+1} / ${n}</b>${mark(q)}</div>${bar(d.i+1,n)}
- <button class="panel cardFace" data-action="flip">${badge(topics[q.t].name,q.t>3?'green':'')}<h2>${d.flipped?q.o[q.a]:q.q}</h2>
- ${d.flipped?'<p>'+q.e+'</p>':''}${!d.flipped&&/siguientes|opciones|no (?:es|se|pertenece|forma|suele)|incorrecta|falsa|cuál de est|estos casos|(?:medida|mecanismo) no|ejemplo de|cuáles de/i.test(q.q)?'<span class="hints">'+q.o.map(x=>'<span>'+x+'</span>').join('')+'</span>':''}<small>${icon('retry',16)} Pulsa para girar</small></button>
+ <button class="panel cardFace" data-action="flip"><span class="actions">${badge(topics[q.t].name,q.t>3?'green':'')}${originBadge(q)}</span><h2>${d.flipped?q.o[q.a]:q.q}</h2>
+ ${d.flipped?why(q).replaceAll('<p','<span').replaceAll('</p>','</span>'):''}${!d.flipped&&/siguientes|opciones|no (?:es|se|pertenece|forma|suele)|incorrecta|falsa|cuál de est|estos casos|(?:medida|mecanismo) no|ejemplo de|cuáles de/i.test(q.q)?'<span class="hints">'+q.o.map(x=>'<span>'+x+'</span>').join('')+'</span>':''}<small>${icon('retry',16)} Pulsa para girar</small></button>
  ${d.flipped?`<div class="cardNotes">${unitLink(q)}</div>`:''}
  <div class="between controls cardNav">${button('cardMove',icon('left')+'<span>Anterior</span>','btn',-1,`aria-label="Tarjeta anterior" ${d.i===0?'disabled':''}`)}
  ${button('flip',icon('retry',16)+(d.flipped?'Ver pregunta':'Mostrar respuesta'),'btn ghost')}
@@ -487,7 +509,7 @@ function showCard(){
  <p class="minor">Usa Espacio para girar la tarjeta y las flechas para desplazarte.</p></div>`;
 }
 const filterOptions=(map,k)=>Object.entries(map).sort(([a],[b])=>a==='any'?-1:b==='any'?1:0).map(([v,l])=>`<option value="${v}" ${k===v?'selected':''}>${l}</option>`).join('');
-const searchIndex=Object.fromEntries(QUESTIONS.map(q=>[q.id,clean([q.q,...q.o,q.id,q.e,topics[q.t].name].join(' '))]));
+const searchIndex=Object.fromEntries(QUESTIONS.map(q=>[q.id,clean([q.q,...q.o,q.id,q.e,q.d,topics[q.t].name,originText(q)].join(' '))]));
 const matches=(hay,terms)=>clean(terms).trim().split(/\s+/).every(t=>hay.includes(t));
 function bank(value){
  page=1;
@@ -495,16 +517,19 @@ function bank(value){
  main.innerHTML=header(meta[route],({banco:'Abre un enunciado para consultar las opciones y la explicación.',guardadas:'Preguntas que has marcado para volver a ellas.',fallos:'Un acierto al practicar quita la pregunta de esta lista.'})[route])+
  `<div class="filters"><label class="find">${icon('search',17)}<input aria-label="Buscar en el banco" id="query" placeholder="Buscar preguntas" value="${term}"></label>
  <select aria-label="Tema" id="topicFilter">${filterOptions({any:'Todos los temas',law:'Legislación',security:'Seguridad'},topic)}${TOPICS.map(t=>`<option value="${t.id}" ${+topic===t.id?'selected':''}>${t.name}</option>`).join('')}</select>
- <select aria-label="Estado" id="status">${filterOptions({any:'Todos los estados',unseen:'Sin responder',seen:'Respondidas',saved:'Guardadas',wrong:'Falladas'},value)}</select></div>
+ <select aria-label="Estado" id="status">${filterOptions({any:'Todos los estados',unseen:'Sin responder',seen:'Respondidas',saved:'Guardadas',wrong:'Falladas'},value)}</select>
+ <select aria-label="Origen" id="originFilter">${filterOptions({any:'Todos los orígenes',exam:'De examen',near:'Parecidas a examen',daypo:'De Daypo',none:'Solo de práctica'},value)}${Object.entries(DAYPOS).map(([id,[name]])=>`<option value="${id}">${name}</option>`).join('')}${Object.entries(EXAMS).filter(([id])=>id!=='22d').map(([id,[name]])=>`<option value="${id}">Cayó en ${name.toLowerCase()}</option>`).join('')}</select></div>
+ <p class="minor leyenda">${button('tags',icon('info',15)+'Qué significa cada etiqueta','textLink')}</p>
  <div id="matches"></div>`;
  $('.filters').oninput=()=>{page=1;filterBank()};filterBank();
 }
 let list=[];
 function filterBank(){
- const t=$('#topicFilter').value,s=$('#status').value,term=$('#query').value.trim(),code=term.toUpperCase();
+ const t=$('#topicFilter').value,s=$('#status').value,o=$('#originFilter').value,term=$('#query').value.trim(),code=term.toUpperCase();
  list=QUESTIONS.filter(q=>(route!=='guardadas'||bookmarked(q.id))&&(route!=='fallos'||failed(q))&&
  (t==='any'||q.t===+t||(t==='law'&&q.t<=3)||(t==='security'&&q.t>3))&&
  (s==='any'||s==='saved'&&bookmarked(q.id)||s==='wrong'&&failed(q)||s==='unseen'&&latest(q)===undefined||s==='seen'&&latest(q)!==undefined)&&
+ (o==='any'||o==='exam'&&kind(q)==='x'||o==='near'&&kind(q)==='c'||o==='daypo'&&from(q,'d').length||o==='none'&&kind(q)==='n'||q.f.some(f=>f[0]!=='r'&&(f[0]==='d'?f[1]:f[1].replace('d',''))===o))&&
  (byId[code]?q.id===code:matches(searchIndex[q.id],term)));
  const total=Math.ceil(list.length/20);
  page=Math.max(1,Math.min(page,total));
@@ -529,13 +554,7 @@ function captureNotesPoint(url){
  const reader=$('.reader');
  return reader?{url,dy:-Math.round(reader.getBoundingClientRect().top),rw:Math.round(reader.clientWidth)}:{url};
 }
-function currentNotesUrl(id){
- let unit=0;
- for(const h of document.querySelectorAll('.reader h3[id^="unit-"]')){
-  if(h.getBoundingClientRect().top<=120)unit=+h.id.slice(5);
- }
- return '#apuntes/'+id+(unit?'/'+unit:'');
-}
+function currentNotesUrl(id){return /^#apuntes\/\d+(\/\d+)?$/.test(location.hash)?location.hash:'#apuntes/'+id}
 function rememberOrigin(link){
  if(link.dataset.return){
   pendingScroll=route==='tarjetas'?deck?.returnTo:route==='sesion'&&!db.run?.done?db.run?.returnTo:reviewed?.returnTo;
@@ -553,18 +572,6 @@ function rememberOrigin(link){
   const index=db.history.findIndex(h=>h.ended===reviewed.ended&&h.started===reviewed.started);
   if(index>=0)backTo={url:'#progreso/'+index+'/'+q,label:'Ver corrección'};
  }
-}
-function readingBar(id){
- const list=chapterUnits(id),open=tocOpen();
- const back=backTo||(db.run&&!db.run.done?{url:'#sesion',label:'Volver al test'}:null);
- return `<div class="readingNav">${button('toc',icon('panel',16)+'<span>Temas</span>','tocToggle','',`aria-expanded="${open}" aria-controls="topicNav" title="${open?'Ocultar temas':'Mostrar temas'}"`)}<details id="unitMenu"><summary>${icon('down',15)} Índice</summary>
- <div><a href="#apuntes/${id}">Inicio del tema</a>${list.map(u=>`<a href="${u.path}" data-key="${u.key}"><span>${u.key}</span>${u.title}</a>`).join('')}</div>
- </details></div>${back?`<a class="textLink" href="${back.url}">${icon('left',15)}${back.label}</a>`:`<a class="textLink" href="#practica/${id}">${icon('clip',15)}Test del tema</a>`}`;
-}
-function unitFooter(u){
- const size=pool(u.topic).filter(q=>q.unit===u.n).length;
- return `<div class="unitFooter">
- ${button('unitTest','Practicar · '+size+icon('right',14),'textLink',u.key,'aria-label="Practicar apartado '+u.key+', '+questionCount(size)+'"')}</div>`;
 }
 // Los ejemplos cambian solo la explicación visible. No afectan al historial de test.
 const emphasis=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
@@ -624,72 +631,133 @@ function demonstration(ex,forPrint=false){
   <output${forPrint?'':' for="variable"'} class="outcome">${resultText(...exampleMath[kind](value))}</output></div>
  </section>`;
 }
-function lesson(t,forPrint=false){
- let html=introduction(t),table=false,labels=[],unit=0;
+function lesson(t){
+ let html=introduction(t),table=false,unit=0,inserted=false;
  const sections=chapterUnits(t.id);
- let inserted=false;
  for(const line of t.lines){
   const key=line[0],v=line.slice(1);
   if(!unit&&key!=='+')continue;
   if(key!=='='&&table){html+='</tbody></table></div>';table=false}
   if(key==='='){
-   const cells=v.split('|');
-   if(!table)labels=cells;
-   const row='<tr>'+cells.map((x,i)=>table?
-    '<td data-label="'+(i&&labels.length>2?escapeHTML(labels[i])+' · ':'')+'">'+x+'</td>':
-    '<th scope="col">'+x+'</th>').join('')+'</tr>';
+   const row='<tr>'+v.split('|').map(x=>table?'<td>'+x+'</td>':'<th scope="col">'+x+'</th>').join('')+'</tr>';
    html+=table?row:'<div class="tableWrap"><table><thead>'+row+'</thead><tbody>';table=true;
   }else if(key==='+'){
-   if(unit&&!forPrint)html+=unitFooter(sections[unit-1]);
    const u=sections[unit++];
-   html+=forPrint?`<h3><span>${u.key}</span>${v}</h3>`:`<h3 tabindex="-1" id="unit-${unit}"><span>${u.key}</span>${v}</h3>`;
+   html+=`<h3><span>${u.key}</span>${v}</h3><p class="ideaP">${emphasis(VISUAL[u.key].i)}</p>`;
   }else if(key==='~'){
-   if(!inserted&&unit===t.example.unit){html+=demonstration(t.example,forPrint);inserted=true}
+   if(!inserted&&unit===t.example.unit){html+=demonstration(t.example,true);inserted=true}
    const [q,a]=v.split('|');
-   html+=`<details class="case"${forPrint?' open':''}><summary>${icon('zap',18)}<span><small>Caso práctico</small>${emphasis(q)}</span></summary>
-    <p><b>Solución</b> ${emphasis(a)}</p></details>`;
+   html+=`<details class="case" open><summary>${icon('zap',18)}<span><small>Caso práctico</small>${emphasis(q)}</span></summary><p><b>Solución</b> ${emphasis(a)}</p></details>`;
   }else html+=paragraph(line);
  }
- return forPrint?html:html+unitFooter(sections.at(-1));
+ return html;
 }
-function allNotesHTML(){
- const cover=`<section class="printCover"><div class="kicker">FIC · UDC <i></i> Curso 2026/27</div>
+function allNotesHTML(only){
+ const cover=only?'':`<section class="printCover">
   <h1>Legislación y Seguridad Informática</h1>
   <p class="objective">Temario completo de estudio · 11 temas</p>
-  <div class="printToc">${['Legislación','Seguridad'].map((block,i)=>`<div><h2>${block}</h2><ol>${TOPICS.filter(t=>(t.id>3)===!!i).map(t=>`<li><span>${String(t.id).padStart(2,'0')}</span><div><b>${t.name}</b><small>${t.sub}</small></div></li>`).join('')}</ol></div>`).join('')}</div></section>`;
- const chapters=TOPICS.map(t=>`<article class="panel reader printChapter">
-  <div class="kicker">${icon(t.icon,19)} ${group({t:t.id})} <i></i> Tema ${t.id}</div>
-  <h1>${t.name}</h1><p class="objective">${t.goal}</p>${lesson(t,true)}</article>`).join('');
+  <div class="printToc">${['Legislación','Seguridad'].map((block,i)=>`<div><h2>${block}</h2><ol>${TOPICS.filter(t=>(t.id>3)===!!i).map(t=>`<li><span>${t.id}</span><div><b>${t.name}</b><small>${t.sub}</small></div></li>`).join('')}</ol></div>`).join('')}</div></section>`;
+ const chapters=TOPICS.filter(t=>!only||t.id===only).map(t=>`<article class="panel reader ${only?'':'printChapter'}">
+  <div class="kicker">${icon(t.icon,19)} ${group({t:t.id})} · Tema ${t.id}</div>
+  <h1>${t.name}</h1><p class="objective">${t.goal}</p>${lesson(t)}</article>`).join('');
  return `<div id="allNotes" class="printBook">${cover}${chapters}</div>`;
 }
 let prevPrintTitle='';
-function mountAllNotes(){
+function mountAllNotes(only){
  $('#allNotes')?.remove();
- main.insertAdjacentHTML('beforeend',allNotesHTML());
+ main.insertAdjacentHTML('beforeend',allNotesHTML(only));
  main.classList.add('printingAll');
 }
-function notes(id){
- const t=topics[id];
- main.innerHTML=resume()+`<div class="study ${db.toc?'':'collapsed'} ${mobileToc?'mobileOpen':''}"><div class="tocVeil" data-action="toc"></div>
+function sidebar(id,n=0){
+ return `<div class="tocVeil" data-action="toc"></div>
  <aside class="panel toc" id="topicNav" aria-label="Temas"><div class="between tocHead"><h2>Temas</h2>${ib('toc','left','Ocultar temas','','aria-controls="topicNav"')}</div>
- ${TOPICS.map(x=>`${x.id===1||x.id===4?'<small>'+group({t:x.id})+'</small>':''}<a ${x===t?'aria-current="page" class="current"':''} href="#apuntes/${x.id}"><span>${String(x.id).padStart(2,'0')}</span>${x.name}</a>`).join('')}
- ${button('printAll',icon('print',15)+'Imprimir los 11 temas','tocPrint')}</aside>
- <article class="panel reader">
- <div class="between"><div class="kicker">${icon(t.icon,19)} ${group({t:t.id})} <i></i> Tema ${t.id}</div>${ib('print','print','Imprimir apuntes')}</div>
- <h1>${t.name}</h1>
- <p class="objective">${t.goal}</p>
- <div class="readingBar">${readingBar(id)}</div>
- ${lesson(t)}
- <div class="between controls"><div class="actions"><a class="btn primary" href="#practica/${id}">${icon('play',16)}Test del tema</a>
- <a href="#tarjetas/${id}" class="btn">${icon('cards',16)}Tarjetas</a></div>
- ${topics[id-1]||topics[id+1]?`<div class="actions topicPager">${topics[id-1]?`<a class="textLink" href="#apuntes/${id-1}">${icon('back')}Tema anterior</a>`:''}${topics[id+1]?`<a class="textLink" href="#apuntes/${id+1}">Tema siguiente ${icon('arrow')}</a>`:'<a href="#simulacro" class="textLink">Hacer simulacro '+icon('arrow')+'</a>'}</div>`:''}</div></article></div>`;
- if(t.example.kind)$('#variable').oninput=e=>{
-  const v=e.target.valueAsNumber,ex=t.example;
-  const label=v+' '+ex.suffix;
+ ${TOPICS.map(x=>`${x.id===1||x.id===4?'<small>'+group({t:x.id})+'</small>':''}<a ${x.id===id?'class="current"':''} ${x.id===id&&!n?'aria-current="page"':''} href="#apuntes/${x.id}"><span>${x.id}</span>${x.name}</a>
+ ${x.id===id?`<div class="sub">${chapterUnits(id).map(u=>`<a href="${u.path}" ${u.n===n?'aria-current="page"':''}>${u.title}${isRead(u.key)?icon('check',14):''}</a>`).join('')}</div>`:''}`).join('')}
+ ${button('printAll',icon('print',15)+'Imprimir los 11 temas','tocPrint')}</aside>`;
+}
+function topBar(id,n=0){
+ const back=backTo||(db.run&&!db.run.done?{url:'#sesion',label:'Volver al test'}:null);
+ return `<div class="lectura">${button('toc',icon('panel',18)+'<span>Temas</span>','tocToggle','',`aria-expanded="${tocOpen()}" aria-controls="topicNav"`)}
+ <nav class="puntos" aria-label="Apartados del tema">${chapterUnits(id).map(u=>`<a href="${u.path}" title="${u.key} · ${u.title}" aria-label="${u.key}, ${u.title}${isRead(u.key)?', estudiado':''}" class="${isRead(u.key)?'on':''}" ${u.n===n?'aria-current="page"':''}></a>`).join('')}</nav>
+ ${back?`<a class="textLink" href="${back.url}">${icon('left',15)}${back.label}</a>`:n?button('full',icon('book',16)+`<span>${db.full?'Ver resumido':'Ver todo el texto'}</span>`,'textLink','',`aria-pressed="${db.full}"`):ib('print','print','Imprimir apuntes')}</div>`;
+}
+const shell=(id,n,body)=>resume()+`<div class="study ${db.toc?'':'collapsed'} ${mobileToc?'mobileOpen':''}">${sidebar(id,n)}<article class="reader ${id>3?'seg':'leg'}">${topBar(id,n)}${body}</article></div>`;
+function notes(id){
+ const t=topics[id],list=chapterUnits(id),next=list.find(u=>!isRead(u.key))||list[0];
+ main.innerHTML=shell(id,0,`
+ <header class="temaCab"><span class="temaIcono">${icon(t.icon,44)}</span><div><h1>${t.name}</h1><p class="objective">${t.goal}</p></div></header>
+ <div class="actions temaBtns"><a class="btn primary" href="${next.path}">${icon('book',17)}${readCount(id)?'Seguir por '+next.key:'Empezar'}</a><a class="btn" href="#practica/${id}">${icon('clip',17)}Test del tema</a><a href="#tarjetas/${id}" class="btn">${icon('cards',17)}Tarjetas</a></div>
+ ${introduction(t)}
+ <h2 class="ideasTit">El tema en ${list.length} ideas</h2>
+ <ol class="ideas">${list.map(u=>`<li><a href="${u.path}"><span class="punto ${isRead(u.key)?'on':''}">${isRead(u.key)?icon('check',16):u.n}</span><div><b>${u.title}</b><p>${emphasis(VISUAL[u.key].i)}</p></div>${icon('right',18)}</a></li>`).join('')}</ol>
+ <div class="pasoPie">${topics[id-1]?`<a class="textLink" href="#apuntes/${id-1}">${icon('back')}${topics[id-1].name}</a>`:'<span></span>'}${topics[id+1]?`<a class="textLink" href="#apuntes/${id+1}">${topics[id+1].name} ${icon('arrow')}</a>`:'<a href="#simulacro" class="textLink">Hacer simulacro '+icon('arrow')+'</a>'}</div>`);
+}
+// Separa un párrafo largo en frases sin tocar el texto.
+function sentences(line){
+ const parts=line.split(/(?<=\.)\s+(?=(?:\*\*)?[A-ZÁÉÍÓÚÑ¿«])/);
+ if(parts.length<3||parts.some(x=>x.split('**').length%2===0))return `<p>${emphasis(line)}</p>`;
+ return `<ul class="frases">${parts.map(x=>`<li>${emphasis(x)}</li>`).join('')}</ul>`;
+}
+function unitLines(u){return topics[u.topic].lines.join('\n').split('\n+')[u.n].split('\n').slice(1)}
+let foundTerm='';
+function unitBody(u){
+ const V=VISUAL[u.key],t=topics[u.topic],out=[],cases=[];
+ let p=0,k=0,rows=[],group=[];
+ const flushRows=()=>{if(rows.length){out.push(tablaVisual(V.t[k++],rows));rows=[]}};
+ const flushGroup=()=>{if(group.length){out.push(`<div class="detalles">${group.join('')}</div>`);group=[]}};
+ for(const line of unitLines(u)){
+  const v=line.slice(1);
+  if(line[0]==='='){flushGroup();rows.push(v.split('|'));continue}
+  flushRows();
+  if(line[0]==='~'){const [q,a]=v.split('|');cases.push(`<details class="case"><summary>${icon('zap',20)}<span><small>Piénsalo antes de abrir</small>${emphasis(q)}</span></summary><p>${emphasis(a)}</p></details>`);continue}
+  if(line[0]==='!'){flushGroup();out.push(paragraph(line));continue}
+  const open=db.full||(foundTerm&&matches(clean(line.replaceAll('**','')),foundTerm));
+  group.push(`<details class="det" ${open?'open':''}><summary>${V.p[p++]}</summary><div>${sentences(line)}</div></details>`);
+ }
+ flushRows();flushGroup();foundTerm='';
+ const demo=t.example.unit===u.n?demonstration(t.example):'';
+ return `<div class="dibs">${V.v.map(dibujo).join('')}</div>${demo}${out.join('')}${cases.join('')}`;
+}
+function unitView(u){
+ const list=chapterUnits(u.topic),prev=list[u.n-2],next=list[u.n],size=pool(u.topic).filter(q=>q.unit===u.n).length;
+ main.innerHTML=shell(u.topic,u.n,`
+ <header class="apCab"><a href="#apuntes/${u.topic}">${topics[u.topic].name}</a><h1><span>${u.key}</span>${u.title}</h1><p class="idea">${emphasis(VISUAL[u.key].i)}</p></header>
+ ${unitBody(u)}
+ <section class="prueba" id="prueba"></section>
+ <div class="pasoPie">${prev?`<a class="btn ghost" href="${prev.path}">${icon('back',17)}Anterior</a>`:`<a class="btn ghost" href="#apuntes/${u.topic}">${icon('back',17)}Al tema</a>`}
+ ${button('unitTest',icon('clip',17)+'Test · '+size,'btn',u.key,`aria-label="Test del apartado, ${questionCount(size)}"`)}
+ ${button('done',icon('check',17)+(next?'Estudiado, siguiente':'Estudiado, volver al tema'),'btn primary',u.key)}
+ ${isRead(u.key)?button('undone','Quitar de estudiados','textLink quitar',u.key):''}</div>`);
+ quickCheck(u);lightRoute(0);
+ const ex=topics[u.topic].example;
+ if(ex.kind&&$('#variable'))$('#variable').oninput=e=>{
+  const v=e.target.valueAsNumber,label=v+' '+ex.suffix;
   $('#magnitude').textContent=label;
   e.target.setAttribute('aria-valuetext',label);
   $('.example output').innerHTML=resultText(...exampleMath[ex.kind](v));
  };
+}
+// Resalta en el mapa el recorrido del caso elegido.
+function lightRoute(i){
+ const box=$('[data-rutas]');if(!box)return;
+ const on=box.dataset.rutas.split('|')[i].split(' '),fig=box.closest('.dib');
+ fig.classList.add('conRuta');
+ for(const h of fig.querySelectorAll('[data-hilo]'))h.classList.toggle('activo',on.includes(h.dataset.hilo));
+}
+// Una pregunta suelta del apartado. Prioriza las falladas y las que no has visto.
+let check;
+function quickCheck(u,skip){
+ const all=pool(u.topic).filter(q=>q.unit===u.n),rest=all.filter(q=>q.id!==skip);
+ const from=rest.length?rest:all,first=from.filter(q=>latest(q)!==true);
+ const q=shuffled(first.length?first:from)[0];
+ check={u,q,order:shuffled(q.o.map((_,i)=>i)),pick:null,more:all.length>1};drawCheck();
+}
+function drawCheck(){
+ const {q,order,pick,more}=check,done=pick!==null;
+ $('#prueba').innerHTML=`<div class="between"><h2>¿Lo has pillado?</h2>${originBadge(q)}</div><p class="q">${q.q}</p><div class="options">${order.map((v,i)=>{
+  const state=!done?'':v===q.a?'correct':v===pick?'incorrect':'';
+  return button('check',`<kbd>${'ABCDE'[i]}</kbd><span>${q.o[v]}</span>${state?icon(state==='correct'?'check':'close'):''}`,'option '+state,v,done?'disabled':'');
+ }).join('')}</div>${done?`<div class="explain ${pick===q.a?'':'error'}" role="status"><b>${pick===q.a?'Correcta':'No es esa'}</b>${why(q)}</div>${more?button('another','Otra pregunta','btn'):''}`:''}`;
 }
 function stats(){
  const a=Object.values(db.answers),ok=a.reduce((n,x)=>n+x.ok,0),bad=a.reduce((n,x)=>n+x.bad,0);
@@ -710,7 +778,8 @@ function stats(){
     if(p.marks.includes(q.id))fresh.marks.push(q.id);
     if(typeof p.cards?.[q.id]==='boolean')fresh.cards[q.id]=p.cards[q.id];
    }
-   pending=()=>{db={...db,answers:fresh.answers,cards:fresh.cards,marks:fresh.marks};persist();render();notify('Progreso importado')};
+   if(Array.isArray(p.read))fresh.read=units.filter(u=>p.read.includes(u.key)).map(u=>u.key);
+   pending=()=>{db={...db,answers:fresh.answers,cards:fresh.cards,marks:fresh.marks,...(Array.isArray(p.read)?{read:fresh.read}:{})};persist();render();notify('Progreso importado')};
    pop('Importar progreso','<p>Se sustituirán las respuestas y las preguntas guardadas. El historial de sesiones se mantiene.</p>'+button('replace','Importar','btn primary'));
   }catch{notify('El archivo de progreso no es válido.')}
  };
@@ -751,21 +820,49 @@ const actions={
   if(isMobileToc()){mobileToc=!mobileToc;box.classList.toggle('mobileOpen',mobileToc)}
   else{db.toc=!db.toc;persist();box.classList.toggle('collapsed',!db.toc)}
   const open=tocOpen(),btn=$('.tocToggle');
-  if(btn){btn.setAttribute('aria-expanded',String(open));btn.title=open?'Ocultar temas':'Mostrar temas'}
+  if(btn)btn.setAttribute('aria-expanded',String(open))
  },
  rapidTab:v=>{rapidTab=+v;rapid()},
  reveal:(v,b)=>{const open=b.textContent==='Mostrar todo';document.querySelectorAll('.rapid details').forEach(el=>el.open=open);b.textContent=open?'Ocultar todo':'Mostrar todo'},
  theme(){db.theme=db.theme==='dark'?'light':'dark';nav();persist()},
- search,close:()=>modal.close(),tab:v=>{homeTab=+v;home();$('.switch [aria-pressed=true]').focus({preventScroll:true})},
+ search,close:()=>modal.close(),
  scenario:(v,el)=>{
   const box=el.closest('.example');
   for(const btn of box.querySelectorAll('.scenario'))btn.setAttribute('aria-pressed',String(btn===el));
   for(const panel of box.querySelectorAll('.outcome'))panel.hidden=panel.id!=='scenario-'+v;
+  lightRoute(+v);
+ },
+ full(){
+  db.full=!db.full;persist();
+  document.querySelectorAll('.det').forEach(d=>d.open=db.full);
+  const b=$('.lectura [data-action=full]');b.setAttribute('aria-pressed',String(db.full));b.querySelector('span').textContent=db.full?'Ver resumido':'Ver todo el texto';
+ },
+ done(key){
+  if(!isRead(key))db.read.push(key);persist();
+  const u=unitIndex[key],next=unitIndex[u.topic+'.'+(u.n+1)];
+  go((next?next.path:'#apuntes/'+u.topic).slice(1));
+ },
+ undone(key){const y=window.scrollY;db.read=db.read.filter(k=>k!==key);persist();render();window.scrollTo(0,y);notify('Apartado pendiente otra vez')},
+ check(v){check.pick=+v;record(check.q,+v);persist();drawCheck();const n=$('#prueba [data-action=another]');n?.focus({preventScroll:true})},
+ another(){quickCheck(check.u,check.q.id);$('#prueba .option').focus({preventScroll:true})},
+ tapar(v,el){
+  const box=el.closest('.cuadro'),on=box.classList.toggle('tapado');
+  el.setAttribute('aria-pressed',String(on));el.querySelector('span').textContent=on?'Destapar todo':'Tapar y repasar';
+  for(const d of box.querySelectorAll('.dato')){d.classList.remove('visto');if(on){d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Tapado. Pulsa para verlo.')}else{d.removeAttribute('tabindex');d.removeAttribute('role');d.removeAttribute('aria-label')}}
  },
  unitTest:key=>{
   const u=unitIndex[key];
   const origin=route==='apuntes'?captureNotesPoint(u.path):undefined;
   start(shuffled(pool(u.topic).filter(q=>q.unit===u.n)),u.key+' · '+u.title,false,0,0,true,origin);
+ },
+ tags(){
+  const n=t=>QUESTIONS.filter(q=>t==='n'?kind(q)==='n':t==='c'?kind(q)==='c':from(q,t).length).length;
+  pop('De dónde sale cada pregunta',`<dl class="etiquetas">
+  <dt><span class="badge origen x">${icon('clip',13)}Examen · año</span><b>${n('x')}</b></dt><dd>La pregunta salió en ese examen. El enunciado o las opciones pueden estar adaptados, porque de algunos exámenes solo queda un resumen.</dd>
+  <dt><span class="badge origen d">Daypo</span><b>${n('d')}</b></dt><dd>Está en uno de los tres Daypo de la asignatura. Sus autores dicen que recogen, en todo o en parte, preguntas de otros años, pero no indican de qué año. Si también consta en un examen, lleva las dos etiquetas.</dd>
+  <dt><span class="badge origen c">Parecida a examen · año</span><b>${n('c')}</b></dt><dd>Ese mismo punto cayó en el examen indicado, pero la pregunta está escrita de otra forma.</dd>
+  <dt><span class="badge origen n">No consta en examen</span><b>${n('n')}</b></dt><dd>Se escribió para repasar un apartado o viene de una recopilación sin fecha de examen. No aparece en los exámenes ni en los Daypo.</dd></dl>
+  <p class="minor">El examen de 2022 lo reconstruyeron alumnos de memoria. Del de junio de 2016 no hay copia: se conoce por apuntes que citan el número de cada pregunta. Los de 2001 y 2009 son de años en que la asignatura tenía otro programa.</p>`);
  },
  single:id=>start([byId[id]],'Pregunta individual'),
  filtered:()=>start(list,'Selección del banco'),
@@ -783,7 +880,7 @@ const actions={
   const t=topics[db.lastTopic];
   pop('Imprimir apuntes',`<p>Elige si quieres imprimir solo el tema actual o reunir todo el temario en un único documento.</p><div class="actions">${button('printTopic',icon('print',16)+'Tema '+t.id,'btn')}${button('printAll',icon('book',16)+'Los 11 temas','btn primary')}</div>`);
  },
- printTopic:()=>{modal.close();unfoldCases();window.print()},
+ printTopic:()=>{modal.close();mountAllNotes(db.lastTopic);window.print()},
  printAll:()=>{
   modal.close();
   prevPrintTitle=document.title;document.title='Apuntes completos · LSI';
@@ -793,19 +890,20 @@ const actions={
  reset(){
   pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
  },
- confirmReset:()=>{db={...initial(),theme:db.theme,toc:db.toc};homeTab=0;deck=null;persist();render()},
+ confirmReset:()=>{db={...initial(),theme:db.theme,toc:db.toc,full:db.full};deck=null;persist();render()},
  export(){
-  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks})],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,read:db.read})],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='LSI-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  notify('Exportadas respuestas y preguntas guardadas. El historial queda en este navegador.');
+  notify('Exportados respuestas, guardadas y apartados estudiados. El historial queda en este navegador.');
  },
  import:()=>$('#loadfile').click()
 };
+function uncover(el){el.classList.add('visto');el.removeAttribute('aria-label')}
 document.addEventListener('click',e=>{
+ const cover=e.target.closest('.tapado .dato');if(cover)return uncover(cover);
  const a=e.target.closest('a[href^="#"]');
  if(a?.hash==='#content'){e.preventDefault();main.focus();return}
- if($('#unitMenu')&&!e.target.closest('#unitMenu summary'))$('#unitMenu').open=false;
- if(a){if(mobileToc){mobileToc=false;$('.study')?.classList.remove('mobileOpen')}rememberOrigin(a);modal.close();if(a.hash===location.hash&&a.hash!=='#content')render();return}
+ if(a){if(a.closest('#hits'))foundTerm=$('#global').value.trim();if(mobileToc){mobileToc=false;$('.study')?.classList.remove('mobileOpen')}rememberOrigin(a);modal.close();if(a.hash===location.hash&&a.hash!=='#content')render();return}
  const b=e.target.closest('[data-action]');if(!b)return;
  actions[b.dataset.action]?.(b.dataset.value,b);
 });
@@ -813,10 +911,10 @@ modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundin
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&mobileToc&&!modal.open){
   mobileToc=false;$('.study')?.classList.remove('mobileOpen');
-  const btn=$('.tocToggle');if(btn){btn.setAttribute('aria-expanded','false');btn.title='Mostrar temas';btn.focus()}
+  const btn=$('.tocToggle');if(btn){btn.setAttribute('aria-expanded','false');btn.focus()}
   return;
  }
- if(e.key==='Escape'&&$('#unitMenu')?.open&&!modal.open){$('#unitMenu').open=false;$('#unitMenu summary').focus();return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.tapado .dato')){e.preventDefault();uncover(e.target);return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!modal.open)search();return}
  if(modal.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target.matches('input,select,textarea'))return;
  const r=db.run;
@@ -824,6 +922,10 @@ document.addEventListener('keydown',e=>{
   if(/^[1-5a-e]$/i.test(e.key))choose(isNaN(+e.key)?'abcde'.indexOf(e.key.toLowerCase()):+e.key-1);
   if(e.key==='ArrowRight')gotoQuestion(r.i+1);
   if(e.key==='ArrowLeft')gotoQuestion(r.i-1);
+ }
+ if(route==='apuntes'&&/^Arrow(Left|Right)$/.test(e.key)&&!e.target.closest?.('.dato')){
+  const now=/^#apuntes\/(\d+)(?:\/(\d+))?$/.exec(location.hash);
+  const to=now&&unitIndex[now[1]+'.'+(+(now[2]||0)+(e.key==='ArrowRight'?1:-1))];if(to)go(to.path.slice(1));
  }
  if(route==='tarjetas'&&$('.cardFace')){
   if(e.code==='Space'){e.preventDefault();actions.flip()}
@@ -838,7 +940,7 @@ function unfoldCases(){
   foldedCases.forEach(el=>el.open=true);
  }
 }
-window.addEventListener('beforeprint',unfoldCases);
+window.addEventListener('beforeprint',()=>{if(route==='apuntes'&&!$('#allNotes'))mountAllNotes(db.lastTopic);unfoldCases()});
 window.addEventListener('afterprint',()=>{
  foldedCases.forEach(el=>el.open=false);foldedCases=[];
  if(location.hash!=='#apuntes/todo'){$('#allNotes')?.remove();main.classList.remove('printingAll')}

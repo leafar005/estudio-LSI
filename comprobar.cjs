@@ -7,15 +7,15 @@ const assert=require('node:assert/strict');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const html=read('index.html');
 const js=read('app.js');
-const css=read('styles.css');
-const data=['preguntas','iconos','temario'].map(name=>read(name+'.js')).join('\n');
-const {QUESTIONS,TOPICS,ICONS}=vm.runInNewContext(data+'\n;({QUESTIONS,TOPICS,ICONS})');
-new vm.Script(js);
+const css=read('styles.css')+read('visual.css');
+const data=['preguntas','iconos','temario','visual'].map(name=>read(name+'.js')).join('\n');
+const {QUESTIONS,TOPICS,ICONS,VISUAL}=vm.runInNewContext(data+'\n;({QUESTIONS,TOPICS,ICONS,VISUAL})');
+new vm.Script(js);new vm.Script(read('dibujos.js'));
 // La firma enlaza al perfil del autor sin cargar recursos de terceros.
 const profileLink='<a href="https://github.com/leafar005"';
 assert(html.includes(profileLink),'Falta el enlace de autor');
 const site=[html.replace(profileLink,'<a'),js,css,data].join('\n');
-assert(!/\.pdf\b|fuentes\.js|daypo|wuolah|diapositiva|aula virtual|file:\/\/|https?:\/\/|[A-Z]:\\Users\\/i.test(site),'Dependencia externa o local en la web');
+assert(!/\.pdf\b|fuentes\.js|wuolah|diapositiva|aula virtual|file:\/\/|https?:\/\/|[A-Z]:\\Users\\/i.test(site),'Dependencia externa o local en la web');
 const files=[...site.matchAll(/(?:src="|href="|url\()([a-z0-9._-]+\.(?:js|css|woff2|svg))/gi)].map(m=>m[1]);
 for(const filename of new Set(files)){
  const bytes=fs.readFileSync(path.join(__dirname,filename));
@@ -26,7 +26,9 @@ const normal=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 assert.equal(new Set(QUESTIONS.map(x=>x.id)).size,QUESTIONS.length,'ID duplicado');
 assert.equal(new Set(QUESTIONS.map(x=>normal(x.q))).size,QUESTIONS.length,'Enunciado duplicado');
 for(const x of QUESTIONS){
- assert.deepEqual(Object.keys(x).sort(),['a','e','id','o','q','t','unit'],x.id);
+ assert.deepEqual(Object.keys(x).sort(),['a','d','e','f','id','o','q','t','unit'],x.id);
+ assert(x.d.trim().length>80&&x.d!==x.e,x.id+' sin justificación ampliada');
+ assert(x.f.every(([k,e,n])=>(k==='r'?['24','aud']:k==='d'?['l','s','m']:['x','c'].includes(k)?['2301','22','22d','1606','1401','0906','0106']:[]).includes(e)&&Number.isInteger(n)),x.id+' · Origen');
  assert(TOPICS.some(t=>t.id===x.t)&&/^[A-Z]\d+(N\d+)?$/.test(x.id),x.id);
  assert(x.q.trim()&&x.e.trim().length>25&&[4,5].includes(x.o.length),x.id);
  const units=TOPICS.find(t=>t.id===x.t).lines.filter(l=>l.startsWith('+'));
@@ -35,6 +37,9 @@ for(const x of QUESTIONS){
  assert(x.o.every(o=>o.trim())&&new Set(x.o.map(normal)).size===x.o.length,x.id);
  assert(!/Descarga carpetas|Reservados todos|1 coin|undefined|a64b0469|[<>]/i.test(JSON.stringify(x)),x.id);
 }
+// La correcta no debe delatarse por ser la opción más larga.
+const delata=QUESTIONS.filter(x=>x.o.every((o,i)=>i===x.a||o.length<x.o[x.a].length)).length;
+assert(delata/QUESTIONS.length<.4,'La correcta es la más larga en '+delata);
 for(const [i,t] of TOPICS.entries()){
  assert(t.id===i+1&&ICONS[t.icon]&&QUESTIONS.some(x=>x.t===t.id),t.name);
  assert(t.lines[0].startsWith('?')&&t.lines.at(-1).startsWith('~'),t.name);
@@ -74,6 +79,18 @@ for(const [i,t] of TOPICS.entries()){
  }
 }
 console.log(TOPICS.length,'temas y',QUESTIONS.length,'preguntas. Legislación',QUESTIONS.filter(x=>x.t<=3).length,'· Seguridad',QUESTIONS.filter(x=>x.t>3).length);
+// Cada párrafo y cada tabla de los apuntes tiene su sitio en la capa visual.
+for(const t of TOPICS)t.lines.join('\n').split('\n+').slice(1).forEach((section,i)=>{
+ const key=t.id+'.'+(i+1),v=VISUAL[key],body=section.split('\n').slice(1);
+ assert(v?.i,key+' sin idea clave');
+ assert.equal(body.filter(l=>!'=!~'.includes(l[0])).length,v.p.length,key+' · Títulos de párrafo');
+ assert.equal(body.filter((l,j)=>l[0]==='='&&body[j-1]?.[0]!=='=').length,v.t.length,key+' · Tablas');
+ assert(v.v.length+v.t.filter(x=>x[0]!=='tabla').length>0,key+' sin dibujo');
+ assert(!/[<>]/.test(JSON.stringify(v)),key);
+});
+assert.equal(Object.keys(VISUAL).length,TOPICS.flatMap(t=>t.lines).filter(l=>l.startsWith('+')).length);
 const lines=TOPICS.flatMap(t=>t.lines);
 console.log(lines.filter(l=>l.startsWith('+')).length,'apartados con práctica y',lines.filter(l=>l.startsWith('~')).length,'casos resueltos.');
+const de=k=>QUESTIONS.filter(x=>x.f.some(f=>f[0]===k)).length;
+console.log('De examen',de('x'),'· Parecidas',de('c'),'· Daypo',de('d'),'· La correcta es la más larga en',delata);
 console.log('Banco, tablas y recursos locales correctos.');

@@ -201,10 +201,25 @@ table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{p
 .reader tr:nth-child(even){background:color-mix(in srgb,var(--bg) 42%,transparent)}
 .reader .controls{border-top:1px solid var(--edge);padding-top:24px;margin-top:38px}
 [hidden]{display:none!important}
-.config{width:min(100%,600px);margin:auto}
+.config{width:min(100%,650px);margin:auto}
 .config h1{font-size:34px;margin-bottom:8px}
 .config .pad{padding:clamp(22px,3vw,40px)}
 .config p+form{margin-top:26px}
+.fieldHead{margin-bottom:9px}.fieldTitle{font-size:13px;font-weight:570}
+.scopeRow{display:flex;flex-wrap:wrap;gap:7px}
+.scopeBtn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:6px;border:1px solid var(--edge);background:var(--raised);color:var(--muted);font-size:13px;font-weight:560}
+.scopeBtn:hover{color:var(--accent);border-color:var(--accent);background:var(--hover)}
+.scopeBtn[aria-pressed=true]{background:var(--active);border-color:var(--accent);color:var(--accent)}
+.topicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 22px}
+.topicChip{display:flex;align-items:center;gap:9px;width:100%;min-height:41px;padding:8px 11px;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--muted);font-size:13px;font-weight:520;line-height:1.3;text-align:left}
+.chipNum{font:500 11.5px/1 var(--mono);color:var(--rust);flex:none}
+.topicChip span:nth-child(2){flex:1;min-width:0}
+.topicChip svg{margin-left:auto;opacity:0;color:var(--accent);transition:opacity .15s}
+.topicChip:hover{border-color:var(--accent);color:var(--text);background:var(--hover)}
+.topicChip[aria-pressed=true]{border-color:var(--accent);background:var(--active);color:var(--text);font-weight:600}
+.topicChip[aria-pressed=true] .chipNum{color:var(--accent)}
+.topicChip[aria-pressed=true] svg{opacity:1}
+.formGrid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .modes,.shortcuts{display:flex;align-items:center;justify-content:center}
 .modes{gap:25px;margin-bottom:23px}
 .modes a{padding:7px 1px;border-bottom:2px solid transparent;color:var(--muted);font-weight:550}
@@ -285,11 +300,13 @@ table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{p
  .donut{width:108px}.chart{justify-content:space-around;gap:25px}
  .shortcuts{gap:17px}.config h1{font-size:30px}
  .controls{gap:8px;flex-wrap:wrap}.config .pad{padding:19px}
+ .topicGrid{grid-template-columns:1fr;gap:7px}
+ .formGrid.three{grid-template-columns:1fr 1fr}.formGrid.three label:first-child{grid-column:span 2}
 }
 @media(max-width:440px){.cardNav button[data-action=cardMove] span{display:none}}
 @media(max-width:380px){
  :root{--gutter:12px}.tabs button{padding:0 6px}.btn{white-space:normal}.switch button{padding-inline:6px}
- .engraving{width:32%;top:18px}.brand{font-size:23px}.masthead .row{gap:0}.formGrid{grid-template-columns:1fr}
+ .engraving{width:32%;top:18px}.brand{font-size:23px}.masthead .row{gap:0}.formGrid,.formGrid.three{grid-template-columns:1fr}.formGrid.three label:first-child{grid-column:auto}
  .sessionTitle,.reader .controls,.controls .btn{font-size:12px}.controls .btn{padding-inline:8px}.filters select{font-size:11px}
 }
 @media print{

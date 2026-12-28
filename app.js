@@ -214,10 +214,24 @@ function pop(title,body,wide=false){
  modal.innerHTML=`<div class="between dialogHead"><h2 id="modalTitle">${title}</h2>${ib('close','close','Cerrar')}</div>${body}`;
  modal.showModal();
 }
-const groups={mixed:'Todo el temario',law:'Legislación',security:'Seguridad',wrong:'Fallos pendientes',saved:'Guardadas',unseen:'Sin responder'};
-const groupSelect=sel=>Object.entries(groups).map(([v,l])=>`<option value="${v}" ${sel===v?'selected':''}>${l}</option>`).join('')+'<optgroup label="Temas">'+TOPICS.map(t=>`<option value="${t.id}" ${+sel===t.id?'selected':''}>${t.id}. ${t.name}</option>`).join('')+'</optgroup>';
-function pool(k){
+const states={any:'Todas',unseen:'Sin responder',wrong:'Fallos pendientes',saved:'Guardadas'};
+const lawIds=[1,2,3],secIds=TOPICS.filter(t=>t.id>3).map(t=>t.id);
+const sameSet=(s,arr)=>s.size===arr.length&&arr.every(x=>s.has(x));
+function pool(k,state='any'){
+ const inState=q=>state==='any'||(state==='wrong'&&failed(q))||(state==='saved'&&bookmarked(q.id))||(state==='unseen'&&latest(q)===undefined);
+ if(k instanceof Set)return QUESTIONS.filter(q=>(!k.size||k.has(q.t))&&inState(q));
  return QUESTIONS.filter(q=>({mixed:true,law:q.t<4,security:q.t>3,wrong:failed(q),saved:bookmarked(q.id),unseen:latest(q)===undefined})[k]||q.t===+k);
+}
+function selectionTitle(picked,state){
+ const ids=[...picked].sort((a,b)=>a-b);
+ let base='Todo el temario';
+ if(sameSet(picked,lawIds))base='Legislación';
+ else if(sameSet(picked,secIds))base='Seguridad';
+ else if(ids.length===1)base=topics[ids[0]].name;
+ else if(ids.length>1)base='Temas '+ids.slice(0,-1).join(', ')+' y '+ids.at(-1);
+ if(state==='any')return base;
+ if(!ids.length)return states[state];
+ return base+' · '+states[state];
 }
 // Cada ronda toma una pregunta por grupo hasta agotar la selección.
 function balanced(arr,n,key){
@@ -239,18 +253,33 @@ function balanced(arr,n,key){
 }
 function setup(value){
  const exam=route==='simulacro',cards=route==='tarjetas';
- const pick=Object.hasOwn(groups,value)||Object.hasOwn(topics,value)?value:'mixed';
+ const initState=Object.hasOwn(states,value)&&value!=='any'?value:'any';
+ const picked=new Set();
+ if(value==='law')lawIds.forEach(id=>picked.add(id));
+ else if(value==='security')secIds.forEach(id=>picked.add(id));
+ else if(/^\d+(?:,\d+)*$/.test(value)){
+  value.split(',').map(Number).filter(id=>topics[id]).forEach(id=>picked.add(id));
+  if(picked.size===TOPICS.length)picked.clear();
+ }
+ let customAmount=10;
  main.innerHTML=resume()+`<div class="config">
  ${cards?header('Tarjetas de repaso','Intenta responder antes de girar cada tarjeta. Usa las flechas para avanzar o retroceder.'):
  '<div class="modes"><a href="#practica" '+(!exam?'aria-current="page"':'')+'>Práctica</a><a href="#simulacro" '+(exam?'aria-current="page"':'')+'>Simulacro</a></div>'}
  <section class="panel pad">
- ${cards?'':`<h1>${exam?'Simulacro de examen':'Test de práctica'}</h1><p>${exam?'Responde a tu ritmo y revisa la corrección al terminar.':'Después de cada respuesta verás la solución explicada.'}</p>`}
+ ${cards?'':`<h1>${exam?'Simulacro de examen':'Test de práctica'}</h1><p>${exam?'Responde a tu ritmo y revisa la corrección al terminar.':'Elige uno o varios temas. Después de cada respuesta verás la solución explicada.'}</p>`}
  <form id="settings">
- ${!exam?`<label>Contenido<select id="pick">${groupSelect(pick)}</select></label><div class="minor" id="available"></div>`:''}
- <div class="formGrid"><label>${cards?'Número de tarjetas':'Número de preguntas'}<input id="amount" type="number" min="1" value="${exam?30:10}" required></label>
+ ${!exam?`<div class="between fieldHead"><span class="fieldTitle">Contenido</span><span class="minor" id="available"></span></div>
+ <div class="scopeRow" role="group" aria-label="Bloque rápido">
+  <button type="button" class="scopeBtn" data-scope="mixed" aria-pressed="false">Todo el temario</button>
+  <button type="button" class="scopeBtn" data-scope="law" aria-pressed="false">${icon('scale',15)}Legislación</button>
+  <button type="button" class="scopeBtn" data-scope="security" aria-pressed="false">${icon('shield',15)}Seguridad</button>
+ </div>
+ <div class="topicGrid" role="group" aria-label="Temas">${TOPICS.map(t=>`<button type="button" class="topicChip" data-topic="${t.id}" aria-pressed="${picked.has(t.id)}"><span class="chipNum">${String(t.id).padStart(2,'0')}</span><span>${t.name}</span>${icon('check',15)}</button>`).join('')}</div>`:''}
+ <div class="formGrid ${!exam?'three':''}"><label>${cards?'Número de tarjetas':'Número de preguntas'}<input id="amount" type="number" min="1" value="${exam?30:10}" required></label>
  ${exam?`<label>De Legislación<input type="number" id="law" min="0" value="7" required></label>
  <label>Minutos (0 sin límite)<input type="number" id="minutes" min="0" max="480" value="30" required></label>
- <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Orden<select id="order"><option value="rand">Aleatorio</option><option value="fixed">Del banco</option></select></label>`}
+ <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Preguntas<select id="stateFilter">${Object.entries(states).map(([v,l])=>`<option value="${v}" ${initState===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Orden<select id="order"><option value="rand">Aleatorio</option><option value="fixed">Del banco</option></select></label>`}
  </div>
  ${exam?'<p id="allocation"></p><p class="minor">Ajustes orientativos. Se reparten las preguntas entre los temas de cada bloque. Cada acierto suma un punto y las omisiones valen cero. El resultado se convierte a una nota de 0 a 10.</p>':'<label class="inline"><input type="checkbox" id="all"> Incluir todas las de la selección</label>'}
  ${!cards?'<label class="inline"><input type="checkbox" id="shuffle" checked> Mezclar las opciones de respuesta</label>':''}
@@ -259,6 +288,12 @@ function setup(value){
  </form></section>
  <div class="actions shortcuts">${cards?`<a href="#tarjetas/wrong">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#tarjetas/saved">${icon('bookmark',16)}Guardadas (${db.marks.length})</a>`:`<a href="#fallos">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#guardadas">${icon('bookmark',16)}Guardadas (${db.marks.length})</a><a href="#banco">Banco de preguntas ${icon('right',14)}</a>`}</div>
  </div>`;
+ const syncTopics=()=>{
+  if(exam)return;
+  const active=k=>k==='mixed'?!picked.size:k==='law'?sameSet(picked,lawIds):sameSet(picked,secIds);
+  for(const btn of $('#settings').querySelectorAll('[data-scope]'))btn.setAttribute('aria-pressed',String(active(btn.dataset.scope)));
+  for(const btn of $('#settings').querySelectorAll('[data-topic]'))btn.setAttribute('aria-pressed',String(picked.has(+btn.dataset.topic)));
+ };
  const update=()=>{
   const size=+$('#amount').value, law=+$('#law')?.value;
   let error='';
@@ -268,34 +303,58 @@ function setup(value){
    $('#allocation').textContent=law+' de Legislación y '+Math.max(0,size-law)+' de Seguridad.';
    if(law>a||size-law>b||law>size)error='No hay suficientes preguntas para ese reparto. Hay '+a+' de Legislación y '+b+' de Seguridad.';
   }else{
-   const total=pool($('#pick').value).length;
-   $('#available').textContent=total===1?'1 pregunta disponible':questionCount(total)+' disponibles';
+   const state=$('#stateFilter').value;
+   const total=pool(picked,state).length;
+   const scopeLabel=!picked.size?'Todo el temario':sameSet(picked,lawIds)?'Legislación':sameSet(picked,secIds)?'Seguridad':picked.size===1?'1 tema':picked.size+' temas';
+   $('#available').textContent=scopeLabel+' · '+(total===1?'1 pregunta disponible':questionCount(total)+' disponibles');
    $('#amount').max=Math.max(1,total);$('#amount').disabled=$('#all').checked;
-   if($('#all').checked||size>total)$('#amount').value=total;
+   if($('#all').checked)$('#amount').value=total;
+   else if(size>total)$('#amount').value=Math.max(1,total);
    if(!total)error='No hay preguntas en esta selección. Elige otra para continuar.';
   }
   $('#warning').textContent=error;$('#warning').hidden=!error;$('#launch').disabled=!!error;
  };
- if(!exam)$('#pick').onchange=()=>{
-  $('#amount').value=10;update();
+ if(!exam)$('#settings').onclick=e=>{
+  const scope=e.target.closest('[data-scope]'),topic=e.target.closest('[data-topic]');
+  if(!scope&&!topic)return;
+  if(scope){
+   const k=scope.dataset.scope;
+   if(k==='mixed')picked.clear();
+   else if(k==='law'){if(sameSet(picked,lawIds))picked.clear();else{picked.clear();lawIds.forEach(id=>picked.add(id))}}
+   else if(k==='security'){if(sameSet(picked,secIds))picked.clear();else{picked.clear();secIds.forEach(id=>picked.add(id))}}
+  }else{
+   const id=+topic.dataset.topic;
+   if(picked.has(id))picked.delete(id);else picked.add(id);
+   if(picked.size===TOPICS.length)picked.clear();
+  }
+  if(!$('#all').checked)$('#amount').value=Math.min(customAmount,Math.max(1,pool(picked,$('#stateFilter').value).length));
+  syncTopics();update();
  };
- $('#settings').oninput=e=>{if(e.target.id==='all'&&!$('#all').checked)$('#amount').value=10;update()};update();
+ $('#settings').oninput=e=>{
+  if(e.target.id==='amount'&&+$('#amount').value>0)customAmount=+$('#amount').value;
+  if(!exam&&e.target.id==='stateFilter'&&!$('#all').checked)$('#amount').value=Math.min(customAmount,Math.max(1,pool(picked,$('#stateFilter').value).length));
+  if(e.target.id==='all'&&!$('#all').checked)$('#amount').value=customAmount;
+  update();
+ };
+ syncTopics();update();
  $('#settings').onsubmit=e=>{
   e.preventDefault();update();if($('#launch').disabled)return;
   const n=+$('#amount').value;
-  let arr;
+  let arr,sessionTitle='Simulacro',origin;
   if(exam){
    const l=+$('#law').value;
    arr=shuffled([...balanced(pool('law'),l,'t'),...balanced(pool('security'),n-l,'t')]);
   }else{
-   arr=pool($('#pick').value);
-   if($('#order').value==='rand')arr=balanced(arr,n,topics[$('#pick').value]?'unit':'t');
+   const state=$('#stateFilter').value;
+   arr=pool(picked,state);
+   if($('#order').value==='rand')arr=balanced(arr,n,picked.size===1?'unit':'t');
    else arr=arr.slice(0,n);
+   sessionTitle=selectionTitle(picked,state);
+   origin=notesOrigin&&picked.size>0&&picked.has(notesOrigin.topic)?{url:notesOrigin.url,dy:notesOrigin.dy,rw:notesOrigin.rw}:undefined;
   }
-  const origin=!exam&&notesOrigin&&+$('#pick').value===notesOrigin.topic?{url:notesOrigin.url,dy:notesOrigin.dy,rw:notesOrigin.rw}:undefined;
   notesOrigin=null;
   if(cards)return startDeck(arr,origin);
-  start(arr,exam?'Simulacro':groups[$('#pick').value]||topics[$('#pick').value].name,exam,+$('#minutes')?.value||0,+$('#penalty')?.value||0,$('#shuffle').checked,origin)
+  start(arr,sessionTitle,exam,+$('#minutes')?.value||0,+$('#penalty')?.value||0,$('#shuffle').checked,origin)
  };
 }
 let pending;

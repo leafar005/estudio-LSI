@@ -133,6 +133,7 @@ function render(){
   const selected=Number(db.lastTopic>3)===homeTab?db.lastTopic:(homeTab?4:1);
   db.lastTopic=topics[+value]?+value:selected;
   homeTab=Number(db.lastTopic>3);persist();notes(db.lastTopic);
+  if(value==='todo')mountAllNotes();
  }
  if(['banco','guardadas','fallos'].includes(route))bank(value);
  if(route==='progreso'){
@@ -142,7 +143,7 @@ function render(){
  }
 
  if(route==='sesion'){reviewFilter=false;if(!db.run)return go('practica');showRun()}
- document.title=(route==='apuntes'?topics[db.lastTopic].name:route==='inicio'?'Legislación y Seguridad Informática':meta[route]||'Sesión')+' · LSI';
+ document.title=(route==='apuntes'?(value==='todo'?'Apuntes completos':topics[db.lastTopic].name):route==='inicio'?'Legislación y Seguridad Informática':meta[route]||'Sesión')+' · LSI';
  if(volatile)main.insertAdjacentHTML('afterbegin','<p class="tip">El navegador no permite guardar el progreso. Esta sesión solo se conserva en memoria.</p>');
  const ret=route==='apuntes'?pendingScroll:null;
  pendingScroll=null;
@@ -607,24 +608,23 @@ const exampleMath={
  }
 };
 const resultText=(label,explanation)=>`<b>${label}</b><span>${explanation}</span>`;
-function demonstration(ex){
- const header=`<h4 id="exampleTitle">${icon('sliders',18)}${ex.title}</h4>`;
+function demonstration(ex,forPrint=false){
+ const titleId=forPrint?'':' id="exampleTitle"';
+ const header=`<h4${titleId}>${icon('sliders',18)}${ex.title}</h4>`;
  if(ex.choices){
-  const options=ex.choices.map(([label],i)=>button('scenario',label,'scenario',i,'aria-pressed="'+(i===0)+'" aria-controls="scenario-'+i+'"')).join('');
-  const answers=ex.choices.map(([label,value,note],i)=>`<div id="scenario-${i}" class="outcome" ${i?'hidden':''}><small>${label}</small>${resultText(value,note)}</div>`).join('');
-  return `<section class="example">${header}
-    <div role="group" aria-labelledby="exampleTitle" class="scenarios">${options}</div>
-    <div aria-live="polite">${answers}</div></section>`;
+  const options=forPrint?'':ex.choices.map(([label],i)=>button('scenario',label,'scenario',i,'aria-pressed="'+(i===0)+'" aria-controls="scenario-'+i+'"')).join('');
+  const answers=ex.choices.map(([label,value,note],i)=>`<div${forPrint?'':' id="scenario-'+i+'"'} class="outcome" ${!forPrint&&i?'hidden':''}><small>${label}</small>${resultText(value,note)}</div>`).join('');
+  return `<section class="example">${header}${forPrint?'':`<div role="group" aria-labelledby="exampleTitle" class="scenarios">${options}</div>`}<div aria-live="polite">${answers}</div></section>`;
  }
  const {min,max,step,value,kind,suffix,label,description}=ex;
  return `<section class="example">${header}
   <div class="experiment"><div><p>${description}</p>
-   <label for="variable">${label} <b id="magnitude">${value} ${suffix}</b></label>
-   <input type="range" id="variable" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${value} ${suffix}"></div>
-  <output for="variable" class="outcome">${resultText(...exampleMath[kind](value))}</output></div>
+   <label${forPrint?'':' for="variable"'}>${label} <b${forPrint?'':' id="magnitude"'}>${value} ${suffix}</b></label>
+   ${forPrint?'':`<input type="range" id="variable" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${value} ${suffix}">`}</div>
+  <output${forPrint?'':' for="variable"'} class="outcome">${resultText(...exampleMath[kind](value))}</output></div>
  </section>`;
 }
-function lesson(t){
+function lesson(t,forPrint=false){
  let html=introduction(t),table=false,labels=[],unit=0;
  const sections=chapterUnits(t.id);
  let inserted=false;
@@ -640,23 +640,40 @@ function lesson(t){
     '<th scope="col">'+x+'</th>').join('')+'</tr>';
    html+=table?row:'<div class="tableWrap"><table><thead>'+row+'</thead><tbody>';table=true;
   }else if(key==='+'){
-   if(unit)html+=unitFooter(sections[unit-1]);
+   if(unit&&!forPrint)html+=unitFooter(sections[unit-1]);
    const u=sections[unit++];
-   html+=`<h3 tabindex="-1" id="unit-${unit}"><span>${u.key}</span>${v}</h3>`;
+   html+=forPrint?`<h3><span>${u.key}</span>${v}</h3>`:`<h3 tabindex="-1" id="unit-${unit}"><span>${u.key}</span>${v}</h3>`;
   }else if(key==='~'){
-   if(!inserted&&unit===t.example.unit){html+=demonstration(t.example);inserted=true}
+   if(!inserted&&unit===t.example.unit){html+=demonstration(t.example,forPrint);inserted=true}
    const [q,a]=v.split('|');
-   html+=`<details class="case"><summary>${icon('zap',18)}<span><small>Caso práctico</small>${emphasis(q)}</span></summary>
+   html+=`<details class="case"${forPrint?' open':''}><summary>${icon('zap',18)}<span><small>Caso práctico</small>${emphasis(q)}</span></summary>
     <p><b>Solución</b> ${emphasis(a)}</p></details>`;
   }else html+=paragraph(line);
  }
- return html+unitFooter(sections.at(-1));
+ return forPrint?html:html+unitFooter(sections.at(-1));
+}
+function allNotesHTML(){
+ const cover=`<section class="printCover"><div class="kicker">FIC · UDC <i></i> Curso 2026/27</div>
+  <h1>Legislación y Seguridad Informática</h1>
+  <p class="objective">Temario completo de estudio · 11 temas</p>
+  <div class="printToc">${['Legislación','Seguridad'].map((block,i)=>`<div><h2>${block}</h2><ol>${TOPICS.filter(t=>(t.id>3)===!!i).map(t=>`<li><span>${String(t.id).padStart(2,'0')}</span><div><b>${t.name}</b><small>${t.sub}</small></div></li>`).join('')}</ol></div>`).join('')}</div></section>`;
+ const chapters=TOPICS.map(t=>`<article class="panel reader printChapter">
+  <div class="kicker">${icon(t.icon,19)} ${group({t:t.id})} <i></i> Tema ${t.id}</div>
+  <h1>${t.name}</h1><p class="objective">${t.goal}</p>${lesson(t,true)}</article>`).join('');
+ return `<div id="allNotes" class="printBook">${cover}${chapters}</div>`;
+}
+let prevPrintTitle='';
+function mountAllNotes(){
+ $('#allNotes')?.remove();
+ main.insertAdjacentHTML('beforeend',allNotesHTML());
+ main.classList.add('printingAll');
 }
 function notes(id){
  const t=topics[id];
  main.innerHTML=resume()+`<div class="study ${db.toc?'':'collapsed'} ${mobileToc?'mobileOpen':''}"><div class="tocVeil" data-action="toc"></div>
  <aside class="panel toc" id="topicNav" aria-label="Temas"><div class="between tocHead"><h2>Temas</h2>${ib('toc','left','Ocultar temas','','aria-controls="topicNav"')}</div>
- ${TOPICS.map(x=>`${x.id===1||x.id===4?'<small>'+group({t:x.id})+'</small>':''}<a ${x===t?'aria-current="page" class="current"':''} href="#apuntes/${x.id}"><span>${String(x.id).padStart(2,'0')}</span>${x.name}</a>`).join('')}</aside>
+ ${TOPICS.map(x=>`${x.id===1||x.id===4?'<small>'+group({t:x.id})+'</small>':''}<a ${x===t?'aria-current="page" class="current"':''} href="#apuntes/${x.id}"><span>${String(x.id).padStart(2,'0')}</span>${x.name}</a>`).join('')}
+ ${button('printAll',icon('print',15)+'Imprimir los 11 temas','tocPrint')}</aside>
  <article class="panel reader">
  <div class="between"><div class="kicker">${icon(t.icon,19)} ${group({t:t.id})} <i></i> Tema ${t.id}</div>${ib('print','print','Imprimir apuntes')}</div>
  <h1>${t.name}</h1>
@@ -761,7 +778,17 @@ const actions={
  choose:v=>choose(+v),jump:v=>gotoQuestion(+v),end:endDialog,finish:()=>finish(false),
  repeat:v=>start(reviewed.ids.filter(id=>v==='all'||reviewed.picks[id]!==byId[id].a).map(id=>byId[id]),'Repaso',false,0,0,true,reviewed.returnTo),
  flip:()=>{deck.flipped=!deck.flipped;showCard()},cardMove:v=>moveCard(+v),
- page:v=>{page+=+v;filterBank();window.scrollTo(0,0)},print:()=>window.print(),
+ page:v=>{page+=+v;filterBank();window.scrollTo(0,0)},
+ print(){
+  const t=topics[db.lastTopic];
+  pop('Imprimir apuntes',`<p>Elige si quieres imprimir solo el tema actual o reunir todo el temario en un único documento.</p><div class="actions">${button('printTopic',icon('print',16)+'Tema '+t.id,'btn')}${button('printAll',icon('book',16)+'Los 11 temas','btn primary')}</div>`);
+ },
+ printTopic:()=>{modal.close();unfoldCases();window.print()},
+ printAll:()=>{
+  modal.close();
+  prevPrintTitle=document.title;document.title='Apuntes completos · LSI';
+  mountAllNotes();window.print();
+ },
  history:v=>go('progreso/'+v),
  reset(){
   pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
@@ -805,11 +832,18 @@ document.addEventListener('keydown',e=>{
  }
 });
 let foldedCases=[];
-window.addEventListener('beforeprint',()=>{
- foldedCases=[...document.querySelectorAll('.case:not([open])')];
- foldedCases.forEach(el=>el.open=true);
+function unfoldCases(){
+ if(!foldedCases.length){
+  foldedCases=[...document.querySelectorAll('.case:not([open])')];
+  foldedCases.forEach(el=>el.open=true);
+ }
+}
+window.addEventListener('beforeprint',unfoldCases);
+window.addEventListener('afterprint',()=>{
+ foldedCases.forEach(el=>el.open=false);foldedCases=[];
+ if(location.hash!=='#apuntes/todo'){$('#allNotes')?.remove();main.classList.remove('printingAll')}
+ if(prevPrintTitle){document.title=prevPrintTitle;prevPrintTitle=''}
 });
-window.addEventListener('afterprint',()=>{foldedCases.forEach(el=>el.open=false);foldedCases=[]});
 window.addEventListener('hashchange',render);
 window.addEventListener('focus',tick);
 setInterval(tick,500);render();

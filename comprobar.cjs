@@ -9,7 +9,7 @@ const html=read('index.html');
 const js=read('app.js');
 const css=read('styles.css')+read('visual.css');
 const data=['preguntas','iconos','temario','visual'].map(name=>read(name+'.js')).join('\n');
-const {QUESTIONS,TOPICS,ICONS,VISUAL}=vm.runInNewContext(data+'\n;({QUESTIONS,TOPICS,ICONS,VISUAL})');
+const {QUESTIONS,ANTIGUAS,TOPICS,ICONS,VISUAL}=vm.runInNewContext(data+'\n;({QUESTIONS,ANTIGUAS,TOPICS,ICONS,VISUAL})');
 new vm.Script(js);new vm.Script(read('dibujos.js'));
 // La firma enlaza al perfil del autor sin cargar recursos de terceros.
 const profileLink='<a href="https://github.com/leafar005"';
@@ -37,6 +37,7 @@ for(const x of QUESTIONS){
  assert(x.o.every(o=>o.trim())&&new Set(x.o.map(normal)).size===x.o.length,x.id);
  assert(!/Descarga carpetas|Reservados todos|1 coin|undefined|a64b0469|[<>]/i.test(JSON.stringify(x)),x.id);
 }
+assert(new Set(ANTIGUAS).size===ANTIGUAS.length&&ANTIGUAS.every(id=>QUESTIONS.some(x=>x.id===id)),'Antiguas');
 // La correcta no debe delatarse por ser la opción más larga.
 const delata=QUESTIONS.filter(x=>x.o.every((o,i)=>i===x.a||o.length<x.o[x.a].length)).length;
 assert(delata/QUESTIONS.length<.4,'La correcta es la más larga en '+delata);
@@ -66,6 +67,7 @@ for(const [i,t] of TOPICS.entries()){
  assert(units.length>0&&sections.length===units.length,t.name);
  for(const [j,l] of units.entries()){
   assert(QUESTIONS.some(x=>x.t===t.id&&x.unit===j+1),'Falta práctica para '+l);
+  assert(QUESTIONS.some(x=>x.t===t.id&&x.unit===j+1&&!ANTIGUAS.includes(x.id)),'Solo antiguas en '+l);
   assert(sections[j].includes('\n~'),'Falta caso resuelto para '+l);
  }
  let cols=0;

@@ -24,7 +24,7 @@ const unitLink=q=>{
  return `<a class="notesLink" data-q="${q.id}" href="${u.path}">${icon('book',16)}${u.key} · ${u.title}</a>`;
 };
 const storageKey='lsi.study.1';
-const initial=()=>({version:4,theme:'dark',toc:true,full:false,read:[],marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
+const initial=()=>({version:4,theme:'dark',toc:true,full:false,old:false,read:[],marks:[],answers:{},history:[],cards:{},run:null,lastTopic:1});
 let db=initial(),volatile=false;
 const validId=id=>Object.hasOwn(byId,id);
 
@@ -36,6 +36,7 @@ function restore(raw){
  if(raw.version>=3&&raw.theme==='light')saved.theme='light';
  if(typeof raw.toc==='boolean')saved.toc=raw.toc;
  if(typeof raw.full==='boolean')saved.full=raw.full;
+ if(typeof raw.old==='boolean')saved.old=raw.old;
  if(unitIndex[raw.lastUnit])saved.lastUnit=raw.lastUnit;
  // Conserva en local las marcas de lectura de versiones anteriores.
  if(Array.isArray(raw.read))saved.read=units.filter(u=>raw.read.includes(u.key)).map(u=>u.key);
@@ -100,12 +101,14 @@ const group=q=>q.t<=3?'Legislación':'Seguridad';
 const EXAMS={'2301':['Enero 2023','de enero de 2023'],'22':['2022','de 2022'],'22d':['2022','de 2022, parte de Derecho'],'1606':['Junio 2016','de junio de 2016'],'1401':['Enero 2013/14','de enero de 2013/14'],'0906':['Junio 2009','de junio de 2009'],'0106':['Junio 2001','de junio de 2001']};
 const DAYPOS={l:['Daypo Legislación 2025','de Legislación (v2025)'],s:['Daypo Seguridad 2025','de Seguridad (v2025)'],m:['Daypo Seguridad + Legislación','de Seguridad + Legislación']};
 const RECOPS={'24':'una recopilación de 2024',aud:'una recopilación de Auditoría sin fecha'};
+// Preguntas de exámenes antiguos sobre materia que ya no se da. Solo salen si se marca la casilla.
+const isOld=q=>ANTIGUAS.includes(q.id),current=q=>db.old||!isOld(q);
 const from=(q,t)=>q.f.filter(f=>f[0]===t);
 const kind=q=>['x','c','d'].find(t=>from(q,t).length)||'n';
 const years=(q,t)=>[...new Set(from(q,t).map(f=>EXAMS[f[1]][0]))].map((s,i)=>i?s.toLowerCase():s).join(' y ');
 const tags=q=>[from(q,'x').length&&['x','Examen · '+years(q,'x'),'clip'],from(q,'d').length&&['d','Daypo'],!from(q,'x').length&&from(q,'c').length&&['c','Parecida a examen · '+years(q,'c')]].filter(Boolean);
 const originText=q=>tags(q).map(t=>t[1]).join(' ')||'No consta en examen';
-const originBadge=q=>(tags(q).length?tags(q):[['n','No consta en examen']]).map(([k,text,i])=>`<span class="badge origen ${k}">${i?icon(i,13):''}${text}</span>`).join('');
+const originBadge=q=>(tags(q).length?tags(q):[['n','No consta en examen']]).map(([k,text,i])=>`<span class="badge origen ${k}">${i?icon(i,13):''}${text}</span>`).join('')+(isOld(q)?'<span class="badge origen n">Fuera del temario actual</span>':'');
 const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
 const cites=(q,t,map,first,rest)=>listed([...new Set(from(q,t).map(f=>f[1]))].map((e,i)=>{
  const nums=from(q,t).filter(f=>f[1]===e).map(f=>f[2]);
@@ -117,6 +120,7 @@ function originNote(q){
  if(has('c'))out.push('Este mismo punto cayó '+cites(q,'c',EXAMS,'en el examen ','en el ')+', con otro enunciado.');
  if(has('d'))out.push('Está '+cites(q,'d',DAYPOS,'en el Daypo ','en el ')+'.'+(bad.length?' <b>Ojo:</b> el '+listed(bad.map(f=>DAYPOS[f[1]][1]))+' tiene ahí una respuesta errónea o confusa. La buena es la de aquí.':''));
  if(r)out.push('Viene de '+RECOPS[r[1]]+' (pregunta '+r[2]+')'+(r[1]==='aud'?', que mezcla preguntas de examen y de práctica.':', que no indica que sea de examen.'));
+ if(isOld(q))out.push('Trata materia que no está en los apuntes actuales.');
  return out.join(' ')||'Escrita para practicar. No aparece en los exámenes ni en los Daypo.';
 }
 const why=q=>`<p>${q.e}</p><p>${q.d}</p><p class="deDonde">${originNote(q)}</p>`;
@@ -237,24 +241,29 @@ function pop(title,body,wide=false){
  modal.innerHTML=`<div class="between dialogHead"><h2 id="modalTitle">${title}</h2>${ib('close','close','Cerrar')}</div>${body}`;
  modal.showModal();
 }
-const states={any:'Todas',studied:'De lo que he estudiado',unseen:'Sin responder',wrong:'Fallos pendientes',saved:'Guardadas',exam:'De examen',near:'De examen y parecidas',daypo:'De Daypo'};
+const states={any:'Todas',studied:'De lo que he estudiado',unseen:'Sin responder',wrong:'Fallos pendientes',saved:'Guardadas'};
+// Grupos de origen. Se pueden marcar varios y se suman; sin ninguno marcado entran todos.
+const origins={x:'De examen',c:'Parecidas a examen',d:'De Daypo',n:'Solo de práctica'};
+const inOrigin=(q,k)=>k==='x'||k==='d'?from(q,k).length>0:k==='c'?kind(q)==='c':kind(q)==='n';
+const originLinks={exam:['x'],near:['x','c'],daypo:['d'],todo:['x','d']};
 const lawIds=[1,2,3],secIds=TOPICS.filter(t=>t.id>3).map(t=>t.id);
 const sameSet=(s,arr)=>s.size===arr.length&&arr.every(x=>s.has(x));
-function pool(k,state='any'){
- const inState=q=>state==='any'||(state==='studied'&&isRead(q.t+'.'+q.unit))||(state==='wrong'&&failed(q))||(state==='saved'&&bookmarked(q.id))||(state==='unseen'&&latest(q)===undefined)||(state==='exam'&&kind(q)==='x')||(state==='near'&&(from(q,'x').length||from(q,'c').length))||(state==='daypo'&&from(q,'d').length);
- if(k instanceof Set)return QUESTIONS.filter(q=>(!k.size||k.has(q.t))&&inState(q));
+function pool(k,state='any',marked=new Set()){
+ const inState=q=>state==='any'||(state==='studied'&&isRead(q.t+'.'+q.unit))||(state==='wrong'&&failed(q))||(state==='saved'&&bookmarked(q.id))||(state==='unseen'&&latest(q)===undefined);
+ const inMarked=q=>!marked.size||[...marked].some(m=>inOrigin(q,m));
+ if(k instanceof Set)return QUESTIONS.filter(q=>(!k.size||k.has(q.t))&&inState(q)&&inMarked(q)&&(state==='wrong'||state==='saved'||current(q)));
  return QUESTIONS.filter(q=>({mixed:true,law:q.t<4,security:q.t>3,wrong:failed(q),saved:bookmarked(q.id),unseen:latest(q)===undefined})[k]||q.t===+k);
 }
-function selectionTitle(picked,state){
+const unitPool=u=>pool(u.topic).filter(q=>q.unit===u.n&&current(q));
+function selectionTitle(picked,state,marked){
  const ids=[...picked].sort((a,b)=>a-b);
  let base='Todo el temario';
  if(sameSet(picked,lawIds))base='Legislación';
  else if(sameSet(picked,secIds))base='Seguridad';
  else if(ids.length===1)base=topics[ids[0]].name;
  else if(ids.length>1)base='Temas '+ids.slice(0,-1).join(', ')+' y '+ids.at(-1);
- if(state==='any')return base;
- if(!ids.length)return states[state];
- return base+' · '+states[state];
+ const extra=[state!=='any'&&states[state],marked.size&&listed(Object.keys(origins).filter(k=>marked.has(k)).map((k,i)=>i?origins[k][0].toLowerCase()+origins[k].slice(1):origins[k]))].filter(Boolean);
+ return [...(ids.length||!extra.length?[base]:[]),...extra].join(' · ');
 }
 // Cada ronda toma una pregunta por grupo hasta agotar la selección.
 function balanced(arr,n,key){
@@ -277,7 +286,7 @@ function balanced(arr,n,key){
 function setup(value){
  const exam=route==='simulacro',cards=route==='tarjetas';
  const initState=Object.hasOwn(states,value)&&value!=='any'?value:'any';
- const picked=new Set();
+ const picked=new Set(),marked=new Set(Object.hasOwn(originLinks,value)?originLinks[value]:[]);
  if(value==='law')lawIds.forEach(id=>picked.add(id));
  else if(value==='security')secIds.forEach(id=>picked.add(id));
  else if(/^\d+(?:,\d+)*$/.test(value)){
@@ -298,10 +307,13 @@ function setup(value){
   <button type="button" class="scopeBtn" data-scope="security" aria-pressed="false">${icon('shield',15)}Seguridad</button>
  </div>
  <div class="topicGrid" role="group" aria-label="Temas">${TOPICS.map(t=>`<button type="button" class="topicChip" data-topic="${t.id}" aria-pressed="${picked.has(t.id)}"><span class="chipNum">${String(t.id).padStart(2,'0')}</span><span>${t.name}</span>${icon('check',15)}</button>`).join('')}</div>`:''}
+ <div class="between fieldHead originHead"><span class="fieldTitle">Origen</span><span class="minor">Puedes marcar varios. Sin marcar, entran todos.</span></div>
+ <div class="scopeRow" role="group" aria-label="Origen de las preguntas">${Object.entries(origins).map(([k,l])=>`<button type="button" class="scopeBtn" data-origin="${k}" aria-pressed="${marked.has(k)}">${icon('check',14)}${l}<span class="cuenta"></span></button>`).join('')}</div>
+ <label class="inline"><input type="checkbox" id="old" ${db.old?'checked':''}> Incluir preguntas antiguas fuera del temario actual (${ANTIGUAS.length})</label>
  <div class="formGrid ${!exam?'three':''}"><label>${cards?'Número de tarjetas':'Número de preguntas'}<input id="amount" type="number" min="1" value="${exam?30:10}" required></label>
  ${exam?`<label>De Legislación<input type="number" id="law" min="0" value="7" required></label>
  <label>Minutos (0 sin límite)<input type="number" id="minutes" min="0" max="480" value="30" required></label>
- <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Preguntas<select id="stateFilter">${Object.entries(states).map(([v,l])=>`<option value="${v}" ${initState===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Resta por fallo<select id="penalty"><option value="0">Sin penalización</option><option value="0.25">−¼</option><option value="0.3333333333333333" selected>−⅓</option><option value="0.5">−½</option><option value="1">−1</option></select></label>`:`<label>Estado<select id="stateFilter">${Object.entries(states).map(([v,l])=>`<option value="${v}" ${initState===v?'selected':''}>${l}</option>`).join('')}</select></label>
  <label>Orden<select id="order"><option value="rand">Aleatorio</option><option value="fixed">Del banco</option></select></label>`}
  </div>
  ${exam?'<p id="allocation"></p><p class="minor">Ajustes orientativos. Se reparten las preguntas entre los temas de cada bloque. Cada acierto suma un punto y las omisiones valen cero. El resultado se convierte a una nota de 0 a 10.</p>':'<label class="inline"><input type="checkbox" id="all"> Incluir todas las de la selección</label>'}
@@ -309,9 +321,15 @@ function setup(value){
  <p class="tip" id="warning" role="status" hidden></p>
  <button class="btn primary full" id="launch">${icon('play',17)}${exam?'Empezar simulacro':cards?'Abrir mazo':'Empezar test'}</button>
  </form></section>
- <div class="actions shortcuts">${cards?`<a href="#tarjetas/wrong">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#tarjetas/saved">${icon('bookmark',16)}Guardadas (${db.marks.length})</a>`:`<a href="#fallos">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#guardadas">${icon('bookmark',16)}Guardadas (${db.marks.length})</a><a href="#banco/exam">${icon('clip',16)}De examen (${pool('mixed').filter(q=>kind(q)==='x').length})</a><a href="#banco/daypo">${icon('grad',16)}Daypo (${pool('mixed').filter(q=>from(q,'d').length).length})</a><a href="#banco">Banco de preguntas ${icon('right',14)}</a>${button('tags',icon('info',15)+'Etiquetas','textLink')}`}</div>
+ <div class="actions shortcuts">${cards?`<a href="#tarjetas/wrong">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#tarjetas/saved">${icon('bookmark',16)}Guardadas (${db.marks.length})</a>`:`<a href="#fallos">${icon('retry',16)}Mis fallos (${pool('wrong').length})</a><a href="#guardadas">${icon('bookmark',16)}Guardadas (${db.marks.length})</a><a href="#banco">Banco de preguntas ${icon('right',14)}</a>${button('tags',icon('info',15)+'Etiquetas','textLink')}`}</div>
  </div>`;
+ const everything=new Set(),state=()=>$('#stateFilter')?.value||'any';
+ const lawPool=()=>pool(new Set(lawIds),'any',marked),secPool=()=>pool(new Set(secIds),'any',marked);
  const syncTopics=()=>{
+  for(const btn of $('#settings').querySelectorAll('[data-origin]')){
+   btn.setAttribute('aria-pressed',String(marked.has(btn.dataset.origin)));
+   btn.querySelector('.cuenta').textContent=pool(exam?everything:picked,state(),new Set([btn.dataset.origin])).length;
+  }
   if(exam)return;
   const active=k=>k==='mixed'?!picked.size:k==='law'?sameSet(picked,lawIds):sameSet(picked,secIds);
   for(const btn of $('#settings').querySelectorAll('[data-scope]'))btn.setAttribute('aria-pressed',String(active(btn.dataset.scope)));
@@ -321,13 +339,13 @@ function setup(value){
   const size=+$('#amount').value, law=+$('#law')?.value;
   let error='';
   if(exam){
-   const a=pool('law').length,b=pool('security').length;
+   const a=lawPool().length,b=secPool().length;
    $('#amount').max=a+b;$('#law').max=Math.min(size,a);
    $('#allocation').textContent=law+' de Legislación y '+Math.max(0,size-law)+' de Seguridad.';
    if(law>a||size-law>b||law>size)error='No hay suficientes preguntas para ese reparto. Hay '+a+' de Legislación y '+b+' de Seguridad.';
   }else{
    const state=$('#stateFilter').value;
-   const total=pool(picked,state).length;
+   const total=pool(picked,state,marked).length;
    const scopeLabel=!picked.size?'Todo el temario':sameSet(picked,lawIds)?'Legislación':sameSet(picked,secIds)?'Seguridad':picked.size===1?'1 tema':picked.size+' temas';
    $('#available').textContent=scopeLabel+' · '+(total===1?'1 pregunta disponible':questionCount(total)+' disponibles');
    $('#amount').max=Math.max(1,total);$('#amount').disabled=$('#all').checked;
@@ -337,7 +355,18 @@ function setup(value){
   }
   $('#warning').textContent=error;$('#warning').hidden=!error;$('#launch').disabled=!!error;
  };
- if(!exam)$('#settings').onclick=e=>{
+ // Ajusta los números a la nueva selección. En el simulacro cabe lo que haya en cada bloque.
+ function refit(){
+  if(exam){
+   const size=Math.min(30,lawPool().length+secPool().length),l=Math.min(lawPool().length,Math.max(size-secPool().length,Math.round(size*7/30)));
+   $('#amount').value=Math.max(1,size);$('#law').value=l;
+  }else if(!$('#all').checked)$('#amount').value=Math.min(customAmount,Math.max(1,pool(picked,state(),marked).length));
+  syncTopics();update();
+ }
+ $('#settings').onclick=e=>{
+  const origin=e.target.closest('[data-origin]')?.dataset.origin;
+  if(origin){marked.has(origin)?marked.delete(origin):marked.add(origin);return refit()}
+  if(exam)return;
   const scope=e.target.closest('[data-scope]'),topic=e.target.closest('[data-topic]');
   if(!scope&&!topic)return;
   if(scope){
@@ -350,12 +379,12 @@ function setup(value){
    if(picked.has(id))picked.delete(id);else picked.add(id);
    if(picked.size===TOPICS.length)picked.clear();
   }
-  if(!$('#all').checked)$('#amount').value=Math.min(customAmount,Math.max(1,pool(picked,$('#stateFilter').value).length));
-  syncTopics();update();
+  refit();
  };
  $('#settings').oninput=e=>{
+  if(e.target.id==='old'){db.old=e.target.checked;persist();return refit()}
+  if(e.target.id==='stateFilter')return refit();
   if(e.target.id==='amount'&&+$('#amount').value>0)customAmount=+$('#amount').value;
-  if(!exam&&e.target.id==='stateFilter'&&!$('#all').checked)$('#amount').value=Math.min(customAmount,Math.max(1,pool(picked,$('#stateFilter').value).length));
   if(e.target.id==='all'&&!$('#all').checked)$('#amount').value=customAmount;
   update();
  };
@@ -366,13 +395,13 @@ function setup(value){
   let arr,sessionTitle='Simulacro',origin;
   if(exam){
    const l=+$('#law').value;
-   arr=shuffled([...balanced(pool('law'),l,'t'),...balanced(pool('security'),n-l,'t')]);
+   arr=shuffled([...balanced(lawPool(),l,'t'),...balanced(secPool(),n-l,'t')]);
   }else{
    const state=$('#stateFilter').value;
-   arr=pool(picked,state);
+   arr=pool(picked,state,marked);
    if($('#order').value==='rand')arr=balanced(arr,n,picked.size===1?'unit':'t');
    else arr=arr.slice(0,n);
-   sessionTitle=selectionTitle(picked,state);
+   sessionTitle=selectionTitle(picked,state,marked);
    origin=notesOrigin&&picked.size>0&&picked.has(notesOrigin.topic)?{url:notesOrigin.url,dy:notesOrigin.dy,rw:notesOrigin.rw}:undefined;
   }
   notesOrigin=null;
@@ -518,9 +547,10 @@ function bank(value){
  `<div class="filters"><label class="find">${icon('search',17)}<input aria-label="Buscar en el banco" id="query" placeholder="Buscar preguntas" value="${term}"></label>
  <select aria-label="Tema" id="topicFilter">${filterOptions({any:'Todos los temas',law:'Legislación',security:'Seguridad'},topic)}${TOPICS.map(t=>`<option value="${t.id}" ${+topic===t.id?'selected':''}>${t.name}</option>`).join('')}</select>
  <select aria-label="Estado" id="status">${filterOptions({any:'Todos los estados',unseen:'Sin responder',seen:'Respondidas',saved:'Guardadas',wrong:'Falladas'},value)}</select>
- <select aria-label="Origen" id="originFilter">${filterOptions({any:'Todos los orígenes',exam:'De examen',near:'Parecidas a examen',daypo:'De Daypo',none:'Solo de práctica'},value)}${Object.entries(DAYPOS).map(([id,[name]])=>`<option value="${id}">${name}</option>`).join('')}${Object.entries(EXAMS).filter(([id])=>id!=='22d').map(([id,[name]])=>`<option value="${id}">Cayó en ${name.toLowerCase()}</option>`).join('')}</select></div>
- <p class="minor leyenda">${button('tags',icon('info',15)+'Qué significa cada etiqueta','textLink')}</p>
+ <select aria-label="Origen" id="originFilter">${filterOptions({any:'Todos los orígenes',exam:'De examen',near:'Parecidas a examen',daypo:'De Daypo',todo:'De examen y de Daypo',none:'Solo de práctica'},value)}${Object.entries(DAYPOS).map(([id,[name]])=>`<option value="${id}">${name}</option>`).join('')}${Object.entries(EXAMS).filter(([id])=>id!=='22d').map(([id,[name]])=>`<option value="${id}">Cayó en ${name.toLowerCase()}</option>`).join('')}</select></div>
+ <p class="minor leyenda">${button('tags',icon('info',15)+'Qué significa cada etiqueta','textLink')}${route==='banco'?`<label class="inline"><input type="checkbox" id="old" ${db.old?'checked':''}> Incluir antiguas fuera del temario actual (${ANTIGUAS.length})</label>`:''}</p>
  <div id="matches"></div>`;
+ if($('#old'))$('#old').onchange=e=>{db.old=e.target.checked;persist();page=1;filterBank()};
  $('.filters').oninput=()=>{page=1;filterBank()};filterBank();
 }
 let list=[];
@@ -529,8 +559,8 @@ function filterBank(){
  list=QUESTIONS.filter(q=>(route!=='guardadas'||bookmarked(q.id))&&(route!=='fallos'||failed(q))&&
  (t==='any'||q.t===+t||(t==='law'&&q.t<=3)||(t==='security'&&q.t>3))&&
  (s==='any'||s==='saved'&&bookmarked(q.id)||s==='wrong'&&failed(q)||s==='unseen'&&latest(q)===undefined||s==='seen'&&latest(q)!==undefined)&&
- (o==='any'||o==='exam'&&kind(q)==='x'||o==='near'&&kind(q)==='c'||o==='daypo'&&from(q,'d').length||o==='none'&&kind(q)==='n'||q.f.some(f=>f[0]!=='r'&&(f[0]==='d'?f[1]:f[1].replace('d',''))===o))&&
- (byId[code]?q.id===code:matches(searchIndex[q.id],term)));
+ (o==='any'||o==='exam'&&kind(q)==='x'||o==='near'&&kind(q)==='c'||o==='daypo'&&from(q,'d').length||o==='todo'&&(inOrigin(q,'x')||inOrigin(q,'d'))||o==='none'&&kind(q)==='n'||q.f.some(f=>f[0]!=='r'&&(f[0]==='d'?f[1]:f[1].replace('d',''))===o))&&
+ (byId[code]?q.id===code:(route!=='banco'||current(q))&&matches(searchIndex[q.id],term)));
  const total=Math.ceil(list.length/20);
  page=Math.max(1,Math.min(page,total));
  $('#matches').innerHTML=`<div class="between listHead"><b>${questionCount(list.length)}</b>${list.length?button('filtered',icon('play',15)+' Practicar selección','btn small primary'):''}</div>
@@ -719,7 +749,7 @@ function unitBody(u){
  return `<div class="dibs">${V.v.map(dibujo).join('')}</div>${demo}${out.join('')}${cases.join('')}`;
 }
 function unitView(u){
- const list=chapterUnits(u.topic),prev=list[u.n-2],next=list[u.n],size=pool(u.topic).filter(q=>q.unit===u.n).length;
+ const list=chapterUnits(u.topic),prev=list[u.n-2],next=list[u.n],size=unitPool(u).length;
  main.innerHTML=shell(u.topic,u.n,`
  <header class="apCab"><a href="#apuntes/${u.topic}">${topics[u.topic].name}</a><h1><span>${u.key}</span>${u.title}</h1><p class="idea">${emphasis(VISUAL[u.key].i)}</p></header>
  ${unitBody(u)}
@@ -747,7 +777,7 @@ function lightRoute(i){
 // Una pregunta suelta del apartado. Prioriza las falladas y las que no has visto.
 let check;
 function quickCheck(u,skip){
- const all=pool(u.topic).filter(q=>q.unit===u.n),rest=all.filter(q=>q.id!==skip);
+ const all=unitPool(u),rest=all.filter(q=>q.id!==skip);
  const from=rest.length?rest:all,first=from.filter(q=>latest(q)!==true);
  const q=shuffled(first.length?first:from)[0];
  check={u,q,order:shuffled(q.o.map((_,i)=>i)),pick:null,more:all.length>1};drawCheck();
@@ -772,7 +802,7 @@ function stats(){
   try{
    const p=JSON.parse(await e.target.files[0].text());
    if(p.format!=='lsi-1'||!Array.isArray(p.marks)||!p.answers)throw Error();
-   const fresh=initial();fresh.theme=db.theme;fresh.toc=db.toc;
+   const fresh=initial();fresh.theme=db.theme;fresh.toc=db.toc;fresh.old=db.old;
    for(const q of QUESTIONS){
     const a=p.answers[q.id];if(a&&typeof a.last==='boolean'&&Number.isSafeInteger(a.ok)&&Number.isSafeInteger(a.bad)&&a.ok>=0&&a.bad>=0)fresh.answers[q.id]={last:a.last,ok:a.ok,bad:a.bad};
     if(p.marks.includes(q.id))fresh.marks.push(q.id);
@@ -853,7 +883,7 @@ const actions={
  unitTest:key=>{
   const u=unitIndex[key];
   const origin=route==='apuntes'?captureNotesPoint(u.path):undefined;
-  start(shuffled(pool(u.topic).filter(q=>q.unit===u.n)),u.key+' · '+u.title,false,0,0,true,origin);
+  start(shuffled(unitPool(u)),u.key+' · '+u.title,false,0,0,true,origin);
  },
  tags(){
   const n=t=>QUESTIONS.filter(q=>t==='n'?kind(q)==='n':t==='c'?kind(q)==='c':from(q,t).length).length;
@@ -861,7 +891,8 @@ const actions={
   <dt><span class="badge origen x">${icon('clip',13)}Examen · año</span><b>${n('x')}</b></dt><dd>La pregunta salió en ese examen. El enunciado o las opciones pueden estar adaptados, porque de algunos exámenes solo queda un resumen.</dd>
   <dt><span class="badge origen d">Daypo</span><b>${n('d')}</b></dt><dd>Está en uno de los tres Daypo de la asignatura. Sus autores dicen que recogen, en todo o en parte, preguntas de otros años, pero no indican de qué año. Si también consta en un examen, lleva las dos etiquetas.</dd>
   <dt><span class="badge origen c">Parecida a examen · año</span><b>${n('c')}</b></dt><dd>Ese mismo punto cayó en el examen indicado, pero la pregunta está escrita de otra forma.</dd>
-  <dt><span class="badge origen n">No consta en examen</span><b>${n('n')}</b></dt><dd>Se escribió para repasar un apartado o viene de una recopilación sin fecha de examen. No aparece en los exámenes ni en los Daypo.</dd></dl>
+  <dt><span class="badge origen n">No consta en examen</span><b>${n('n')}</b></dt><dd>Se escribió para repasar un apartado o viene de una recopilación sin fecha de examen. No aparece en los exámenes ni en los Daypo.</dd>
+  <dt><span class="badge origen n">Fuera del temario actual</span><b>${ANTIGUAS.length}</b></dt><dd>Cayó hace años, sobre todo en 2009 y 2013/14, y trata materia que no está en los apuntes actuales. Solo sale si marcas la casilla de preguntas antiguas.</dd></dl>
   <p class="minor">El examen de 2022 lo reconstruyeron alumnos de memoria. Del de junio de 2016 no hay copia: se conoce por apuntes que citan el número de cada pregunta. Los de 2001 y 2009 son de años en que la asignatura tenía otro programa.</p>`);
  },
  single:id=>start([byId[id]],'Pregunta individual'),
@@ -890,7 +921,7 @@ const actions={
  reset(){
   pop('¿Borrar todo tu progreso?',`<p>Se borrarán resultados, historial, sesión en curso y preguntas guardadas en este navegador.</p><div class="actions">${button('close','Cancelar')}${button('confirmReset','Borrar todo','btn danger')}</div>`);
  },
- confirmReset:()=>{db={...initial(),theme:db.theme,toc:db.toc,full:db.full};deck=null;persist();render()},
+ confirmReset:()=>{db={...initial(),theme:db.theme,toc:db.toc,full:db.full,old:db.old};deck=null;persist();render()},
  export(){
   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'lsi-1',answers:db.answers,marks:db.marks,read:db.read})],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='LSI-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);

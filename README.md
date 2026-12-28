@@ -11,7 +11,8 @@ La web se abre en modo oscuro por defecto. El botón de la cabecera permite camb
 - **Cómo preparar el examen** explica cómo combinar los apuntes y los test. El temario empieza por Legislación (temas 1 a 3) y continúa con Seguridad (temas 4 a 11).
 - **Apuntes** muestra un apartado por pantalla. Arriba está la idea clave y su dibujo, después las tablas en forma de fichas, capas o líneas de tiempo, y debajo el texto completo en desplegables. **Ver todo el texto** los abre todos. **Tapar y repasar** oculta las respuestas de una tabla para intentar recordarlas. Al final hay una pregunta suelta y el botón **Estudiado, siguiente**. Las flechas izquierda y derecha cambian de apartado. Desde la portada de cada tema puedes hacer el test, abrir las tarjetas o imprimir.
 - **Test** permite elegir bloque o uno o varios temas a la vez, filtrar por estado, cantidad y orden, o limitar el test a lo que has marcado como estudiado. En práctica se explica la respuesta después de elegirla. En simulacro la corrección se muestra al entregar. En ambos modos, el enlace de cada explicación lleva al apartado correspondiente de los apuntes. Se pueden ajustar el tiempo, el reparto de preguntas y la penalización. Una segunda pulsación deja la pregunta en blanco. El reloj sigue en marcha si sales.
-- **Etiquetas de origen**: junto al tema de cada pregunta se indica si salió en un examen y en cuál, si es parecida a una de examen, si está en un Daypo o si no consta en ninguno. Una pregunta puede llevar dos etiquetas. En **Test** se puede elegir «De examen», «De examen y parecidas» o «De Daypo», y el banco permite filtrar por año y por Daypo.
+- **Etiquetas de origen**: junto al tema de cada pregunta se indica si salió en un examen y en cuál, si es parecida a una de examen, si está en un Daypo o si no consta en ninguno. Una pregunta puede llevar dos etiquetas. En **Test**, **Simulacro** y **Tarjetas** se pueden marcar varios orígenes a la vez, por ejemplo examen y Daypo, y se suman. El banco permite filtrar por año y por Daypo.
+- **Preguntas antiguas**: 11 preguntas tratan materia que no está en los apuntes actuales, como las cintas LTO o Tivoli. No salen hasta marcar la casilla «Incluir preguntas antiguas». La elección se recuerda en el navegador.
 - **Más** reúne el progreso, los fallos, las preguntas guardadas, el banco, las tarjetas (con navegación por flechas) y el repaso exprés.
 - **Buscar** localiza conceptos en los apuntes y las preguntas. Se abre con Ctrl + K o Cmd + K. En los test se puede responder con los números del 1 al 5 y navegar con las flechas.
 
@@ -39,6 +40,8 @@ La actualización conserva las respuestas de las preguntas vigentes. Las sesione
 ## Formato de las preguntas
 
 Cada línea de `preguntas.js` es una pregunta: `q` enunciado, `o` opciones, `a` posición de la correcta, `e` explicación, `d` explicación ampliada, `t` y `unit` tema y apartado. `f` es el origen, una lista de `[tipo, examen, número]`: `x` salió en ese examen, `c` es el mismo punto con otro enunciado, `d` está en un Daypo (`l` Legislación, `s` Seguridad, `m` mixto; un cuarto valor 1 avisa de que su respuesta es errónea o confusa) y `r` viene de una recopilación. Por ejemplo, `["x","2301",25]` es la pregunta 25 de enero de 2023.
+
+La lista `ANTIGUAS`, al final del archivo, reúne los identificadores de las preguntas que oculta la casilla de antiguas.
 
 ## Uso local
 
